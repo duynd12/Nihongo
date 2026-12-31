@@ -7,6 +7,8 @@ namespace App\Domain\Cms;
 use App\Domain\Cms\Snapshots\Snapshotter;
 use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Curriculum\Snapshots\LessonSnapshotter;
+use App\Domain\Exercise\Models\Exercise;
+use App\Domain\Exercise\Snapshots\ExerciseSnapshotter;
 use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Grammar\Snapshots\GrammarComparisonSnapshotter;
@@ -26,6 +28,7 @@ enum ContentType: string
     case Grammar = 'grammar';
     case Vocabulary = 'vocabulary';
     case Comparison = 'comparison';
+    case Exercise = 'exercise';
 
     /** @return class-string<Model> */
     public function modelClass(): string
@@ -35,6 +38,7 @@ enum ContentType: string
             self::Grammar => GrammarPoint::class,
             self::Vocabulary => Vocabulary::class,
             self::Comparison => GrammarComparison::class,
+            self::Exercise => Exercise::class,
         };
     }
 
@@ -47,6 +51,7 @@ enum ContentType: string
             self::Grammar => GrammarPointSnapshotter::class,
             self::Vocabulary => VocabularySnapshotter::class,
             self::Comparison => GrammarComparisonSnapshotter::class,
+            self::Exercise => ExerciseSnapshotter::class,
         });
 
         return $snapshotter;
@@ -59,6 +64,7 @@ enum ContentType: string
             self::Grammar => 'Ngữ pháp',
             self::Vocabulary => 'Từ vựng',
             self::Comparison => 'So sánh ngữ pháp',
+            self::Exercise => 'Bài tập',
         };
     }
 
@@ -68,9 +74,9 @@ enum ContentType: string
         return $this->modelClass()::query();
     }
 
-    public function findOrFail(int $id): Lesson|GrammarPoint|Vocabulary|GrammarComparison
+    public function findOrFail(int $id): Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise
     {
-        /** @var Lesson|GrammarPoint|Vocabulary|GrammarComparison $model */
+        /** @var Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model */
         $model = $this->query()->findOrFail($id);
 
         return $model;

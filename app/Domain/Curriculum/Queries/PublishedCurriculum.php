@@ -8,6 +8,7 @@ use App\Domain\Cms\Concerns\PublishedConstraint;
 use App\Domain\Curriculum\Models\Course;
 use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Curriculum\Models\Level;
+use App\Domain\Exercise\Queries\PublishedExercises;
 use App\Domain\Shared\Cache\ContentCache;
 use App\Domain\Shared\Queries\PublicVisibility;
 use App\Http\Resources\Content\GrammarSummaryResource;
@@ -19,6 +20,8 @@ use Illuminate\Database\Eloquent\Builder;
 /** Read side for courses, levels and lessons on public pages. Returns cached plain arrays. */
 final class PublishedCurriculum
 {
+    public function __construct(private readonly PublishedExercises $exercises) {}
+
     /** @return array<int, array<string, mixed>> */
     public function levels(): array
     {
@@ -142,6 +145,7 @@ final class PublishedCurriculum
                 'vocabulary' => VocabularySummaryResource::collection($lesson->vocabulary)->resolve(),
                 'previous' => $link($siblings->get($number - 1)),
                 'next' => $link($siblings->get($number + 1)),
+                'exercises' => $this->exercises->listFor('lesson_id', $lesson->id),
             ];
         });
     }

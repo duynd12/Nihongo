@@ -6,6 +6,7 @@ namespace App\Domain\Shared\Queries;
 
 use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Curriculum\Models\Level;
+use App\Domain\Exercise\Models\Exercise;
 use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Vocabulary\Models\Vocabulary;
@@ -52,6 +53,12 @@ final class PublicVisibility
                 ->whereNotIn('grammar_points.id', GrammarPoint::query()
                     ->tap(fn (Builder $visible) => self::grammar($visible))
                     ->select('grammar_points.id')));
+    }
+
+    /** @param  Builder<Exercise>  $query */
+    public static function exercises(Builder $query): void
+    {
+        $query->published()->whereHas('level', fn (Builder $level) => self::levels($level));
     }
 
     /** @param  Builder<Vocabulary>  $query */

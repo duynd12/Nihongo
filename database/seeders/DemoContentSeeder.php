@@ -91,6 +91,8 @@ class DemoContentSeeder extends Seeder
             (new DemoDiagramSeeder)->run($desu, $agemasu, $kuremasu, $moraimasu, $tekara);
 
             $this->vocabulary($n5, $lesson1, $lesson24);
+
+            (new DemoExerciseSeeder)->run($lesson1, $lesson16, $lesson24, $desu, $negative, $tekara, $agemasu, $kuremasu, $moraimasu);
         });
     }
 

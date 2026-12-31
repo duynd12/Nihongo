@@ -11,6 +11,7 @@ import {
     Users,
     Columns2,
     ImagePlay,
+    PencilLine,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
@@ -69,6 +70,11 @@ const contentItems = computed<NavItem[]>(() =>
                   title: 'So sánh ngữ pháp',
                   href: contentIndex('comparison'),
                   icon: Columns2,
+              },
+              {
+                  title: 'Bài tập',
+                  href: contentIndex('exercise'),
+                  icon: PencilLine,
               },
               ...(can('media.upload')
                   ? [

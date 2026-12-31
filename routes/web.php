@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Public\ComparisonController;
 use App\Http\Controllers\Public\CourseController;
+use App\Http\Controllers\Public\ExerciseController;
 use App\Http\Controllers\Public\GrammarController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\LessonController;
@@ -27,6 +28,20 @@ Route::get('ngu-phap/{slug}', [GrammarController::class, 'show'])->where('slug',
 Route::get('so-sanh/{slug}', [ComparisonController::class, 'show'])->where('slug', $slug)->name('comparisons.show');
 Route::get('tu-vung', [VocabularyController::class, 'index'])->name('vocabulary.index');
 Route::get('tu-vung/{slug}', [VocabularyController::class, 'show'])->where('slug', $slug)->name('vocabulary.show');
+
+Route::get('bai-tap/{slug}', [ExerciseController::class, 'show'])->where('slug', $slug)->name('exercises.show');
+
+/*
+| Answer checking (JSON, same-origin session + CSRF). Graded only on the server; the
+| browser never receives correct answers before it has answered.
+*/
+Route::post('bai-tap/{slug}/kiem-tra', [ExerciseController::class, 'check'])
+    ->where('slug', $slug)->middleware('throttle:60,1')->name('exercises.check');
+Route::middleware(['auth', 'throttle:120,1'])->group(function () use ($slug) {
+    Route::post('bai-tap/{slug}/luot-lam', [ExerciseController::class, 'start'])->where('slug', $slug)->name('exercises.attempts.start');
+    Route::post('luot-lam/{attempt}/tra-loi', [ExerciseController::class, 'answer'])->whereNumber('attempt')->name('attempts.answer');
+    Route::post('luot-lam/{attempt}/hoan-thanh', [ExerciseController::class, 'finish'])->whereNumber('attempt')->name('attempts.finish');
+});
 
 Route::get('sitemap.xml', [SeoFilesController::class, 'sitemap'])->name('sitemap');
 Route::get('robots.txt', [SeoFilesController::class, 'robots'])->name('robots');

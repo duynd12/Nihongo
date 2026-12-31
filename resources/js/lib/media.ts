@@ -1,3 +1,4 @@
+import { xsrfToken } from '@/lib/http';
 import { search, store } from '@/routes/admin/media';
 
 export type MediaKind = 'audio' | 'image';
@@ -16,13 +17,6 @@ export type MediaItem = {
     uploader: string | null;
     created_at: string;
 };
-
-/** Laravel's CSRF token, which it also keeps in the readable XSRF-TOKEN cookie. */
-function xsrfToken(): string {
-    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
-
-    return match ? decodeURIComponent(match[1]) : '';
-}
 
 export async function searchMedia(query: {
     kind: MediaKind;

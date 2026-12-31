@@ -109,7 +109,8 @@ it('loads a lesson page with a fixed number of queries, however much content it 
     DB::enableQueryLog();
     $this->get(route('lessons.show', [$lesson->level->slug, $lesson->number]))->assertOk();
 
-    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(6);
+    // level+course check, lesson, grammar, vocabulary, siblings, exercises (+ session): fixed, not per item.
+    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(7);
 });
 
 it('knows which required teaching sections are still missing', function () {

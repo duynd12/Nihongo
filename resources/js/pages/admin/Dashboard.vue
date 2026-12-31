@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import {
     BookText,
     Columns2,
+    PencilLine,
     ClipboardCheck,
     GraduationCap,
     PenLine,
@@ -34,6 +35,7 @@ const icons = {
     grammar: Shapes,
     vocabulary: BookText,
     comparison: Columns2,
+    exercise: PencilLine,
 };
 </script>
 

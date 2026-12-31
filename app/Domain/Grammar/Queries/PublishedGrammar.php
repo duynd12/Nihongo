@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Grammar\Queries;
 
+use App\Domain\Exercise\Queries\PublishedExercises;
 use App\Domain\Grammar\Diagrams\DiagramValidator;
 use App\Domain\Grammar\Models\GrammarDiagram;
 use App\Domain\Grammar\Models\GrammarPoint;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Log;
 final class PublishedGrammar
 {
     public function __construct(
+        private readonly PublishedExercises $exercises,
         private readonly DiagramValidator $validator,
         private readonly PublishedComparisons $comparisons,
     ) {}
@@ -64,6 +66,7 @@ final class PublishedGrammar
 
             return [
                 'grammar' => GrammarDetailResource::make($grammar)->resolve(),
+                'exercises' => $this->exercises->listFor('grammar_point_id', $grammar->id),
                 'seo_title' => $grammar->seo_title,
                 'seo_description' => $grammar->seo_description,
             ];

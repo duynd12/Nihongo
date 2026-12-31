@@ -9,12 +9,12 @@ Cập nhật: 2026-12-31. Kế hoạch gốc: [architecture-proposal.md](archite
 | 2. Engine sơ đồ ngữ pháp   | Xong                           | Đã push            |
 | 3a. CMS lõi + giao diện    | Xong                           | `bc23ce6`, đã push |
 | 3b. Media, so sánh, diff   | Xong, đã push                  |                    |
-| 4. Bài tập                 | Chưa làm                       |                    |
+| 4. Bài tập                 | Xong, đã push                  |                    |
 | 5. Từ vựng + SRS           | Chưa làm                       |                    |
 | 6. Tiến độ học             | Chưa làm                       |                    |
 | 7. Hoàn thiện + ra mắt     | Chưa làm                       |                    |
 
-Lần chạy kiểm tra gần nhất (Phase 3b): **193 test Pest, 88 test Vitest**, PHPStan, Pint, `vp check`,
+Lần chạy kiểm tra gần nhất (Phase 4): **242 test Pest, 92 test Vitest**, PHPStan, Pint, `vp check`,
 vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng trình duyệt thật (Edge headless).
 
 ---
@@ -122,6 +122,27 @@ vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng
 - **Test mới:** 26 test backend (quy trình bảng so sánh, diff, tải media kể cả tệp PHP/SVG/HTML giả dạng),
   14 test frontend (biểu mẫu sinh từ schema).
 
+### Phase 4: Bài tập
+
+- **8 dạng câu hỏi**, chấm bằng 3 bộ chấm ở server: chọn phương án (chọn đáp án, chọn trợ từ, tìm chỗ sai,
+  chọn mẫu ngữ pháp), gõ chữ (điền chỗ trống, chia động từ, dịch câu) và sắp xếp câu.
+- **Đáp án không bao giờ xuống trình duyệt trước khi trả lời.** Trang bài tập không chứa cờ đúng/sai, giải thích hay
+  đáp án; có test quét cả HTML. Các mảnh câu sắp xếp bị xáo với mã không đoán được (HMAC theo khoá ứng dụng),
+  và **thứ tự phương án cũng được xáo** để đáp án đúng không luôn ở vị trí A.
+- **Chấm chữ gõ vào:** bỏ qua dấu câu, khoảng trắng, chữ hoa/thường, chữ full-width; nhưng **vẫn khắt khe với tiếng Nhật**
+  (たべて ≠ たべで, コーヒー ≠ コヒー). Đáp án có furigana {食|た}べて chấp nhận cả 食べて và たべて.
+- **Sau khi trả lời:** đúng/sai, đáp án đúng, giải thích, **"Vì sao sai" cho từng phương án sai**, và liên kết ôn lại ngữ pháp.
+- **Luyện tập** (biết kết quả ngay) và **Kiểm tra** (kết quả khi nộp bài).
+- **Khách** làm thử không cần đăng nhập, không lưu gì. **Học viên** được lưu lượt làm bài: câu trả lời đầu tiên mới tính,
+  điểm tính ở server, chỉ chủ lượt làm mới xem và trả lời được. Trang hiện điểm lần làm trước.
+- **CMS:** bài tập đi qua đúng quy trình duyệt như nội dung khác. Trình soạn có hướng dẫn cho từng dạng.
+  **Không xuất bản được khi còn phương án sai chưa có giải thích.** Mỗi câu hỏi có mã cố định, nên sửa và xuất bản lại
+  **không làm mất câu trả lời cũ** của người học.
+- **Liên kết:** bài tập hiện ở trang bài học, ở bước 9 (Luyện tập) của trang ngữ pháp, và trong sitemap.
+- **Nội dung mẫu (local):** 3 bài tập, 16 câu, cho bài 1, 16, 24. Có test kiểm tra mọi câu mẫu hợp lệ và tự chấm đúng.
+  **Chưa được giáo viên duyệt.**
+- **Test mới:** 49 test backend (bộ chấm, chuẩn hoá chữ, rò rỉ đáp án, quyền, lượt làm, CMS), 4 test frontend.
+
 ---
 
 ## Chưa làm
@@ -143,10 +164,8 @@ vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng
 - [ ] Sửa mô tả/nguồn/giấy phép của media đã tải, và xoá media không còn dùng.
 - [ ] Chưa có tệp âm thanh hay ảnh thật nào: cần **tự thu âm hoặc dùng nguồn có giấy phép**.
 
-### Phase 4–7 (bước tiếp theo: Phase 4)
+### Phase 5–7 (bước tiếp theo: Phase 5)
 
-- [ ] **4. Bài tập:** 8 dạng câu hỏi, chấm điểm ở server, đáp án không bao giờ gửi xuống trình duyệt trước khi nộp,
-      giải thích cho từng phương án, lưu lượt làm bài.
 - [ ] **5. Từ vựng + SRS:**
     - 6 chế độ luyện.
     - Bộ lập lịch SM-2 (có unit test), hàng đợi ôn tập, lịch sử ôn.
@@ -157,6 +176,12 @@ vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng
     - Duyệt toàn bộ nội dung N5.
 
 ### Nợ kỹ thuật và chỗ lệch so với kế hoạch
+
+- **API bài tập:** kế hoạch là `/api/v1` với Sanctum. Thực tế là route JSON dùng phiên đăng nhập + CSRF của web
+  (`/bai-tap/{slug}/kiem-tra`, `/luot-lam/{id}/...`), an toàn như nhau cho web. Sanctum để khi có app mobile.
+- **Chủ đề yếu và tiến độ** từ kết quả bài tập: dữ liệu đã lưu (mỗi câu gắn ngữ pháp), phần thống kê làm ở Phase 6.
+- **Dịch sang tiếng Việt** chỉ chấm theo danh sách câu được chấp nhận, nên câu dịch đúng nhưng khác chữ có thể bị chấm sai.
+  Nên ưu tiên dịch Việt → Nhật, hoặc liệt kê nhiều cách dịch.
 
 - **Lighthouse SEO ≥ 95** (tiêu chí của Phase 1): chưa đo.
 - **Test bàn phím cho sơ đồ** (tiêu chí của Phase 2): mỗi ô là một nút bấm nên dùng được bằng bàn phím,

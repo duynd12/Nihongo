@@ -54,6 +54,7 @@ final class GrammarController extends Controller
 
         return Inertia::render('public/grammar/Show', [
             'grammar' => $point,
+            'exercises' => $data['exercises'],
             'seo' => $seo->toArray(),
         ]);
     }

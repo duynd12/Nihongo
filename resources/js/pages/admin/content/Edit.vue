@@ -8,6 +8,8 @@ import StatusBadge from '@/components/admin/StatusBadge.vue';
 import WorkflowPanel from '@/components/admin/WorkflowPanel.vue';
 import ComparisonFields from '@/components/admin/editors/ComparisonFields.vue';
 import type { ComparisonForm } from '@/components/admin/editors/ComparisonFields.vue';
+import ExerciseFields from '@/components/admin/editors/ExerciseFields.vue';
+import type { ExerciseForm } from '@/components/admin/editors/ExerciseFields.vue';
 import GrammarFields from '@/components/admin/editors/GrammarFields.vue';
 import type { GrammarForm } from '@/components/admin/editors/GrammarFields.vue';
 import LessonFields from '@/components/admin/editors/LessonFields.vue';
@@ -79,6 +81,7 @@ const grammar = form as unknown as GrammarForm;
 const lesson = form as unknown as LessonForm;
 const vocabulary = form as unknown as VocabularyForm;
 const comparison = form as unknown as ComparisonForm;
+const exercise = form as unknown as ExerciseForm;
 </script>
 
 <template>
@@ -163,6 +166,12 @@ const comparison = form as unknown as ComparisonForm;
                 <ComparisonFields
                     v-else-if="type.value === 'comparison'"
                     :model-value="comparison"
+                    :options="options"
+                    :errors="errors"
+                />
+                <ExerciseFields
+                    v-else-if="type.value === 'exercise'"
+                    :model-value="exercise"
                     :options="options"
                     :errors="errors"
                 />

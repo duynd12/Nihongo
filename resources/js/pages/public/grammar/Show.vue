@@ -4,13 +4,23 @@ import { Check, Scale, X } from '@lucide/vue';
 import { computed } from 'vue';
 import ExampleSentence from '@/components/japanese/ExampleSentence.vue';
 import JaText from '@/components/japanese/JaText.vue';
+import ExerciseLinks from '@/components/public/ExerciseLinks.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import DiagramHost from '@/diagrams/components/DiagramHost.vue';
 import { diagramSection } from '@/diagrams/placement';
 import { roleStyles } from '@/lib/roles';
-import type { GrammarDetail, Seo } from '@/types/content';
+import type { ExerciseLink, GrammarDetail, Seo } from '@/types/content';
 
-const props = defineProps<{ grammar: GrammarDetail; seo: Seo }>();
+const props = defineProps<{
+    grammar: GrammarDetail;
+    exercises: ExerciseLink[];
+    seo: Seo;
+}>();
+
+/** Step 9 (practice) lists the exercises; without that step they get their own block. */
+const hasPracticeStep = computed(() =>
+    props.grammar.sections.some((s) => s.key === 'practice'),
+);
 
 /** Each diagram is shown inside the teaching step it illustrates (see placement.ts). */
 const diagramsBySection = computed(() => {
@@ -305,6 +315,12 @@ const relationLabels: Record<string, string> = {
                 </li>
             </ul>
 
+            <ExerciseLinks
+                v-if="section.key === 'practice' && exercises.length > 0"
+                :items="exercises"
+                class="mt-4"
+            />
+
             <!-- Examples follow "how is it formed", once learners know the pattern. -->
             <div
                 v-if="
@@ -323,6 +339,11 @@ const relationLabels: Record<string, string> = {
                     </li>
                 </ol>
             </div>
+        </section>
+
+        <section v-if="!hasPracticeStep && exercises.length > 0" class="mt-10">
+            <h2 class="text-xl font-bold">Bài tập</h2>
+            <ExerciseLinks :items="exercises" class="mt-3" />
         </section>
 
         <section v-if="grammar.related.length > 0" class="mt-10">

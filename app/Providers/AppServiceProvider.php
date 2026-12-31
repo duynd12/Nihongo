@@ -7,6 +7,10 @@ use App\Domain\Cms\Models\ContentRevision;
 use App\Domain\Curriculum\Models\Course;
 use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Curriculum\Models\Level;
+use App\Domain\Exercise\Models\Exercise;
+use App\Domain\Exercise\Models\ExerciseOption;
+use App\Domain\Exercise\Models\ExerciseQuestion;
+use App\Domain\Exercise\Models\QuizAttempt;
 use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarComponent;
 use App\Domain\Grammar\Models\GrammarDiagram;
@@ -22,6 +26,7 @@ use App\Domain\Vocabulary\Models\Vocabulary;
 use App\Domain\Vocabulary\Models\VocabularyExample;
 use App\Policies\ContentPolicy;
 use App\Policies\ContentRevisionPolicy;
+use App\Policies\QuizAttemptPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
@@ -62,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
             Gate::policy($type->modelClass(), ContentPolicy::class);
         }
         Gate::policy(ContentRevision::class, ContentRevisionPolicy::class);
+        Gate::policy(QuizAttempt::class, QuizAttemptPolicy::class);
     }
 
     /**
@@ -76,6 +82,7 @@ class AppServiceProvider extends ServiceProvider
             GrammarComponent::class, GrammarExample::class, GrammarMistake::class, GrammarReference::class,
             GrammarDiagram::class, GrammarComparison::class,
             Vocabulary::class, VocabularyExample::class,
+            Exercise::class, ExerciseQuestion::class, ExerciseOption::class,
         ];
 
         foreach ($models as $model) {

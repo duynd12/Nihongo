@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookText, ChevronLeft, ChevronRight, Shapes } from '@lucide/vue';
+import {
+    BookText,
+    ChevronLeft,
+    ChevronRight,
+    PencilLine,
+    Shapes,
+} from '@lucide/vue';
+import ExerciseLinks from '@/components/public/ExerciseLinks.vue';
 import GrammarList from '@/components/public/GrammarList.vue';
 import PageHeader from '@/components/public/PageHeader.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import VocabularyList from '@/components/public/VocabularyList.vue';
 import type {
+    ExerciseLink,
     GrammarSummary,
     LessonLink,
     LessonSummary,
@@ -20,6 +28,7 @@ defineProps<{
     vocabulary: VocabularySummary[];
     previous: LessonLink | null;
     next: LessonLink | null;
+    exercises: ExerciseLink[];
     seo: Seo;
 }>();
 </script>
@@ -70,6 +79,21 @@ defineProps<{
             Chưa có từ vựng nào được xuất bản cho bài này.
         </p>
         <VocabularyList v-else :words="vocabulary" class="mt-5" />
+    </section>
+
+    <section
+        v-if="exercises.length > 0"
+        aria-labelledby="lesson-exercises"
+        class="mt-10"
+    >
+        <h2
+            id="lesson-exercises"
+            class="flex items-center gap-2 text-2xl font-bold"
+        >
+            <PencilLine class="size-6 text-highlight" aria-hidden="true" />
+            Bài tập
+        </h2>
+        <ExerciseLinks :items="exercises" class="mt-5" />
     </section>
 
     <nav

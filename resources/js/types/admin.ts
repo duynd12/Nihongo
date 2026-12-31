@@ -1,6 +1,11 @@
 /** Props shared by the admin CMS pages (see App\Domain\Cms\Queries\AdminContent). */
 
-export type ContentTypeKey = 'lesson' | 'grammar' | 'vocabulary' | 'comparison';
+export type ContentTypeKey =
+    | 'lesson'
+    | 'grammar'
+    | 'vocabulary'
+    | 'comparison'
+    | 'exercise';
 export type ContentStatus =
     | 'draft'
     | 'pending_review'

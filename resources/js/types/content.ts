@@ -180,3 +180,79 @@ export type ComparisonDetail = {
     grammar_urls: Record<string, string>;
     updated_at: string | null;
 };
+
+/** A link to an exercise from a lesson or grammar page. */
+export type ExerciseLink = {
+    slug: string;
+    title_vi: string;
+    kind_label: string;
+    questions_count: number;
+    url: string;
+};
+
+export type AnswerMode = 'choice' | 'text' | 'order';
+
+/** A question as shown before answering: it never contains the answer. */
+export type ExerciseQuestion = {
+    id: number;
+    number: number;
+    type: string;
+    type_label: string;
+    mode: AnswerMode;
+    prompt_vi: string;
+    content_ja: string | null;
+    difficulty: number;
+    options: {
+        uid: string;
+        label_ja: string | null;
+        label_vi: string | null;
+    }[];
+    tokens: { id: string; text: string }[];
+    grammar: { structure_ja: string; url: string } | null;
+};
+
+export type ExerciseDetail = {
+    id: number;
+    slug: string;
+    title_vi: string;
+    description_vi: string | null;
+    kind: 'practice' | 'quiz';
+    kind_label: string;
+    is_public_for_guests: boolean;
+    url: string;
+    level: { code: string; url: string };
+    lesson: LessonLink | null;
+    grammar: { structure_ja: string; url: string } | null;
+    questions: ExerciseQuestion[];
+    updated_at: string | null;
+};
+
+export type ExerciseResponse =
+    | { option: string }
+    | { text: string }
+    | { order: string[] };
+
+/** What the server reveals once a question is answered. */
+export type GradeResult = {
+    correct: boolean;
+    explanation_vi: string;
+    answer:
+        | {
+              mode: 'choice';
+              chosen: string;
+              correct_option: string | null;
+              options: {
+                  uid: string;
+                  is_correct: boolean;
+                  why_vi: string | null;
+              }[];
+          }
+        | { mode: 'text'; given: string; accepted: string[] }
+        | {
+              mode: 'order';
+              given: string[];
+              sentence: string;
+              also_accept: string[];
+          }
+        | null;
+};
