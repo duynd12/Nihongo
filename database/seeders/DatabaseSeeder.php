@@ -1,0 +1,35 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Domain\Identity\Enums\Role;
+use App\Models\User;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    use WithoutModelEvents;
+
+    /**
+     * Seed the application's database.
+     */
+    public function run(): void
+    {
+        $this->call(RolesAndPermissionsSeeder::class);
+
+        // Demo accounts exist only for local development (password: "password").
+        if (! app()->environment('local')) {
+            return;
+        }
+
+        foreach ([Role::Admin, Role::Editor, Role::Student] as $role) {
+            User::factory()
+                ->create([
+                    'name' => $role->label(),
+                    'email' => "{$role->value}@nihongo-visual.test",
+                ])
+                ->assignRole($role->value);
+        }
+    }
+}
