@@ -38,6 +38,7 @@ const actionLabels: Record<string, string> = {
     'revision.rejected': 'Trả lại',
     'revision.restored': 'Khôi phục phiên bản',
     'user.role_changed': 'Đổi vai trò',
+    'media.uploaded': 'Tải media lên',
 };
 
 function filter(): void {

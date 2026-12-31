@@ -6,6 +6,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Domain\Cms\ContentType;
 use App\Domain\Curriculum\Models\Lesson;
+use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use Illuminate\Foundation\Http\FormRequest;
@@ -51,7 +52,7 @@ final class SaveContentRequest extends FormRequest
         return $type instanceof ContentType ? $type : ContentType::from((string) $type);
     }
 
-    public function content(): Lesson|GrammarPoint|Vocabulary|null
+    public function content(): Lesson|GrammarPoint|Vocabulary|GrammarComparison|null
     {
         $id = $this->route('id');
 

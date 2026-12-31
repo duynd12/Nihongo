@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import AudioButton from '@/components/japanese/AudioButton.vue';
 import ExampleSentence from '@/components/japanese/ExampleSentence.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import VocabularyList from '@/components/public/VocabularyList.vue';
@@ -25,19 +26,40 @@ defineProps<{ word: VocabularyDetail; seo: Seo }>();
                 </template>
             </p>
 
-            <h1 class="mt-3 text-5xl font-bold">
-                <ruby v-if="word.kanji" lang="ja" class="font-ja"
-                    >{{ word.kanji }}<rp>(</rp
-                    ><rt>{{ word.hiragana ?? word.katakana }}</rt
-                    ><rp>)</rp></ruby
-                >
-                <span v-else lang="ja" class="font-ja">{{
-                    word.hiragana ?? word.katakana
-                }}</span>
-            </h1>
-            <p class="mt-4 text-2xl font-bold text-primary">
-                {{ word.meaning_vi }}
-            </p>
+            <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h1 class="text-5xl font-bold">
+                        <ruby v-if="word.kanji" lang="ja" class="font-ja"
+                            >{{ word.kanji }}<rp>(</rp
+                            ><rt>{{ word.hiragana ?? word.katakana }}</rt
+                            ><rp>)</rp></ruby
+                        >
+                        <span v-else lang="ja" class="font-ja">{{
+                            word.hiragana ?? word.katakana
+                        }}</span>
+                    </h1>
+                    <p
+                        class="mt-4 flex items-center gap-3 text-2xl font-bold text-primary"
+                    >
+                        {{ word.meaning_vi }}
+                        <AudioButton
+                            v-if="word.audio"
+                            :src="word.audio.url"
+                            label="Nghe cách đọc"
+                        />
+                    </p>
+                </div>
+                <img
+                    v-if="word.image"
+                    :src="word.image.url"
+                    :alt="word.image.alt_vi ?? ''"
+                    :width="word.image.width ?? undefined"
+                    :height="word.image.height ?? undefined"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-36 w-auto max-w-full rounded-2xl border bg-card object-contain shadow-sm"
+                />
+            </div>
         </header>
 
         <dl

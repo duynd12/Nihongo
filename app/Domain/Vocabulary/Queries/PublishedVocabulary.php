@@ -53,7 +53,7 @@ final class PublishedVocabulary
                 ->tap(fn (Builder $q) => PublicVisibility::vocabulary($q))
                 ->where('slug', $slug)
                 ->with([
-                    'level', 'lesson', 'examples',
+                    'level', 'lesson', 'examples.audio', 'audio', 'image',
                     'relatedWords' => fn ($q) => $q->tap(fn (Builder $b) => PublicVisibility::vocabulary($b)),
                 ])
                 ->first();

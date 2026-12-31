@@ -9,9 +9,11 @@ use App\Domain\Cms\ContentWorkflow;
 use App\Domain\Cms\DraftPreview;
 use App\Domain\Cms\Models\ContentRevision;
 use App\Domain\Curriculum\Models\Lesson;
+use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Public\ComparisonController;
 use App\Http\Controllers\Public\GrammarController;
 use App\Http\Controllers\Public\LessonController;
 use App\Http\Controllers\Public\VocabularyController;
@@ -36,7 +38,7 @@ final class PreviewController extends Controller
         $snapshot = $revision !== null ? $revision->snapshot : $type->snapshotter()->snapshot($model);
 
         try {
-            $page = $preview->render($model, $snapshot, fn (Lesson|GrammarPoint|Vocabulary $draft) => $this->renderPublicPage($draft));
+            $page = $preview->render($model, $snapshot, fn (Lesson|GrammarPoint|Vocabulary|GrammarComparison $draft) => $this->renderPublicPage($draft));
         } catch (NotFoundHttpException) {
             Inertia::flash('toast', ['type' => 'error', 'message' => 'Không xem trước được: cấp độ hoặc khoá học chứa nội dung này chưa xuất bản.']);
 
@@ -49,12 +51,13 @@ final class PreviewController extends Controller
         ]);
     }
 
-    private function renderPublicPage(Lesson|GrammarPoint|Vocabulary $draft): Response
+    private function renderPublicPage(Lesson|GrammarPoint|Vocabulary|GrammarComparison $draft): Response
     {
         return match (true) {
             $draft instanceof Lesson => app()->call([app(LessonController::class), 'show'], ['level' => $draft->level->slug, 'number' => $draft->number]),
             $draft instanceof GrammarPoint => app()->call([app(GrammarController::class), 'show'], ['slug' => $draft->slug]),
             $draft instanceof Vocabulary => app()->call([app(VocabularyController::class), 'show'], ['slug' => $draft->slug]),
+            $draft instanceof GrammarComparison => app()->call([app(ComparisonController::class), 'show'], ['slug' => $draft->slug]),
         };
     }
 }

@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import {
     BookText,
+    Columns2,
     ClipboardCheck,
     GraduationCap,
     PenLine,
@@ -28,7 +29,12 @@ defineProps<{
 
 const { can } = usePermissions();
 
-const icons = { lesson: GraduationCap, grammar: Shapes, vocabulary: BookText };
+const icons = {
+    lesson: GraduationCap,
+    grammar: Shapes,
+    vocabulary: BookText,
+    comparison: Columns2,
+};
 </script>
 
 <template>

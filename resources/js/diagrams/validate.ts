@@ -7,6 +7,7 @@ import conjugationFlow from '../../diagram-schemas/conjugation_flow.json';
 import grammarStructure from '../../diagram-schemas/grammar_structure.json';
 import sentenceAnalysis from '../../diagram-schemas/sentence_analysis.json';
 import timeline from '../../diagram-schemas/timeline.json';
+export { common as commonDiagramSchema };
 import { furiganaPlainText, isValidFurigana } from '@/lib/furigana';
 import type {
     ComparisonDefinition,
@@ -39,7 +40,7 @@ export type DiagramError = {
     message: string;
 };
 
-const schemas: Record<DiagramType, object> = {
+export const diagramSchemas: Record<DiagramType, object> = {
     action_flow: actionFlow,
     grammar_structure: grammarStructure,
     conjugation_flow: conjugationFlow,
@@ -57,7 +58,7 @@ function schemaValidator(type: DiagramType): ValidateFunction {
         const ajv = new Ajv2020({ allErrors: false, strict: true });
         ajv.addSchema(common);
         compiled = {};
-        for (const [name, schema] of Object.entries(schemas)) {
+        for (const [name, schema] of Object.entries(diagramSchemas)) {
             compiled[name as DiagramType] = ajv.compile(schema);
         }
     }
@@ -66,7 +67,7 @@ function schemaValidator(type: DiagramType): ValidateFunction {
 }
 
 export function isDiagramType(value: unknown): value is DiagramType {
-    return typeof value === 'string' && Object.hasOwn(schemas, value);
+    return typeof value === 'string' && Object.hasOwn(diagramSchemas, value);
 }
 
 export function validateDiagram(
@@ -88,7 +89,7 @@ export function validateDiagram(
         return (validate.errors ?? []).map((error: ErrorObject) => ({
             path: error.instancePath,
             code: 'schema',
-            message: error.message ?? 'Invalid structure.',
+            message: schemaMessageVi(error),
         }));
     }
 
@@ -343,4 +344,34 @@ function comparisonErrors(def: ComparisonDefinition): DiagramError[] {
     });
 
     return errors;
+}
+
+/** Editors read these messages, so schema errors are explained in Vietnamese. */
+function schemaMessageVi(error: ErrorObject): string {
+    const p = error.params as Record<string, unknown>;
+
+    switch (error.keyword) {
+        case 'required':
+            return `Thiếu trường bắt buộc "${String(p.missingProperty)}".`;
+        case 'additionalProperties':
+            return `Trường "${String(p.additionalProperty)}" không được phép ở đây.`;
+        case 'minLength':
+            return 'Không được để trống.';
+        case 'maxLength':
+            return `Dài quá ${String(p.limit)} ký tự.`;
+        case 'minItems':
+            return `Cần ít nhất ${String(p.limit)} mục.`;
+        case 'maxItems':
+            return `Tối đa ${String(p.limit)} mục.`;
+        case 'minProperties':
+            return `Cần ít nhất ${String(p.limit)} giá trị.`;
+        case 'pattern':
+            return 'Sai định dạng (id: chữ thường, số, gạch dưới, bắt đầu bằng chữ; slug: chữ thường nối bằng gạch ngang).';
+        case 'enum':
+            return 'Giá trị không nằm trong danh sách cho phép.';
+        case 'type':
+            return `Sai kiểu dữ liệu (cần ${String(p.type)}).`;
+        default:
+            return error.message ?? 'Cấu trúc không hợp lệ.';
+    }
 }

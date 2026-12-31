@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import FormField from '@/components/admin/FormField.vue';
 import JaInput from '@/components/admin/JaInput.vue';
+import MediaPicker from '@/components/admin/MediaPicker.vue';
 import RepeatableList from '@/components/admin/RepeatableList.vue';
 import { blankRow } from '@/components/admin/editors/types';
 import type {
@@ -229,6 +230,26 @@ const groupError = (prefix: string) =>
                     class="field-control"
                 />
             </FormField>
+            <div class="grid gap-4 md:grid-cols-2">
+                <MediaPicker
+                    v-model="form.audio_asset_id"
+                    kind="audio"
+                    id-prefix="v-audio"
+                    label="Âm thanh cách đọc"
+                />
+                <MediaPicker
+                    v-model="form.image_asset_id"
+                    kind="image"
+                    id-prefix="v-image"
+                    label="Ảnh minh hoạ"
+                />
+            </div>
+            <p
+                v-if="err('audio_asset_id') || err('image_asset_id')"
+                class="text-sm font-semibold text-destructive"
+            >
+                {{ err('audio_asset_id') ?? err('image_asset_id') }}
+            </p>
         </section>
 
         <section class="grid gap-8 rounded-2xl border bg-card p-5 shadow-sm">
@@ -286,6 +307,12 @@ const groupError = (prefix: string) =>
                                 />
                             </FormField>
                         </div>
+                        <MediaPicker
+                            v-model="item.audio_asset_id as number | null"
+                            kind="audio"
+                            :id-prefix="`ve-${index}-audio`"
+                            label="Âm thanh câu ví dụ"
+                        />
                     </div>
                 </template>
             </RepeatableList>

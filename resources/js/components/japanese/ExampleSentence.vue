@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AudioButton from '@/components/japanese/AudioButton.vue';
 import JaText from '@/components/japanese/JaText.vue';
 import type { Example } from '@/types/content';
 
@@ -7,11 +8,19 @@ defineProps<{ example: Example }>();
 
 <template>
     <div class="space-y-1">
-        <JaText
-            :text="example.sentence_ja"
-            as="p"
-            class="text-lg leading-loose"
-        />
+        <div class="flex items-start gap-2">
+            <JaText
+                :text="example.sentence_ja"
+                as="p"
+                class="min-w-0 flex-1 text-lg leading-loose"
+            />
+            <AudioButton
+                v-if="example.audio"
+                :src="example.audio.url"
+                label="Nghe câu ví dụ"
+                class="mt-1"
+            />
+        </div>
         <p v-if="example.romaji" class="text-sm text-muted-foreground italic">
             {{ example.romaji }}
         </p>

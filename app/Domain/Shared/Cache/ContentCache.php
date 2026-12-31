@@ -74,6 +74,12 @@ final class ContentCache
 
     public static function flush(): void
     {
+        // A draft preview changes nothing for real (it is rolled back), so the
+        // public cache stays valid.
+        if (self::$bypassed) {
+            return;
+        }
+
         self::store()->flush();
     }
 

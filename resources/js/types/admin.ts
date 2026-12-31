@@ -1,6 +1,6 @@
 /** Props shared by the admin CMS pages (see App\Domain\Cms\Queries\AdminContent). */
 
-export type ContentTypeKey = 'lesson' | 'grammar' | 'vocabulary';
+export type ContentTypeKey = 'lesson' | 'grammar' | 'vocabulary' | 'comparison';
 export type ContentStatus =
     | 'draft'
     | 'pending_review'
@@ -60,6 +60,9 @@ export type ContentListItem = {
     open_revision: RevisionSummary | null;
 };
 
+/** One changed field between the published page and the open revision. */
+export type SnapshotChange = { path: string; before: unknown; after: unknown };
+
 /** Snapshot = the editor form; the shape depends on the content type. */
 export type Snapshot = Record<string, unknown>;
 
@@ -72,7 +75,13 @@ export type EditorProps = {
         public_url: string | null;
     } | null;
     snapshot: Snapshot;
-    revision: (RevisionSummary & { publish_problems: string[] }) | null;
+    revision:
+        | (RevisionSummary & {
+              publish_problems: string[];
+              /** Null unless the content is already published. */
+              changes: SnapshotChange[] | null;
+          })
+        | null;
     history: HistoryEntry[];
     options: Record<string, Option[]>;
     can: {

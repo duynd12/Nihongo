@@ -4,6 +4,7 @@ import DiagramEditor from '@/components/admin/DiagramEditor.vue';
 import type { DiagramRow } from '@/components/admin/DiagramEditor.vue';
 import FormField from '@/components/admin/FormField.vue';
 import JaInput from '@/components/admin/JaInput.vue';
+import MediaPicker from '@/components/admin/MediaPicker.vue';
 import RepeatableList from '@/components/admin/RepeatableList.vue';
 import { blankRow } from '@/components/admin/editors/types';
 import type {
@@ -52,6 +53,18 @@ const groupError = (prefix: string) =>
     Object.entries(props.errors).find(([key]) =>
         key.startsWith(`${prefix}.`),
     )?.[1];
+
+/** Labels for enum values inside diagram forms (roles, subject side). */
+const enumLabels = computed<Record<string, string>>(() => ({
+    ...Object.fromEntries(
+        (props.options.component_roles ?? []).map((o) => [
+            String(o.value),
+            o.label,
+        ]),
+    ),
+    actor: 'Người làm hành động',
+    receiver: 'Người nhận',
+}));
 
 const firstType = (name: string) =>
     String(props.options[name]?.[0]?.value ?? '');
@@ -480,6 +493,12 @@ const firstType = (name: string) =>
                                 class="field-control"
                             />
                         </FormField>
+                        <MediaPicker
+                            v-model="item.audio_asset_id as number | null"
+                            kind="audio"
+                            :id-prefix="`e-${index}-audio`"
+                            label="Âm thanh câu ví dụ"
+                        />
                     </div>
                 </template>
             </RepeatableList>
@@ -562,6 +581,7 @@ const firstType = (name: string) =>
                         :id-prefix="`diagrams-${index}`"
                         :types="options.diagram_types ?? []"
                         :errors="errors"
+                        :enum-labels="enumLabels"
                     />
                 </template>
             </RepeatableList>

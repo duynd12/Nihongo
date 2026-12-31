@@ -8,6 +8,7 @@ use App\Domain\Cms\ContentType;
 use App\Domain\Cms\Enums\ContentStatus;
 use App\Domain\Cms\Enums\RevisionStatus;
 use App\Domain\Cms\Models\ContentRevision;
+use App\Domain\Cms\Snapshots\SnapshotDiff;
 use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Curriculum\Models\Level;
 use App\Domain\Grammar\Enums\ComponentRole;
@@ -15,6 +16,7 @@ use App\Domain\Grammar\Enums\DiagramType;
 use App\Domain\Grammar\Enums\FormationInput;
 use App\Domain\Grammar\Enums\GrammarRelationType;
 use App\Domain\Grammar\Enums\GrammarSectionKey;
+use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Vocabulary\Enums\VerbGroup;
 use App\Domain\Vocabulary\Enums\VocabularyRelationType;
@@ -36,7 +38,10 @@ final class AdminContent
         $paginator = $type->query()
             ->when($status, fn (Builder $q) => $q->where('status', $status))
             ->when($search !== null && $search !== '', fn (Builder $q) => $this->search($type, $q, (string) $search))
-            ->with($type === ContentType::Lesson ? ['level:id,code,slug'] : ['level:id,code', 'lesson:id,number'])
+            ->with(match ($type) {
+                ContentType::Lesson, ContentType::Comparison => ['level:id,code,slug'],
+                default => ['level:id,code', 'lesson:id,number'],
+            })
             ->orderByDesc('updated_at')
             ->paginate(25)
             ->withQueryString();
@@ -50,7 +55,7 @@ final class AdminContent
 
         return [
             'items' => collect($paginator->items())->map(function (Model $model) use ($type, $open) {
-                /** @var Lesson|GrammarPoint|Vocabulary $model */
+                /** @var Lesson|GrammarPoint|Vocabulary|GrammarComparison $model */
                 return [
                     'id' => $model->getKey(),
                     // Raw attributes are enough for a label and avoid loading child records per row.
@@ -67,7 +72,7 @@ final class AdminContent
     }
 
     /** @return array<string, mixed> */
-    public function editor(ContentType $type, Lesson|GrammarPoint|Vocabulary|null $model, User $user): array
+    public function editor(ContentType $type, Lesson|GrammarPoint|Vocabulary|GrammarComparison|null $model, User $user): array
     {
         $snapshotter = $type->snapshotter();
         $open = $model !== null ? $this->openRevision($model) : null;
@@ -84,6 +89,10 @@ final class AdminContent
             'revision' => $open !== null ? [
                 ...$this->revisionSummary($open),
                 'publish_problems' => $snapshotter->publishProblems($open->snapshot),
+                // What publishing would change on the live page (empty for content never published).
+                'changes' => $model->status === ContentStatus::Published
+                    ? SnapshotDiff::between($snapshotter->snapshot($model), $open->snapshot)
+                    : null,
             ] : null,
             'history' => $model === null ? [] : $this->history($model, $user),
             'options' => $this->options($type, $model),
@@ -166,7 +175,7 @@ final class AdminContent
         ];
     }
 
-    private function openRevision(Lesson|GrammarPoint|Vocabulary $model): ?ContentRevision
+    private function openRevision(Lesson|GrammarPoint|Vocabulary|GrammarComparison $model): ?ContentRevision
     {
         return ContentRevision::query()
             ->whereMorphedTo('revisionable', $model)
@@ -177,7 +186,7 @@ final class AdminContent
     }
 
     /** @return array<int, array<string, mixed>> */
-    private function history(Lesson|GrammarPoint|Vocabulary $model, User $user): array
+    private function history(Lesson|GrammarPoint|Vocabulary|GrammarComparison $model, User $user): array
     {
         return ContentRevision::query()
             ->whereMorphedTo('revisionable', $model)
@@ -195,7 +204,7 @@ final class AdminContent
     }
 
     /** @return array<string, mixed> */
-    private function options(ContentType $type, Lesson|GrammarPoint|Vocabulary|null $model): array
+    private function options(ContentType $type, Lesson|GrammarPoint|Vocabulary|GrammarComparison|null $model): array
     {
         $levels = Level::query()->orderBy('sort_order')->get(['id', 'code', 'title_vi'])
             ->map(fn (Level $l) => ['value' => $l->id, 'label' => "{$l->code} · {$l->title_vi}"])->all();
@@ -204,6 +213,14 @@ final class AdminContent
 
         return match ($type) {
             ContentType::Lesson => ['levels' => $levels],
+            ContentType::Comparison => [
+                'levels' => $levels,
+                'grammar' => GrammarPoint::query()
+                    ->orderBy('level_id')->orderBy('sort_order')
+                    ->get(['id', 'slug', 'structure_ja', 'meaning_vi'])
+                    ->map(fn (GrammarPoint $g) => ['value' => $g->id, 'slug' => $g->slug, 'label' => "{$g->structure_ja} – {$g->meaning_vi}"])->all(),
+                'diagram_types' => $this->enumOptions([DiagramType::Comparison]),
+            ],
             ContentType::Grammar => [
                 'levels' => $levels,
                 'lessons' => $lessons,
@@ -255,6 +272,7 @@ final class AdminContent
             ContentType::Lesson => ['title_vi', 'title_ja', 'slug'],
             ContentType::Grammar => ['structure_ja', 'meaning_vi', 'title_vi', 'romaji', 'slug'],
             ContentType::Vocabulary => ['kanji', 'hiragana', 'katakana', 'romaji', 'meaning_vi', 'slug'],
+            ContentType::Comparison => ['title_vi', 'summary_vi', 'slug'],
         };
 
         $query->where(function (Builder $q) use ($columns, $like) {
@@ -264,21 +282,22 @@ final class AdminContent
         });
     }
 
-    private function context(Lesson|GrammarPoint|Vocabulary $model): string
+    private function context(Lesson|GrammarPoint|Vocabulary|GrammarComparison $model): string
     {
-        if ($model instanceof Lesson) {
+        if ($model instanceof Lesson || $model instanceof GrammarComparison) {
             return $model->level->code;
         }
 
         return trim($model->level->code.($model->lesson !== null ? " · Bài {$model->lesson->number}" : ''));
     }
 
-    private function publicUrl(Lesson|GrammarPoint|Vocabulary $model): string
+    private function publicUrl(Lesson|GrammarPoint|Vocabulary|GrammarComparison $model): string
     {
         return match (true) {
             $model instanceof Lesson => route('lessons.show', [$model->level->slug, $model->number]),
             $model instanceof GrammarPoint => route('grammar.show', $model->slug),
             $model instanceof Vocabulary => route('vocabulary.show', $model->slug),
+            $model instanceof GrammarComparison => route('comparisons.show', $model->slug),
         };
     }
 

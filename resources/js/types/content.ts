@@ -114,11 +114,23 @@ export type GrammarDetail = {
     updated_at: string | null;
 };
 
+/** An uploaded image or audio file, as public pages receive it. */
+export type MediaRef = {
+    id: number;
+    kind: 'audio' | 'image';
+    url: string;
+    alt_vi: string | null;
+    mime_type: string;
+    width: number | null;
+    height: number | null;
+};
+
 export type Example = {
     sentence_ja: string;
     romaji: string | null;
     translation_vi: string;
     note_vi?: string | null;
+    audio?: MediaRef | null;
 };
 
 export type VocabularySummary = {
@@ -138,6 +150,8 @@ export type VocabularyDetail = VocabularySummary & {
     verb_group_label: string | null;
     pitch_accent: string | null;
     note_vi: string | null;
+    audio: MediaRef | null;
+    image: MediaRef | null;
     level: { code: string; url: string };
     lesson: LessonLink | null;
     examples: Example[];

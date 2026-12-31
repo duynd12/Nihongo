@@ -91,6 +91,7 @@ class GrammarDetailResource extends JsonResource
                 'romaji' => $e->romaji,
                 'translation_vi' => $e->translation_vi,
                 'note_vi' => $e->note_vi,
+                'audio' => $e->publicAudio(),
             ])->values(),
             'mistakes' => $this->mistakes->map(fn (GrammarMistake $m) => [
                 'wrong_ja' => $m->wrong_ja,

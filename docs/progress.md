@@ -2,20 +2,20 @@
 
 Cập nhật: 2026-12-31. Kế hoạch gốc: [architecture-proposal.md](architecture-proposal.md), mục 10.
 
-| Phase                       | Trạng thái                     | Git                |
-| --------------------------- | ------------------------------ | ------------------ |
-| 0. Nền tảng                 | Xong                           | `c3eeb0a`, đã push |
-| 1. Nội dung + trang public  | Xong (có 1 lỗi, sửa ở Phase 2) | `699ff4f`, đã push |
-| 2. Engine sơ đồ ngữ pháp    | Xong                           | Đã push            |
-| 3a. CMS lõi + giao diện     | Xong, chưa commit              |                    |
-| 3b. Media, so sánh, kéo-thả | Chưa làm                       |                    |
-| 4. Bài tập                  | Chưa làm                       |                    |
-| 5. Từ vựng + SRS            | Chưa làm                       |                    |
-| 6. Tiến độ học              | Chưa làm                       |                    |
-| 7. Hoàn thiện + ra mắt      | Chưa làm                       |                    |
+| Phase                      | Trạng thái                     | Git                |
+| -------------------------- | ------------------------------ | ------------------ |
+| 0. Nền tảng                | Xong                           | `c3eeb0a`, đã push |
+| 1. Nội dung + trang public | Xong (có 1 lỗi, sửa ở Phase 2) | `699ff4f`, đã push |
+| 2. Engine sơ đồ ngữ pháp   | Xong                           | Đã push            |
+| 3a. CMS lõi + giao diện    | Xong                           | `bc23ce6`, đã push |
+| 3b. Media, so sánh, diff   | Xong, đã push                  |                    |
+| 4. Bài tập                 | Chưa làm                       |                    |
+| 5. Từ vựng + SRS           | Chưa làm                       |                    |
+| 6. Tiến độ học             | Chưa làm                       |                    |
+| 7. Hoàn thiện + ra mắt     | Chưa làm                       |                    |
 
-Lần chạy kiểm tra gần nhất (Phase 2): 151 test Pest, 74 test Vitest, PHPStan, Pint, `vp check`,
-vue-tsc và `build:ssr` đều đạt. Đã xem thử bằng trình duyệt thật (Edge headless), desktop và mobile.
+Lần chạy kiểm tra gần nhất (Phase 3b): **193 test Pest, 88 test Vitest**, PHPStan, Pint, `vp check`,
+vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng trình duyệt thật (Edge headless).
 
 ---
 
@@ -101,6 +101,27 @@ vue-tsc và `build:ssr` đều đạt. Đã xem thử bằng trình duyệt th�
 - **Test:** 16 test mới cho quy trình (167 test backend). Đã chạy thử cả luồng trong trình duyệt thật:
   editor lưu → xem trước → gửi duyệt → admin thấy trong hàng chờ → trả lại kèm góp ý.
 
+### Phase 3b: phần còn lại của CMS
+
+- **Trình dựng sơ đồ dạng biểu mẫu:** biểu mẫu được **sinh tự động từ JSON Schema** của từng loại sơ đồ
+  (thêm/xoá/đổi thứ tự mục, chọn vai trò bằng danh sách, ô tiếng Nhật có furigana). Lỗi hiện **ngay cạnh ô sai**,
+  bằng tiếng Việt. Vẫn chuyển được sang chế độ JSON. Loại mới tự có khung trống đủ phần bắt buộc.
+- **Trình soạn bảng so sánh** (`/admin/content/comparison`): chọn 2–4 mẫu theo thứ tự cột, soạn bảng bằng biểu mẫu.
+  Server **chặn `grammar_slug` không thuộc các mẫu đã chọn**, và không cho xuất bản khi còn mẫu chưa xuất bản.
+- **Xem khác biệt:** khi sửa nội dung đã xuất bản, khung bên phải liệt kê **từng trường thay đổi**
+  (cũ gạch đỏ, mới màu xanh), để người duyệt biết chính xác mình đang duyệt gì.
+- **Media** (`/admin/media` và bộ chọn trong trình soạn từ vựng, ví dụ ngữ pháp):
+    - Ảnh được **giải mã và mã hoá lại thành WebP** (tối đa 1600px). Vì chỉ giữ lại điểm ảnh nên **EXIF/GPS, mã độc
+      và tệp giả dạng đều bị loại**. Bắt buộc có mô tả ảnh.
+    - Âm thanh được kiểm tra **bằng nội dung thật của tệp**, không tin đuôi tên tệp: chỉ MP3, M4A/AAC, OGG, tối đa 5 MB.
+    - Tên tệp là mã SHA-256 của nội dung: một tệp tải lên hai lần chỉ lưu một lần.
+    - Chỉ editor/admin tải được; giới hạn 30 lần/phút; mỗi lần tải được ghi nhật ký.
+    - nginx phục vụ `/storage` trực tiếp (không cần symlink `storage:link`, vốn không ổn định trên Windows).
+    - Trang từ vựng công khai hiện **ảnh minh hoạ và nút nghe**; câu ví dụ có nút nghe. Âm thanh chỉ tải khi bấm.
+- **Cache:** xoá cache sau khi đổi danh sách mẫu của bảng so sánh; bản xem trước không còn xoá cache thật.
+- **Test mới:** 26 test backend (quy trình bảng so sánh, diff, tải media kể cả tệp PHP/SVG/HTML giả dạng),
+  14 test frontend (biểu mẫu sinh từ schema).
+
 ---
 
 ## Chưa làm
@@ -115,18 +136,14 @@ vue-tsc và `build:ssr` đều đạt. Đã xem thử bằng trình duyệt th�
       URL tiếng Việt, SM-2 trước, chỉ admin được xuất bản, chưa chọn cách tính thẻ SRS, chưa chọn nơi deploy.
 - [ ] Kiểm tra pháp lý về bản quyền Minna no Nihongo trước khi ra mắt, nhất là danh sách từ vựng theo bài.
 
-### Phase 3b: phần còn lại của CMS (bước tiếp theo)
+### Còn lại của CMS (để sau, không chặn Phase 4)
 
-- [ ] Trình dựng sơ đồ dạng kéo-thả. Hiện tại sơ đồ nhập bằng JSON (đã kiểm tra và xem trước được).
-- [ ] Tải media lên (ảnh, âm thanh): kiểm tra mime và dung lượng, xử lý lại ảnh, gắn vào từ vựng và ví dụ.
-- [ ] Trình soạn bảng so sánh (hiện chỉ tạo bằng seeder).
-- [ ] Xem khác biệt (diff) giữa hai phiên bản.
-- [ ] Khi lưu bảng so sánh, kiểm tra `grammar_slug` trong định nghĩa khớp với các điểm ngữ pháp được gắn.
-      Hiện chưa có kiểm tra này.
-- [ ] Khi đổi danh sách ngữ pháp của một bảng so sánh (bảng trung gian) phải xoá cache.
-      Hiện chỉ sự kiện lưu model mới xoá cache.
+- [ ] Kéo-thả trên sơ đồ: mình chọn **biểu mẫu** thay vì kéo-thả, vì vị trí ô do hệ thống tự sắp xếp
+      (desktop và mobile khác nhau), nên kéo-thả vị trí không có tác dụng. Nếu bạn vẫn muốn kéo-thả, báo mình.
+- [ ] Sửa mô tả/nguồn/giấy phép của media đã tải, và xoá media không còn dùng.
+- [ ] Chưa có tệp âm thanh hay ảnh thật nào: cần **tự thu âm hoặc dùng nguồn có giấy phép**.
 
-### Phase 4–7
+### Phase 4–7 (bước tiếp theo: Phase 4)
 
 - [ ] **4. Bài tập:** 8 dạng câu hỏi, chấm điểm ở server, đáp án không bao giờ gửi xuống trình duyệt trước khi nộp,
       giải thích cho từng phương án, lưu lượt làm bài.

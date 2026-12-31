@@ -9,6 +9,8 @@ import {
     LayoutGrid,
     Shapes,
     Users,
+    Columns2,
+    ImagePlay,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
@@ -28,6 +30,7 @@ import { dashboard, home } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as auditLogs } from '@/routes/admin/audit-logs';
 import { index as contentIndex } from '@/routes/admin/content';
+import { index as mediaIndex } from '@/routes/admin/media';
 import { index as users } from '@/routes/admin/users';
 import type { NavItem } from '@/types';
 
@@ -62,6 +65,20 @@ const contentItems = computed<NavItem[]>(() =>
                   href: contentIndex('vocabulary'),
                   icon: BookText,
               },
+              {
+                  title: 'So sánh ngữ pháp',
+                  href: contentIndex('comparison'),
+                  icon: Columns2,
+              },
+              ...(can('media.upload')
+                  ? [
+                        {
+                            title: 'Thư viện media',
+                            href: mediaIndex(),
+                            icon: ImagePlay,
+                        },
+                    ]
+                  : []),
           ]
         : [],
 );

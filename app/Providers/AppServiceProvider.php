@@ -16,6 +16,7 @@ use App\Domain\Grammar\Models\GrammarMistake;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Grammar\Models\GrammarReference;
 use App\Domain\Grammar\Models\GrammarSection;
+use App\Domain\Media\Models\MediaAsset;
 use App\Domain\Shared\Cache\ContentCache;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use App\Domain\Vocabulary\Models\VocabularyExample;
@@ -55,7 +56,7 @@ class AppServiceProvider extends ServiceProvider
      */
     private function registerEditorialContent(): void
     {
-        Relation::morphMap(ContentType::morphMap());
+        Relation::morphMap([...ContentType::morphMap(), 'media' => MediaAsset::class]);
 
         foreach (ContentType::cases() as $type) {
             Gate::policy($type->modelClass(), ContentPolicy::class);

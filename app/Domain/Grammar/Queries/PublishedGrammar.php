@@ -49,7 +49,7 @@ final class PublishedGrammar
                 ->where('slug', $slug)
                 ->with([
                     'level', 'lesson', 'sections', 'formationRules', 'components',
-                    'examples', 'mistakes', 'references', 'diagrams',
+                    'examples.audio', 'mistakes', 'references', 'diagrams',
                     'relatedGrammar' => fn ($q) => $q->tap(fn (Builder $b) => PublicVisibility::grammar($b))
                         ->orderBy('sort_order'),
                 ])

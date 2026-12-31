@@ -7,6 +7,8 @@ namespace App\Domain\Vocabulary\Models;
 use App\Domain\Cms\Concerns\HasPublicationStatus;
 use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Curriculum\Models\Level;
+use App\Domain\Media\Concerns\HasAudio;
+use App\Domain\Media\Models\MediaAsset;
 use App\Domain\Vocabulary\Enums\VerbGroup;
 use App\Domain\Vocabulary\Enums\WordType;
 use Database\Factories\VocabularyFactory;
@@ -34,6 +36,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property VerbGroup|null $verb_group
  * @property string|null $pitch_accent
  * @property string|null $note_vi
+ * @property int|null $audio_asset_id
+ * @property int|null $image_asset_id
  * @property int $sort_order
  * @property-read Level $level
  * @property-read Lesson|null $lesson
@@ -43,6 +47,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Guarded(['id', 'status', 'published_at'])]
 class Vocabulary extends Model
 {
+    use HasAudio;
+
     /** @use HasFactory<VocabularyFactory> */
     use HasFactory, HasPublicationStatus, SoftDeletes;
 
@@ -64,6 +70,12 @@ class Vocabulary extends Model
     public function lesson(): BelongsTo
     {
         return $this->belongsTo(Lesson::class);
+    }
+
+    /** @return BelongsTo<MediaAsset, $this> */
+    public function image(): BelongsTo
+    {
+        return $this->belongsTo(MediaAsset::class, 'image_asset_id');
     }
 
     /** @return HasMany<VocabularyExample, $this> */

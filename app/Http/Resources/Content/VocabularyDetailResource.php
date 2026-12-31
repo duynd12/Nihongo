@@ -27,6 +27,8 @@ class VocabularyDetailResource extends JsonResource
             'verb_group_label' => $this->verb_group?->label(),
             'pitch_accent' => $this->pitch_accent,
             'note_vi' => $this->note_vi,
+            'audio' => $this->publicAudio(),
+            'image' => $this->relationLoaded('image') ? $this->image?->toPublicArray() : null,
             'level' => ['code' => $this->level->code, 'url' => route('levels.show', $this->level->slug)],
             'lesson' => $lesson === null ? null : [
                 'number' => $lesson->number,
@@ -37,6 +39,7 @@ class VocabularyDetailResource extends JsonResource
                 'sentence_ja' => $e->sentence_ja,
                 'romaji' => $e->romaji,
                 'translation_vi' => $e->translation_vi,
+                'audio' => $e->publicAudio(),
             ])->values(),
             'related' => $this->relatedWords->map(fn (Vocabulary $word) => [
                 ...VocabularySummaryResource::make($word)->resolve(),

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RevisionChanges from '@/components/admin/RevisionChanges.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { Archive, CheckCircle2, Eye, EyeOff, Send, Undo2 } from '@lucide/vue';
 import { ref } from 'vue';
@@ -111,6 +112,8 @@ const target = { type: props.type.value, id: props.content.id };
                 </li>
             </ul>
         </div>
+
+        <RevisionChanges v-if="revision?.changes" :changes="revision.changes" />
 
         <p
             v-if="workflowError"

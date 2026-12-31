@@ -6,6 +6,7 @@ namespace App\Domain\Cms;
 
 use App\Domain\Cms\Enums\ContentStatus;
 use App\Domain\Curriculum\Models\Lesson;
+use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Shared\Cache\ContentCache;
 use App\Domain\Vocabulary\Models\Vocabulary;
@@ -27,10 +28,10 @@ final class DraftPreview
      * @template T
      *
      * @param  array<string, mixed>  $snapshot
-     * @param  Closure(Lesson|GrammarPoint|Vocabulary): T  $renderPublicPage
+     * @param  Closure(Lesson|GrammarPoint|Vocabulary|GrammarComparison): T  $renderPublicPage
      * @return T
      */
-    public function render(Lesson|GrammarPoint|Vocabulary $model, array $snapshot, Closure $renderPublicPage): mixed
+    public function render(Lesson|GrammarPoint|Vocabulary|GrammarComparison $model, array $snapshot, Closure $renderPublicPage): mixed
     {
         $connection = DB::connection($model->getConnectionName());
         $connection->beginTransaction();

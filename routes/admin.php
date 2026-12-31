@@ -4,6 +4,7 @@ use App\Domain\Identity\Enums\Permission;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PreviewController;
 use App\Http\Controllers\Admin\RevisionController;
 use App\Http\Controllers\Admin\UserController;
@@ -33,6 +34,12 @@ Route::middleware(['auth', 'verified', 'can:'.Permission::AccessCms->value, NoIn
         Route::post('revisions/{revision}/publish', [RevisionController::class, 'publish'])->name('revisions.publish');
         Route::post('revisions/{revision}/reject', [RevisionController::class, 'reject'])->name('revisions.reject');
         Route::post('revisions/{revision}/restore', [RevisionController::class, 'restore'])->name('revisions.restore');
+
+        Route::middleware('can:'.Permission::UploadMedia->value)->group(function () {
+            Route::get('media', [MediaController::class, 'index'])->name('media.index');
+            Route::get('media/search', [MediaController::class, 'search'])->name('media.search');
+            Route::post('media', [MediaController::class, 'store'])->middleware('throttle:30,1')->name('media.store');
+        });
 
         Route::get('audit-logs', [AuditLogController::class, 'index'])
             ->middleware('can:'.Permission::ViewAuditLogs->value)->name('audit-logs.index');

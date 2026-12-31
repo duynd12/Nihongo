@@ -6,6 +6,8 @@ import FormField from '@/components/admin/FormField.vue';
 import RevisionHistory from '@/components/admin/RevisionHistory.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import WorkflowPanel from '@/components/admin/WorkflowPanel.vue';
+import ComparisonFields from '@/components/admin/editors/ComparisonFields.vue';
+import type { ComparisonForm } from '@/components/admin/editors/ComparisonFields.vue';
 import GrammarFields from '@/components/admin/editors/GrammarFields.vue';
 import type { GrammarForm } from '@/components/admin/editors/GrammarFields.vue';
 import LessonFields from '@/components/admin/editors/LessonFields.vue';
@@ -76,6 +78,7 @@ function save(): void {
 const grammar = form as unknown as GrammarForm;
 const lesson = form as unknown as LessonForm;
 const vocabulary = form as unknown as VocabularyForm;
+const comparison = form as unknown as ComparisonForm;
 </script>
 
 <template>
@@ -154,6 +157,12 @@ const vocabulary = form as unknown as VocabularyForm;
                 <LessonFields
                     v-else-if="type.value === 'lesson'"
                     :model-value="lesson"
+                    :options="options"
+                    :errors="errors"
+                />
+                <ComparisonFields
+                    v-else-if="type.value === 'comparison'"
+                    :model-value="comparison"
                     :options="options"
                     :errors="errors"
                 />
