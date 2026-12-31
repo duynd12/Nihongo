@@ -1,0 +1,147 @@
+/** Shapes of the content props sent by the public controllers (app/Http/Resources/Content). */
+
+export type Seo = {
+    title: string;
+    description: string;
+    canonical: string;
+    robots: string;
+    breadcrumbs: { name: string; url: string }[];
+    jsonLd: Record<string, unknown>[];
+};
+
+export type LevelSummary = {
+    code: string;
+    slug: string;
+    title_vi: string;
+    description_vi: string | null;
+    url: string;
+    lessons_count?: number;
+    grammar_points_count?: number;
+    vocabulary_count?: number;
+};
+
+export type LessonSummary = {
+    number: number;
+    slug: string;
+    title_ja: string | null;
+    title_vi: string;
+    summary_vi: string | null;
+    url: string;
+    grammar_points_count?: number;
+    vocabulary_count?: number;
+};
+
+export type LessonLink = { number: number; title_vi: string; url: string };
+
+export type GrammarSummary = {
+    slug: string;
+    title_vi: string;
+    structure_ja: string;
+    romaji: string | null;
+    meaning_vi: string;
+    url: string;
+    level_code?: string;
+    lesson_number?: number | null;
+};
+
+export type ComponentRole =
+    | 'topic'
+    | 'subject'
+    | 'actor'
+    | 'receiver'
+    | 'object'
+    | 'predicate'
+    | 'action'
+    | 'particle'
+    | 'copula'
+    | 'auxiliary'
+    | 'modifier'
+    | 'place'
+    | 'time';
+
+export type GrammarDetail = {
+    slug: string;
+    title_vi: string;
+    structure_ja: string;
+    reading_hiragana: string | null;
+    romaji: string | null;
+    meaning_vi: string;
+    literal_meaning_vi: string | null;
+    function_vi: string | null;
+    speaker_perspective_vi: string | null;
+    url: string;
+    level: { code: string; title_vi: string; url: string };
+    lesson: LessonLink | null;
+    sections: {
+        key: string;
+        position: number;
+        heading: string;
+        /** Server-rendered, sanitized Markdown; null when only structured data exists. */
+        html: string | null;
+    }[];
+    formation_rules: {
+        input_form: string;
+        input_label: string;
+        pattern: string;
+        example_ja: string | null;
+        note_vi: string | null;
+    }[];
+    components: {
+        text_ja: string;
+        romaji: string | null;
+        role: ComponentRole;
+        role_label: string;
+        meaning_vi: string;
+        explanation_vi: string | null;
+    }[];
+    examples: Example[];
+    mistakes: {
+        wrong_ja: string;
+        correct_ja: string;
+        explanation_vi: string;
+    }[];
+    related: (GrammarSummary & { relation: string | null })[];
+    references: {
+        source_title: string;
+        locator: string | null;
+        note: string | null;
+    }[];
+    updated_at: string | null;
+};
+
+export type Example = {
+    sentence_ja: string;
+    romaji: string | null;
+    translation_vi: string;
+    note_vi?: string | null;
+};
+
+export type VocabularySummary = {
+    slug: string;
+    kanji: string | null;
+    hiragana: string | null;
+    katakana: string | null;
+    romaji: string;
+    meaning_vi: string;
+    word_type: string;
+    word_type_label: string;
+    url: string;
+};
+
+export type VocabularyDetail = VocabularySummary & {
+    verb_group: string | null;
+    verb_group_label: string | null;
+    pitch_accent: string | null;
+    note_vi: string | null;
+    level: { code: string; url: string };
+    lesson: LessonLink | null;
+    examples: Example[];
+    related: (VocabularySummary & { relation: string | null })[];
+};
+
+export type PageMeta = {
+    current_page: number;
+    last_page: number;
+    total: number;
+    per_page: number;
+};

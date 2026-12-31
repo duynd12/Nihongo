@@ -13,6 +13,11 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
+    /* Japanese text: larger x-height fonts first, then platform fallbacks. */
+    --font-ja:
+        'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo,
+        ui-sans-serif, sans-serif;
+
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -139,5 +144,47 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+/*
+ * Editorial content rendered from Markdown on the server (SafeMarkdown).
+ * Kept small on purpose: readable paragraphs, lists and furigana.
+ */
+@layer components {
+    .content-prose {
+        @apply space-y-3 leading-relaxed;
+    }
+    .content-prose ul {
+        @apply list-disc space-y-1 pl-6;
+    }
+    .content-prose ol {
+        @apply list-decimal space-y-1 pl-6;
+    }
+    .content-prose strong {
+        @apply font-semibold;
+    }
+    .content-prose a {
+        @apply text-primary underline underline-offset-2;
+    }
+    .content-prose code {
+        @apply rounded bg-muted px-1 py-0.5 text-sm;
+    }
+    .content-prose table {
+        @apply w-full border-collapse text-sm;
+    }
+    .content-prose th,
+    .content-prose td {
+        @apply border px-3 py-2 text-left;
+    }
+    .content-prose blockquote {
+        @apply border-l-4 pl-4 text-muted-foreground;
+    }
+    .content-prose ruby,
+    .font-ja ruby {
+        ruby-position: over;
+    }
+    rt {
+        font-size: 0.55em;
     }
 }

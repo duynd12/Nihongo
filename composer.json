@@ -16,6 +16,7 @@
         "laravel/framework": "^13.50",
         "laravel/tinker": "^3.2",
         "laravel/wayfinder": "^0.1.23",
+        "league/commonmark": "^2.13",
         "spatie/laravel-permission": "^8.6"
     },
     "require-dev": {

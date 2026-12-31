@@ -15,6 +15,9 @@ export default defineConfig({
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
+                bunny('Noto Sans JP', {
+                    weights: [400, 500, 700],
+                }),
             ],
         }),
         inertia(),
@@ -45,6 +48,9 @@ export default defineConfig({
         // The app container calls the dev SSR endpoint by its Compose service name.
         allowedHosts: ['node'],
         watch: {
+            // Docker on Windows/macOS: file events do not cross the bind mount, so poll.
+            usePolling: process.env.VITE_USE_POLLING === 'true',
+            interval: 300,
             ignored: [
                 '**/.agents/**',
                 '**/.claude/**',

@@ -1,0 +1,88 @@
+[
+    {
+        "name": "plain kana",
+        "input": "わたしは がくせいです。",
+        "segments": [{ "text": "わたしは がくせいです。", "reading": null }],
+        "plain": "わたしは がくせいです。",
+        "reading": "わたしは がくせいです。",
+        "valid": true
+    },
+    {
+        "name": "single ruby",
+        "input": "{私|わたし}",
+        "segments": [{ "text": "私", "reading": "わたし" }],
+        "plain": "私",
+        "reading": "わたし",
+        "valid": true
+    },
+    {
+        "name": "sentence mixing ruby and kana",
+        "input": "{友達|ともだち}に{英語|えいご}を{教|おし}えてあげました。",
+        "segments": [
+            { "text": "友達", "reading": "ともだち" },
+            { "text": "に", "reading": null },
+            { "text": "英語", "reading": "えいご" },
+            { "text": "を", "reading": null },
+            { "text": "教", "reading": "おし" },
+            { "text": "えてあげました。", "reading": null }
+        ],
+        "plain": "友達に英語を教えてあげました。",
+        "reading": "ともだちにえいごをおしえてあげました。",
+        "valid": true
+    },
+    {
+        "name": "empty string",
+        "input": "",
+        "segments": [],
+        "plain": "",
+        "reading": "",
+        "valid": true
+    },
+    {
+        "name": "unclosed brace stays literal",
+        "input": "{私|わたし",
+        "segments": [{ "text": "{私|わたし", "reading": null }],
+        "plain": "{私|わたし",
+        "reading": "{私|わたし",
+        "valid": false
+    },
+    {
+        "name": "missing reading stays literal",
+        "input": "{私|}です",
+        "segments": [{ "text": "{私|}です", "reading": null }],
+        "plain": "{私|}です",
+        "reading": "{私|}です",
+        "valid": false
+    },
+    {
+        "name": "braces without pipe stay literal",
+        "input": "{私}",
+        "segments": [{ "text": "{私}", "reading": null }],
+        "plain": "{私}",
+        "reading": "{私}",
+        "valid": false
+    },
+    {
+        "name": "html is just text",
+        "input": "<b>{日本|にほん}</b>",
+        "segments": [
+            { "text": "<b>", "reading": null },
+            { "text": "日本", "reading": "にほん" },
+            { "text": "</b>", "reading": null }
+        ],
+        "plain": "<b>日本</b>",
+        "reading": "<b>にほん</b>",
+        "valid": true
+    },
+    {
+        "name": "adjacent ruby groups",
+        "input": "{日本|にほん}{語|ご}",
+        "segments": [
+            { "text": "日本", "reading": "にほん" },
+            { "text": "語", "reading": "ご" }
+        ],
+        "plain": "日本語",
+        "reading": "にほんご",
+        "valid": true
+    }
+]

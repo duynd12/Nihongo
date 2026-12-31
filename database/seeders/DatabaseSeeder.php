@@ -31,5 +31,8 @@ class DatabaseSeeder extends Seeder
                 ])
                 ->assignRole($role->value);
         }
+
+        // Unreviewed sample lessons so the public pages have something to show locally.
+        $this->call(DemoContentSeeder::class);
     }
 }

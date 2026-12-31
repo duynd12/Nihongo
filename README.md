@@ -60,8 +60,32 @@ docker compose exec app php artisan user:role you@example.com admin
   through the Windows bind mount made every PHP boot about 6× slower. Your editor will not see
   them. For full IDE autocompletion and the best speed, keep the project inside WSL2
   (`\\wsl$\...`) instead of `C:\`.
+- The Vite container polls for file changes (`VITE_USE_POLLING`): file events do not cross
+  the Windows bind mount, so without polling new pages are not found until Vite restarts.
 - `.env` is read by Laravel itself. Do not pass it to containers with `env_file`: real
   environment variables would override `phpunit.xml` and tests would run as `local`.
+
+## Public pages (Phase 1)
+
+| URL                             | Page                                                    |
+| ------------------------------- | ------------------------------------------------------- |
+| `/`                             | Home                                                    |
+| `/khoa-hoc/{course}`            | Course                                                  |
+| `/jlpt/{level}`                 | JLPT level with its lessons                             |
+| `/jlpt/{level}/bai-{n}`         | Lesson: grammar + vocabulary                            |
+| `/ngu-phap`, `/ngu-phap/{slug}` | Grammar list, grammar lesson (9-step structure)         |
+| `/tu-vung`, `/tu-vung/{slug}`   | Vocabulary list (paginated), word                       |
+| `/sitemap.xml`, `/robots.txt`   | SEO files (robots blocks everything outside production) |
+
+- **Visibility:** a page shows content only if it is published _and_ its level and course
+  are published (`App\Domain\Shared\Queries\PublicVisibility`). Drafts never reach pages or the sitemap.
+- **Furigana:** write `{漢字|かんじ}` in any Japanese text or Markdown. The PHP and TypeScript
+  parsers share the same test fixtures (`tests/fixtures/furigana.json`).
+- **Markdown** in grammar sections is rendered on the server with HTML escaped (`SafeMarkdown`).
+- **Caching:** public data is cached in Redis and flushed whenever any content row changes.
+- **Demo content:** `php artisan db:seed` in the `local` environment adds sample N5 lessons 1 and 24.
+  The text is original, but it has **not been reviewed** by a Japanese teacher
+  (`editorial_reviewed_at` is empty). Never seed it in production.
 
 ## Roles
 

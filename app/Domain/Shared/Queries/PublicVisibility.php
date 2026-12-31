@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Shared\Queries;
+
+use App\Domain\Curriculum\Models\Lesson;
+use App\Domain\Curriculum\Models\Level;
+use App\Domain\Grammar\Models\GrammarPoint;
+use App\Domain\Vocabulary\Models\Vocabulary;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * The single definition of "a guest may see this". Content is public only when it is
+ * published AND every container above it is published too, so unpublishing a level or
+ * course hides everything inside it.
+ */
+final class PublicVisibility
+{
+    /** @param  Builder<Level>  $query */
+    public static function levels(Builder $query): void
+    {
+        $query->published()->whereHas('course', fn (Builder $course) => $course->published());
+    }
+
+    /** @param  Builder<Lesson>  $query */
+    public static function lessons(Builder $query): void
+    {
+        $query->published()->whereHas('level', fn (Builder $level) => self::levels($level));
+    }
+
+    /** @param  Builder<GrammarPoint>  $query */
+    public static function grammar(Builder $query): void
+    {
+        $query->published()->whereHas('level', fn (Builder $level) => self::levels($level));
+    }
+
+    /** @param  Builder<Vocabulary>  $query */
+    public static function vocabulary(Builder $query): void
+    {
+        $query->published()->whereHas('level', fn (Builder $level) => self::levels($level));
+    }
+}

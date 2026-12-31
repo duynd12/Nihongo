@@ -2,6 +2,19 @@
 
 namespace App\Providers;
 
+use App\Domain\Curriculum\Models\Course;
+use App\Domain\Curriculum\Models\Lesson;
+use App\Domain\Curriculum\Models\Level;
+use App\Domain\Grammar\Models\GrammarComponent;
+use App\Domain\Grammar\Models\GrammarExample;
+use App\Domain\Grammar\Models\GrammarFormationRule;
+use App\Domain\Grammar\Models\GrammarMistake;
+use App\Domain\Grammar\Models\GrammarPoint;
+use App\Domain\Grammar\Models\GrammarReference;
+use App\Domain\Grammar\Models\GrammarSection;
+use App\Domain\Shared\Cache\ContentCache;
+use App\Domain\Vocabulary\Models\Vocabulary;
+use App\Domain\Vocabulary\Models\VocabularyExample;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +37,26 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->flushContentCacheOnChange();
+    }
+
+    /**
+     * Public pages read cached content. Any write to a content table (root or child
+     * row) invalidates that cache, so editors never see stale pages after a change.
+     */
+    protected function flushContentCacheOnChange(): void
+    {
+        $models = [
+            Course::class, Level::class, Lesson::class,
+            GrammarPoint::class, GrammarSection::class, GrammarFormationRule::class,
+            GrammarComponent::class, GrammarExample::class, GrammarMistake::class, GrammarReference::class,
+            Vocabulary::class, VocabularyExample::class,
+        ];
+
+        foreach ($models as $model) {
+            $model::saved(fn () => ContentCache::flush());
+            $model::deleted(fn () => ContentCache::flush());
+        }
     }
 
     /**

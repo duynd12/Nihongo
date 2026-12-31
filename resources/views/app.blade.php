@@ -37,6 +37,10 @@
         @fonts
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
+        {{-- Structured data for search engines, printed server-side on the first load. JSON_HEX_TAG keeps "</script>" in content from closing the tag. --}}
+        @foreach (($page['props']['seo']['jsonLd'] ?? []) as $jsonLd)
+            <script type="application/ld+json">{!! json_encode($jsonLd, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+        @endforeach
         <x-inertia::head>
             <title>{{ config('app.name', 'Laravel') }}</title>
         </x-inertia::head>

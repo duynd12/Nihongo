@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Public;
+
+use App\Domain\Grammar\Queries\PublishedGrammar;
+use App\Domain\Shared\Furigana\FuriganaParser;
+use App\Domain\Shared\Seo\SeoData;
+use App\Http\Controllers\Controller;
+use Inertia\Inertia;
+use Inertia\Response;
+
+final class GrammarController extends Controller
+{
+    public function index(PublishedGrammar $grammar): Response
+    {
+        $seo = SeoData::make(
+            title: 'Ngữ pháp tiếng Nhật N5 – giải thích dễ hiểu cho người Việt',
+            description: 'Danh sách mẫu ngữ pháp tiếng Nhật theo từng bài, giải thích bằng tiếng Việt với ví dụ có furigana.',
+            canonical: route('grammar.index'),
+        )->breadcrumb('Ngữ pháp', route('grammar.index'));
+
+        return Inertia::render('public/grammar/Index', [
+            'grammar' => $grammar->index(),
+            'seo' => $seo->toArray(),
+        ]);
+    }
+
+    public function show(string $slug, PublishedGrammar $grammar, FuriganaParser $furigana): Response
+    {
+        $data = $grammar->show($slug) ?? abort(404);
+        $point = $data['grammar'];
+        $structure = $furigana->plainText($point['structure_ja']);
+
+        $seo = SeoData::make(
+            title: $data['seo_title'] ?? "Ngữ pháp {$structure}: {$point['meaning_vi']}",
+            description: $data['seo_description'] ?? "{$structure} – {$point['meaning_vi']}. Giải thích cách dùng, trợ từ, ví dụ và lỗi hay gặp.",
+            canonical: $point['url'],
+        )
+            ->breadcrumb('Ngữ pháp', route('grammar.index'))
+            ->breadcrumb($structure, $point['url'])
+            ->withJsonLd([
+                '@type' => 'LearningResource',
+                'name' => "{$structure} – {$point['meaning_vi']}",
+                'description' => $point['meaning_vi'],
+                'url' => $point['url'],
+                'inLanguage' => 'vi',
+                'learningResourceType' => 'Grammar explanation',
+                'educationalLevel' => "JLPT {$point['level']['code']}",
+                'teaches' => $structure,
+                'dateModified' => $point['updated_at'],
+            ]);
+
+        return Inertia::render('public/grammar/Show', [
+            'grammar' => $point,
+            'seo' => $seo->toArray(),
+        ]);
+    }
+}
