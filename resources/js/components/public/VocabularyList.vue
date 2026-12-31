@@ -6,15 +6,17 @@ defineProps<{ words: VocabularySummary[] }>();
 </script>
 
 <template>
-    <ul class="grid gap-2 sm:grid-cols-2">
+    <ul class="grid gap-3 sm:grid-cols-2">
         <li v-for="word in words" :key="word.slug">
             <Link
                 :href="word.url"
-                class="flex h-full items-baseline gap-3 rounded-md border p-3 hover:border-primary"
+                class="group flex h-full items-center gap-4 rounded-2xl border bg-card p-4 shadow-sm transition hover:border-primary hover:shadow-md"
             >
-                <span lang="ja" class="font-ja text-lg">{{
-                    word.kanji ?? word.hiragana ?? word.katakana
-                }}</span>
+                <span
+                    lang="ja"
+                    class="grid min-h-14 min-w-14 shrink-0 place-items-center rounded-xl bg-secondary px-2 font-ja text-xl font-bold text-secondary-foreground"
+                    >{{ word.kanji ?? word.hiragana ?? word.katakana }}</span
+                >
                 <span class="min-w-0 flex-1">
                     <span
                         v-if="word.kanji"
@@ -22,9 +24,14 @@ defineProps<{ words: VocabularySummary[] }>();
                         class="block font-ja text-sm text-muted-foreground"
                         >{{ word.hiragana ?? word.katakana }}</span
                     >
-                    <span class="block">{{ word.meaning_vi }}</span>
+                    <span class="block font-bold group-hover:text-primary">{{
+                        word.meaning_vi
+                    }}</span>
                     <span class="block text-xs text-muted-foreground"
-                        >{{ word.romaji }} · {{ word.word_type_label }}</span
+                        >{{ word.romaji }} ·
+                        <span class="font-semibold">{{
+                            word.word_type_label
+                        }}</span></span
                     >
                 </span>
             </Link>

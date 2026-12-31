@@ -15,7 +15,7 @@ defineProps<{ example: Example }>();
         <p v-if="example.romaji" class="text-sm text-muted-foreground italic">
             {{ example.romaji }}
         </p>
-        <p>{{ example.translation_vi }}</p>
+        <p class="font-semibold">{{ example.translation_vi }}</p>
         <p v-if="example.note_vi" class="text-sm text-muted-foreground">
             {{ example.note_vi }}
         </p>

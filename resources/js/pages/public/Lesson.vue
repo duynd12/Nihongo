@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ChevronLeft, ChevronRight } from '@lucide/vue';
-import JaText from '@/components/japanese/JaText.vue';
+import { BookText, ChevronLeft, ChevronRight, Shapes } from '@lucide/vue';
 import GrammarList from '@/components/public/GrammarList.vue';
+import PageHeader from '@/components/public/PageHeader.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import VocabularyList from '@/components/public/VocabularyList.vue';
 import type {
@@ -27,62 +27,83 @@ defineProps<{
 <template>
     <SeoHead :seo="seo" />
 
-    <p class="text-sm text-muted-foreground">{{ level.code }}</p>
-    <h1 class="mt-1 text-3xl font-semibold tracking-tight">
-        Bài {{ lesson.number }}: {{ lesson.title_vi }}
-    </h1>
-    <JaText
-        v-if="lesson.title_ja"
-        :text="lesson.title_ja"
-        as="p"
-        class="mt-1 text-lg text-muted-foreground"
-    />
-    <p v-if="lesson.summary_vi" class="mt-3 max-w-2xl text-muted-foreground">
-        {{ lesson.summary_vi }}
-    </p>
+    <PageHeader
+        :title="`Bài ${lesson.number}: ${lesson.title_vi}`"
+        :subtitle-ja="lesson.title_ja"
+        :description="lesson.summary_vi"
+    >
+        <template #eyebrow>
+            <Link :href="level.url" class="hover:underline">{{
+                level.code
+            }}</Link>
+            <span aria-hidden="true">·</span>
+            <span
+                ><b>{{ grammar.length }}</b> mẫu ngữ pháp ·
+                <b>{{ vocabulary.length }}</b> từ vựng</span
+            >
+        </template>
+    </PageHeader>
 
-    <section aria-labelledby="lesson-grammar" class="mt-8">
-        <h2 id="lesson-grammar" class="text-xl font-semibold">Ngữ pháp</h2>
-        <p
-            v-if="grammar.length === 0"
-            class="mt-3 text-sm text-muted-foreground"
+    <section aria-labelledby="lesson-grammar" class="mt-10">
+        <h2
+            id="lesson-grammar"
+            class="flex items-center gap-2 text-2xl font-bold"
         >
+            <Shapes class="size-6 text-primary" aria-hidden="true" />
+            Ngữ pháp
+        </h2>
+        <p v-if="grammar.length === 0" class="mt-3 text-muted-foreground">
             Chưa có mẫu ngữ pháp nào được xuất bản cho bài này.
         </p>
-        <GrammarList v-else :items="grammar" class="mt-4" />
+        <GrammarList v-else :items="grammar" class="mt-5" />
     </section>
 
-    <section aria-labelledby="lesson-vocabulary" class="mt-8">
-        <h2 id="lesson-vocabulary" class="text-xl font-semibold">Từ vựng</h2>
-        <p
-            v-if="vocabulary.length === 0"
-            class="mt-3 text-sm text-muted-foreground"
+    <section aria-labelledby="lesson-vocabulary" class="mt-10">
+        <h2
+            id="lesson-vocabulary"
+            class="flex items-center gap-2 text-2xl font-bold"
         >
+            <BookText class="size-6 text-highlight" aria-hidden="true" />
+            Từ vựng
+        </h2>
+        <p v-if="vocabulary.length === 0" class="mt-3 text-muted-foreground">
             Chưa có từ vựng nào được xuất bản cho bài này.
         </p>
-        <VocabularyList v-else :words="vocabulary" class="mt-4" />
+        <VocabularyList v-else :words="vocabulary" class="mt-5" />
     </section>
 
     <nav
         aria-label="Bài trước và bài sau"
-        class="mt-10 flex justify-between gap-4 border-t pt-4 text-sm"
+        class="mt-12 grid gap-3 sm:grid-cols-2"
     >
         <Link
             v-if="previous"
             :href="previous.url"
-            class="inline-flex items-center gap-1 hover:underline"
+            class="flex items-center gap-3 rounded-2xl border bg-card p-4 hover:border-primary"
         >
-            <ChevronLeft class="size-4" aria-hidden="true" />
-            Bài {{ previous.number }}: {{ previous.title_vi }}
+            <ChevronLeft class="size-5 text-primary" aria-hidden="true" />
+            <span>
+                <span class="block text-xs text-muted-foreground"
+                    >Bài trước</span
+                >
+                <span class="font-bold"
+                    >Bài {{ previous.number }}: {{ previous.title_vi }}</span
+                >
+            </span>
         </Link>
         <span v-else />
         <Link
             v-if="next"
             :href="next.url"
-            class="inline-flex items-center gap-1 text-right hover:underline"
+            class="flex items-center justify-end gap-3 rounded-2xl border bg-card p-4 text-right hover:border-primary"
         >
-            Bài {{ next.number }}: {{ next.title_vi }}
-            <ChevronRight class="size-4" aria-hidden="true" />
+            <span>
+                <span class="block text-xs text-muted-foreground">Bài sau</span>
+                <span class="font-bold"
+                    >Bài {{ next.number }}: {{ next.title_vi }}</span
+                >
+            </span>
+            <ChevronRight class="size-5 text-primary" aria-hidden="true" />
         </Link>
     </nav>
 </template>

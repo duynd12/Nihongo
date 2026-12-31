@@ -24,6 +24,8 @@ final class ContentCache
 
     private const int TTL_SECONDS = 3600;
 
+    private static bool $bypassed = false;
+
     /**
      * The callback's result is normalised to plain data, so a cached read and a fresh
      * read return exactly the same shape.
@@ -32,6 +34,10 @@ final class ContentCache
      */
     public static function remember(string $key, Closure $callback): mixed
     {
+        if (self::$bypassed) {
+            return self::toPlainData($callback());
+        }
+
         return self::store()->remember('content:'.$key, self::TTL_SECONDS, fn () => self::toPlainData($callback()));
     }
 
@@ -43,6 +49,27 @@ final class ContentCache
         }
 
         return json_decode(json_encode($value, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Run without reading or writing the cache. Used by draft previews, so
+     * unpublished content can never end up in (or come from) the public cache.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    public static function bypass(Closure $callback): mixed
+    {
+        $previous = self::$bypassed;
+        self::$bypassed = true;
+
+        try {
+            return $callback();
+        } finally {
+            self::$bypassed = $previous;
+        }
     }
 
     public static function flush(): void

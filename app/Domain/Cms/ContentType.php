@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Cms;
+
+use App\Domain\Cms\Snapshots\Snapshotter;
+use App\Domain\Curriculum\Models\Lesson;
+use App\Domain\Curriculum\Snapshots\LessonSnapshotter;
+use App\Domain\Grammar\Models\GrammarPoint;
+use App\Domain\Grammar\Snapshots\GrammarPointSnapshotter;
+use App\Domain\Vocabulary\Models\Vocabulary;
+use App\Domain\Vocabulary\Snapshots\VocabularySnapshotter;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Registry of content that goes through the editorial workflow. The value is used
+ * in admin URLs and as the polymorphic type stored in content_revisions/audit_logs.
+ */
+enum ContentType: string
+{
+    case Lesson = 'lesson';
+    case Grammar = 'grammar';
+    case Vocabulary = 'vocabulary';
+
+    /** @return class-string<Model> */
+    public function modelClass(): string
+    {
+        return match ($this) {
+            self::Lesson => Lesson::class,
+            self::Grammar => GrammarPoint::class,
+            self::Vocabulary => Vocabulary::class,
+        };
+    }
+
+    /** @return Snapshotter<Model> */
+    public function snapshotter(): Snapshotter
+    {
+        /** @var Snapshotter<Model> $snapshotter */
+        $snapshotter = app(match ($this) {
+            self::Lesson => LessonSnapshotter::class,
+            self::Grammar => GrammarPointSnapshotter::class,
+            self::Vocabulary => VocabularySnapshotter::class,
+        });
+
+        return $snapshotter;
+    }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Lesson => 'Bài học',
+            self::Grammar => 'Ngữ pháp',
+            self::Vocabulary => 'Từ vựng',
+        };
+    }
+
+    /** @return Builder<Model> */
+    public function query(): Builder
+    {
+        return $this->modelClass()::query();
+    }
+
+    public function findOrFail(int $id): Lesson|GrammarPoint|Vocabulary
+    {
+        /** @var Lesson|GrammarPoint|Vocabulary $model */
+        $model = $this->query()->findOrFail($id);
+
+        return $model;
+    }
+
+    public static function forModel(Model $model): self
+    {
+        foreach (self::cases() as $type) {
+            if ($model instanceof ($type->modelClass())) {
+                return $type;
+            }
+        }
+
+        throw new \InvalidArgumentException($model::class.' is not editorial content.');
+    }
+
+    /** @return array<string, class-string<Model>> */
+    public static function morphMap(): array
+    {
+        $map = [];
+        foreach (self::cases() as $type) {
+            $map[$type->value] = $type->modelClass();
+        }
+
+        return $map;
+    }
+}

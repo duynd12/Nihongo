@@ -2,16 +2,17 @@
 
 Cập nhật: 2026-12-31. Kế hoạch gốc: [architecture-proposal.md](architecture-proposal.md), mục 10.
 
-| Phase                      | Trạng thái                     | Git                |
-| -------------------------- | ------------------------------ | ------------------ |
-| 0. Nền tảng                | Xong                           | `c3eeb0a`, đã push |
-| 1. Nội dung + trang public | Xong (có 1 lỗi, sửa ở Phase 2) | `699ff4f`, đã push |
-| 2. Engine sơ đồ ngữ pháp   | Xong                           | Đã push            |
-| 3. CMS                     | Chưa làm                       |                    |
-| 4. Bài tập                 | Chưa làm                       |                    |
-| 5. Từ vựng + SRS           | Chưa làm                       |                    |
-| 6. Tiến độ học             | Chưa làm                       |                    |
-| 7. Hoàn thiện + ra mắt     | Chưa làm                       |                    |
+| Phase                       | Trạng thái                     | Git                |
+| --------------------------- | ------------------------------ | ------------------ |
+| 0. Nền tảng                 | Xong                           | `c3eeb0a`, đã push |
+| 1. Nội dung + trang public  | Xong (có 1 lỗi, sửa ở Phase 2) | `699ff4f`, đã push |
+| 2. Engine sơ đồ ngữ pháp    | Xong                           | Đã push            |
+| 3a. CMS lõi + giao diện     | Xong, chưa commit              |                    |
+| 3b. Media, so sánh, kéo-thả | Chưa làm                       |                    |
+| 4. Bài tập                  | Chưa làm                       |                    |
+| 5. Từ vựng + SRS            | Chưa làm                       |                    |
+| 6. Tiến độ học              | Chưa làm                       |                    |
+| 7. Hoàn thiện + ra mắt      | Chưa làm                       |                    |
 
 Lần chạy kiểm tra gần nhất (Phase 2): 151 test Pest, 74 test Vitest, PHPStan, Pint, `vp check`,
 vue-tsc và `build:ssr` đều đạt. Đã xem thử bằng trình duyệt thật (Edge headless), desktop và mobile.
@@ -64,6 +65,42 @@ vue-tsc và `build:ssr` đều đạt. Đã xem thử bằng trình duyệt th�
     - Sửa: giờ cache chỉ lưu mảng thuần, có test hồi quy.
     - Bản sửa đã có trên GitHub cùng commit Phase 2.
 
+### Chỉnh giao diện (theo góp ý "trông như không có CSS")
+
+- **Bảng màu thương hiệu:** xanh chàm (chính), đỏ son (nhấn), nền ấm. Không còn trắng–đen–xám mặc định.
+- **Chữ đậm cho ý quan trọng:** trong nội dung Markdown, chữ `**đậm**` có nền "bút dạ" màu kem.
+- **Trang công khai:** tất cả đã có tiêu đề nền màu và thẻ bo góc:
+    - trang chủ, cấp độ, bài học
+    - ngữ pháp (mục 1–9 đánh số), từ vựng, so sánh
+    - Cấu trúc và nghĩa được in đậm; câu đúng/sai có màu riêng.
+- **Header mobile:** gọn lại còn 2 dòng.
+- **Đăng nhập/đăng ký:** dịch sang tiếng Việt, bỏ logo Laravel. Thêm `lang/vi` cho thông báo lỗi
+  (sai mật khẩu, thiếu trường…).
+
+### Phase 3a: CMS lõi (`/admin`)
+
+- **Bảng mới:**
+    - `content_revisions`: mỗi lần sửa là một phiên bản đầy đủ (snapshot JSON).
+    - `audit_logs`: chỉ ghi thêm, không sửa hay xoá được.
+- **Quy trình:** Nháp → Chờ duyệt → Xuất bản, có thêm "Trả lại để sửa" kèm góp ý.
+    - Nội dung đang xuất bản **không đổi** khi editor sửa. Thay đổi chỉ ra trang công khai khi admin duyệt.
+    - **Editor không xuất bản được.** Người viết hoặc sửa một bản **không tự duyệt** được bản đó,
+      kể cả khi là admin.
+    - Khi xuất bản, hệ thống kiểm tra lại toàn bộ dữ liệu và chặn nếu thiếu mục giải thích bắt buộc.
+    - Admin có thể gỡ xuất bản, lưu trữ, và **khôi phục** phiên bản cũ thành bản nháp mới (vẫn phải duyệt lại).
+- **Xem trước:** hiện bản nháp bằng đúng trang công khai, có banner cam.
+    - Cơ chế: bản nháp được ghi vào database trong một transaction rồi luôn bị rollback.
+    - Không bao giờ ghi vào cache. Trang có header `noindex`.
+- **Trình soạn:** bài học, ngữ pháp và từ vựng.
+    - Ngữ pháp có đủ 9 mục, cách chia, thành phần, ví dụ, lỗi hay gặp, liên kết, tham khảo, SEO.
+    - Ô tiếng Nhật xem trước furigana ngay khi gõ.
+    - Sơ đồ nhập dạng JSON, kiểm tra ngay bằng cùng bộ quy tắc với server và xem trước bằng renderer thật.
+- **Trang quản trị:** tổng quan (đếm theo trạng thái, hàng chờ duyệt, bản nháp của tôi), nhật ký thao tác,
+  người dùng và vai trò (không tự đổi vai trò của mình).
+- **Sidebar:** hiện mục theo quyền: Học tập / Nội dung / Quản trị.
+- **Test:** 16 test mới cho quy trình (167 test backend). Đã chạy thử cả luồng trong trình duyệt thật:
+  editor lưu → xem trước → gửi duyệt → admin thấy trong hàng chờ → trả lại kèm góp ý.
+
 ---
 
 ## Chưa làm
@@ -78,15 +115,12 @@ vue-tsc và `build:ssr` đều đạt. Đã xem thử bằng trình duyệt th�
       URL tiếng Việt, SM-2 trước, chỉ admin được xuất bản, chưa chọn cách tính thẻ SRS, chưa chọn nơi deploy.
 - [ ] Kiểm tra pháp lý về bản quyền Minna no Nihongo trước khi ra mắt, nhất là danh sách từ vựng theo bài.
 
-### Phase 3: CMS (bước tiếp theo)
+### Phase 3b: phần còn lại của CMS (bước tiếp theo)
 
-- [ ] Giao diện admin.
-- [ ] Quy trình: Nháp → Chờ duyệt → Xuất bản → Lưu trữ. Editor không được tự xuất bản.
-- [ ] Lịch sử chỉnh sửa (`content_revisions`), khôi phục bản cũ, xem trước trước khi xuất bản.
-- [ ] Trình soạn bài học, ngữ pháp, từ vựng, ví dụ.
-- [ ] Trình dựng sơ đồ. Khi lưu phải dùng `DiagramValidator`.
-- [ ] Tải media lên: kiểm tra mime và dung lượng, xử lý lại ảnh.
-- [ ] Nhật ký thao tác (`audit_logs`).
+- [ ] Trình dựng sơ đồ dạng kéo-thả. Hiện tại sơ đồ nhập bằng JSON (đã kiểm tra và xem trước được).
+- [ ] Tải media lên (ảnh, âm thanh): kiểm tra mime và dung lượng, xử lý lại ảnh, gắn vào từ vựng và ví dụ.
+- [ ] Trình soạn bảng so sánh (hiện chỉ tạo bằng seeder).
+- [ ] Xem khác biệt (diff) giữa hai phiên bản.
 - [ ] Khi lưu bảng so sánh, kiểm tra `grammar_slug` trong định nghĩa khớp với các điểm ngữ pháp được gắn.
       Hiện chưa có kiểm tra này.
 - [ ] Khi đổi danh sách ngữ pháp của một bảng so sánh (bảng trung gian) phải xoá cache.

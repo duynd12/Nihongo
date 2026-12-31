@@ -8,9 +8,9 @@ import { send } from '@/routes/verification';
 
 defineOptions({
     layout: {
-        title: 'Email verification',
+        title: 'Xác minh email',
         description:
-            'Please verify your email address by clicking on the link we just emailed to you.',
+            'Hãy bấm vào đường dẫn chúng tôi vừa gửi tới email của bạn để xác minh.',
     },
 });
 
@@ -20,14 +20,13 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Email verification" />
+    <Head title="Xác minh email" />
 
     <div
         v-if="status === 'verification-link-sent'"
         class="mb-4 text-center text-sm font-medium text-green-600"
     >
-        A new verification link has been sent to the email address you provided
-        during registration.
+        Một đường dẫn xác minh mới đã được gửi tới email bạn dùng khi đăng ký.
     </div>
 
     <Form
@@ -37,11 +36,11 @@ defineProps<{
     >
         <Button :disabled="processing" variant="secondary">
             <Spinner v-if="processing" />
-            Resend verification email
+            Gửi lại email xác minh
         </Button>
 
         <TextLink :href="logout()" as="button" class="mx-auto block text-sm">
-            Log out
+            Đăng xuất
         </TextLink>
     </Form>
 </template>

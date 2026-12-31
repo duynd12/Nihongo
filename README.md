@@ -106,6 +106,24 @@ docker compose exec app php artisan user:role you@example.com admin
   table. Each diagram appears inside the teaching step it illustrates (`diagrams/placement.ts`).
 - **Adding a type:** a schema, fixtures, a registry entry and a `DiagramType` case.
 
+## CMS (Phase 3a)
+
+- **Where:** `/admin` (needs `cms.access`; client-rendered, `X-Robots-Tag: noindex`). Demo
+  accounts after `db:seed` in local: `admin@` / `editor@nihongo-visual.test`, password `password`.
+- **Revisions:** `content_revisions` stores a full snapshot per version. A `Snapshotter` per
+  type (lesson, grammar point, vocabulary) converts row + child records to and from the exact
+  shape of the editor form, validates it and applies it. `ContentType` is the registry.
+- **Workflow (`ContentWorkflow`):** draft → pending review → published, or rejected with a
+  note. Published rows only change on publish (one transaction, re-validated, blocked while
+  required teaching sections are missing). Never-published content is written through on save,
+  since it is not public. Four-eyes: the author or last editor of a revision cannot approve it.
+  Restoring an old version creates a new draft that still needs review.
+- **Preview (`DraftPreview`):** applies the snapshot inside a transaction that is always rolled
+  back, with model events muted and `ContentCache::bypass()`, then calls the real public
+  controller. Drafts never reach the database, the cache or a search index.
+- **Audit:** `AuditLogger` writes `audit_logs` for every workflow step and role change; the
+  model refuses updates and deletes.
+
 ## Roles
 
 Guest (not signed in) → **student** (default on registration) → **editor** → **admin**.

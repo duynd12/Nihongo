@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import GrammarList from '@/components/public/GrammarList.vue';
+import PageHeader from '@/components/public/PageHeader.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import type { GrammarSummary, Seo } from '@/types/content';
 
@@ -33,17 +34,23 @@ const groups = computed(() => {
 <template>
     <SeoHead :seo="seo" />
 
-    <h1 class="text-3xl font-semibold tracking-tight">Ngữ pháp</h1>
-    <p class="mt-3 max-w-2xl text-muted-foreground">
-        Các mẫu ngữ pháp theo thứ tự bài học, mỗi mẫu đều có giải thích, ví dụ
-        và lỗi hay gặp.
-    </p>
+    <PageHeader
+        eyebrow="Ngữ pháp có sơ đồ trực quan"
+        title="Ngữ pháp"
+        description="Các mẫu ngữ pháp theo thứ tự bài học, mỗi mẫu đều có giải thích, ví dụ và lỗi hay gặp."
+    />
 
     <p v-if="groups.length === 0" class="mt-6 text-sm text-muted-foreground">
         Nội dung đang được biên soạn.
     </p>
-    <section v-for="group in groups" :key="group.key" class="mt-8">
-        <h2 class="text-lg font-semibold">{{ group.title }}</h2>
+    <section v-for="group in groups" :key="group.key" class="mt-10">
+        <h2 class="flex items-center gap-2 text-xl font-bold">
+            <span
+                class="h-6 w-1.5 rounded-full bg-primary"
+                aria-hidden="true"
+            />
+            {{ group.title }}
+        </h2>
         <GrammarList :items="group.items" class="mt-3" />
     </section>
 </template>

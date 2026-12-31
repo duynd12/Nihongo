@@ -1,8 +1,17 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from '@lucide/vue';
+import {
+    BookText,
+    ClipboardList,
+    GraduationCap,
+    Home,
+    LayoutDashboard,
+    LayoutGrid,
+    Shapes,
+    Users,
+} from '@lucide/vue';
+import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
-import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
@@ -14,29 +23,63 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { usePermissions } from '@/composables/usePermissions';
+import { dashboard, home } from '@/routes';
+import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as auditLogs } from '@/routes/admin/audit-logs';
+import { index as contentIndex } from '@/routes/admin/content';
+import { index as users } from '@/routes/admin/users';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
+const { can } = usePermissions();
+
+const learnerItems: NavItem[] = [
+    { title: 'Góc học tập', href: dashboard(), icon: LayoutGrid },
+    { title: 'Trang học', href: home(), icon: Home },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
-    },
-];
+// Menus are hidden by permission for convenience; the server still checks every request.
+const contentItems = computed<NavItem[]>(() =>
+    can('cms.access')
+        ? [
+              {
+                  title: 'Tổng quan CMS',
+                  href: adminDashboard(),
+                  icon: LayoutDashboard,
+              },
+              {
+                  title: 'Bài học',
+                  href: contentIndex('lesson'),
+                  icon: GraduationCap,
+              },
+              {
+                  title: 'Ngữ pháp',
+                  href: contentIndex('grammar'),
+                  icon: Shapes,
+              },
+              {
+                  title: 'Từ vựng',
+                  href: contentIndex('vocabulary'),
+                  icon: BookText,
+              },
+          ]
+        : [],
+);
+
+const adminItems = computed<NavItem[]>(() => [
+    ...(can('users.manage')
+        ? [{ title: 'Người dùng', href: users(), icon: Users }]
+        : []),
+    ...(can('audit.view')
+        ? [
+              {
+                  title: 'Nhật ký thao tác',
+                  href: auditLogs(),
+                  icon: ClipboardList,
+              },
+          ]
+        : []),
+]);
 </script>
 
 <template>
@@ -54,11 +97,20 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain :items="learnerItems" label="Học tập" />
+            <NavMain
+                v-if="contentItems.length > 0"
+                :items="contentItems"
+                label="Nội dung"
+            />
+            <NavMain
+                v-if="adminItems.length > 0"
+                :items="adminItems"
+                label="Quản trị"
+            />
         </SidebarContent>
 
         <SidebarFooter>
-            <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>
     </Sidebar>

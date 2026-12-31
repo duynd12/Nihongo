@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, Languages } from '@lucide/vue';
+import { Languages } from '@lucide/vue';
 import { computed } from 'vue';
 import { useFurigana } from '@/composables/useFurigana';
 import { dashboard, home, login, register } from '@/routes';
@@ -8,7 +8,12 @@ import { index as grammarIndex } from '@/routes/grammar';
 import { index as vocabularyIndex } from '@/routes/vocabulary';
 import type { Seo } from '@/types/content';
 
-const page = usePage<{ seo?: Seo }>();
+const page = usePage<{
+    seo?: Seo;
+    preview?: { label: string; edit_url: string };
+}>();
+// Set only on admin draft previews (noindex): a banner so nobody mistakes a draft for the live page.
+const preview = computed(() => page.props.preview ?? null);
 const breadcrumbs = computed(() => page.props.seo?.breadcrumbs ?? []);
 const user = computed(() => page.props.auth.user);
 const currentPath = computed(() => page.url.split('?')[0]);
@@ -37,56 +42,84 @@ const isActive = (href: string) => {
             >Bỏ qua điều hướng</a
         >
 
-        <header class="border-b">
+        <div
+            v-if="preview"
+            role="status"
+            class="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-highlight px-4 py-2 text-center text-sm font-semibold text-white"
+        >
+            <span
+                >Đang xem trước: <b>{{ preview.label }}</b>. Người học chưa thấy
+                bản này.</span
+            >
+            <Link :href="preview.edit_url" class="underline underline-offset-4"
+                >Quay lại trình soạn</Link
+            >
+        </div>
+        <header
+            class="sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70"
+        >
             <div
-                class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3"
+                class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6"
             >
                 <Link
                     :href="home()"
-                    class="flex items-center gap-2 font-semibold"
+                    class="flex items-center gap-2 text-sm font-bold tracking-tight sm:gap-2.5 sm:text-base"
                 >
-                    <BookOpen class="size-5 text-primary" aria-hidden="true" />
-                    Nihongo Visual
+                    <span
+                        class="grid size-7 place-items-center rounded-lg bg-primary font-ja text-sm text-primary-foreground shadow-sm sm:size-8 sm:text-base"
+                        aria-hidden="true"
+                        >日</span
+                    >
+                    <span
+                        >Nihongo <span class="text-primary">Visual</span></span
+                    >
                 </Link>
 
-                <nav aria-label="Chính" class="flex items-center gap-1 text-sm">
+                <nav
+                    aria-label="Chính"
+                    class="order-last flex w-full items-center gap-1 text-sm sm:order-none sm:w-auto"
+                >
                     <Link
                         v-for="item in nav"
                         :key="item.href"
                         :href="item.href"
                         :aria-current="isActive(item.href) ? 'page' : undefined"
-                        class="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"
+                        class="rounded-md px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-secondary aria-[current=page]:font-semibold aria-[current=page]:text-secondary-foreground"
                     >
                         {{ item.label }}
                     </Link>
                 </nav>
 
-                <div class="ml-auto flex items-center gap-2 text-sm">
+                <div class="ml-auto flex items-center gap-1.5 text-sm sm:gap-2">
                     <button
                         type="button"
-                        class="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 hover:bg-accent"
+                        class="inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1.5 font-medium hover:bg-accent aria-pressed:border-primary/40 aria-pressed:text-primary"
                         :aria-pressed="furiganaVisible"
                         @click="toggleFurigana"
                     >
                         <Languages class="size-4" aria-hidden="true" />
-                        {{ furiganaVisible ? 'Ẩn furigana' : 'Hiện furigana' }}
+                        <span class="sr-only sm:not-sr-only">{{
+                            furiganaVisible ? 'Ẩn furigana' : 'Hiện furigana'
+                        }}</span>
                     </button>
                     <Link
                         v-if="user"
                         :href="dashboard()"
-                        class="rounded-md border px-3 py-1.5 hover:bg-accent"
+                        class="rounded-md bg-primary px-3 py-1.5 font-semibold text-primary-foreground hover:bg-primary/90"
                         >Góc học tập</Link
                     >
                     <template v-else>
                         <Link
                             :href="login()"
-                            class="rounded-md px-3 py-1.5 hover:bg-accent"
+                            class="rounded-md px-2 py-1.5 font-medium hover:bg-accent sm:px-3"
                             >Đăng nhập</Link
                         >
                         <Link
                             :href="register()"
-                            class="rounded-md bg-primary px-3 py-1.5 text-primary-foreground hover:bg-primary/90"
-                            >Đăng ký</Link
+                            class="rounded-md bg-primary px-2.5 py-1.5 font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 sm:px-3"
+                            >Đăng ký<span class="hidden sm:inline">
+                                miễn phí</span
+                            ></Link
                         >
                     </template>
                 </div>
@@ -108,12 +141,15 @@ const isActive = (href: string) => {
                     <span
                         v-if="index === breadcrumbs.length - 1"
                         aria-current="page"
-                        class="text-foreground"
+                        class="font-semibold text-foreground"
                         >{{ crumb.name }}</span
                     >
-                    <Link v-else :href="crumb.url" class="hover:underline">{{
-                        crumb.name
-                    }}</Link>
+                    <Link
+                        v-else
+                        :href="crumb.url"
+                        class="hover:text-primary hover:underline"
+                        >{{ crumb.name }}</Link
+                    >
                 </li>
             </ol>
         </nav>
@@ -122,10 +158,14 @@ const isActive = (href: string) => {
             <slot />
         </main>
 
-        <footer class="border-t">
+        <footer class="mt-12 border-t bg-muted/60">
             <div
                 class="mx-auto max-w-5xl space-y-1 px-4 py-6 text-xs text-muted-foreground"
             >
+                <p class="font-semibold text-foreground">
+                    <span class="text-primary">Nihongo Visual</span> · Hiểu ngữ
+                    pháp tiếng Nhật bằng hình ảnh
+                </p>
                 <p>
                     Nihongo Visual đi theo trình tự bài học của giáo trình Minna
                     no Nihongo. Toàn bộ giải thích, ví dụ và hình minh hoạ do

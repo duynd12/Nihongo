@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Domain\Cms\ContentType;
+use App\Domain\Cms\Models\ContentRevision;
 use App\Domain\Curriculum\Models\Course;
 use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Curriculum\Models\Level;
@@ -17,9 +19,13 @@ use App\Domain\Grammar\Models\GrammarSection;
 use App\Domain\Shared\Cache\ContentCache;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use App\Domain\Vocabulary\Models\VocabularyExample;
+use App\Policies\ContentPolicy;
+use App\Policies\ContentRevisionPolicy;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -40,6 +46,21 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->flushContentCacheOnChange();
+        $this->registerEditorialContent();
+    }
+
+    /**
+     * Short morph names for revision/audit rows (not enforced, so existing
+     * role assignments keep their class names) and the editorial policies.
+     */
+    private function registerEditorialContent(): void
+    {
+        Relation::morphMap(ContentType::morphMap());
+
+        foreach (ContentType::cases() as $type) {
+            Gate::policy($type->modelClass(), ContentPolicy::class);
+        }
+        Gate::policy(ContentRevision::class, ContentRevisionPolicy::class);
     }
 
     /**

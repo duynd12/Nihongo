@@ -36,8 +36,10 @@ const relationLabels: Record<string, string> = {
     <SeoHead :seo="seo" />
 
     <article class="max-w-3xl">
-        <header>
-            <p class="flex flex-wrap gap-2 text-sm text-muted-foreground">
+        <header
+            class="-mx-4 rounded-3xl bg-secondary/50 px-6 py-7 md:px-8 md:py-9"
+        >
+            <p class="flex flex-wrap gap-2 text-sm font-semibold text-primary">
                 <Link :href="grammar.level.url" class="hover:underline">{{
                     grammar.level.code
                 }}</Link>
@@ -48,10 +50,14 @@ const relationLabels: Record<string, string> = {
                     >
                 </template>
             </p>
-            <h1 class="mt-2 text-3xl font-semibold tracking-tight">
+            <h1
+                class="mt-3 text-3xl font-bold tracking-tight text-primary md:text-4xl"
+            >
                 <JaText :text="grammar.structure_ja" />
             </h1>
-            <p class="mt-2 text-xl">{{ grammar.meaning_vi }}</p>
+            <p class="mt-3 text-xl font-bold md:text-2xl">
+                {{ grammar.meaning_vi }}
+            </p>
             <p
                 v-if="grammar.romaji"
                 class="mt-1 text-sm text-muted-foreground italic"
@@ -66,23 +72,23 @@ const relationLabels: Record<string, string> = {
                 grammar.function_vi ||
                 grammar.speaker_perspective_vi
             "
-            class="mt-6 grid gap-4 rounded-lg border bg-muted/40 p-4 text-sm sm:grid-cols-3"
+            class="mt-6 grid gap-4 rounded-2xl border bg-card p-5 text-sm shadow-sm sm:grid-cols-3"
         >
             <div v-if="grammar.literal_meaning_vi">
-                <dt class="font-medium">Nghĩa đen</dt>
-                <dd class="mt-1 text-muted-foreground">
+                <dt class="font-bold text-primary">Nghĩa đen</dt>
+                <dd class="mt-1">
                     {{ grammar.literal_meaning_vi }}
                 </dd>
             </div>
             <div v-if="grammar.function_vi">
-                <dt class="font-medium">Chức năng ngữ pháp</dt>
-                <dd class="mt-1 text-muted-foreground">
+                <dt class="font-bold text-primary">Chức năng ngữ pháp</dt>
+                <dd class="mt-1">
                     {{ grammar.function_vi }}
                 </dd>
             </div>
             <div v-if="grammar.speaker_perspective_vi">
-                <dt class="font-medium">Góc nhìn người nói</dt>
-                <dd class="mt-1 text-muted-foreground">
+                <dt class="font-bold text-primary">Góc nhìn người nói</dt>
+                <dd class="mt-1">
                     {{ grammar.speaker_perspective_vi }}
                 </dd>
             </div>
@@ -91,15 +97,18 @@ const relationLabels: Record<string, string> = {
         <nav
             v-if="grammar.sections.length > 1"
             aria-label="Mục lục"
-            class="mt-6 text-sm"
+            class="mt-6 rounded-2xl border bg-card p-5 text-sm"
         >
-            <p class="font-medium">Nội dung bài</p>
-            <ol class="mt-2 space-y-1">
+            <p class="font-bold">Nội dung bài</p>
+            <ol class="mt-3 grid gap-1.5 sm:grid-cols-2">
                 <li v-for="section in grammar.sections" :key="section.key">
                     <a
                         :href="`#${section.key}`"
-                        class="text-muted-foreground hover:text-foreground hover:underline"
-                        >{{ section.position }}. {{ section.heading }}</a
+                        class="flex items-center gap-2 text-muted-foreground hover:text-primary"
+                        ><span
+                            class="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground"
+                            >{{ section.position }}</span
+                        >{{ section.heading }}</a
                     >
                 </li>
             </ol>
@@ -120,8 +129,16 @@ const relationLabels: Record<string, string> = {
             :key="section.key"
             class="mt-10 scroll-mt-6"
         >
-            <h2 class="text-xl font-semibold">
-                {{ section.position }}. {{ section.heading }}
+            <h2 class="flex items-center gap-3 text-xl font-bold">
+                <span
+                    class="grid size-8 shrink-0 place-items-center rounded-xl bg-primary text-sm text-primary-foreground"
+                    aria-hidden="true"
+                    >{{ section.position }}</span
+                >
+                <span
+                    ><span class="sr-only">{{ section.position }}. </span
+                    >{{ section.heading }}</span
+                >
             </h2>
 
             <!-- Server-rendered by SafeMarkdown: raw HTML escaped, unsafe links removed. -->
@@ -139,14 +156,20 @@ const relationLabels: Record<string, string> = {
                 "
                 class="mt-4 overflow-x-auto"
             >
-                <table class="w-full border-collapse text-sm">
+                <table
+                    class="w-full border-collapse overflow-hidden rounded-xl text-sm"
+                >
                     <thead>
                         <tr class="text-left">
-                            <th class="border px-3 py-2 font-medium">Đi với</th>
-                            <th class="border px-3 py-2 font-medium">
+                            <th class="border bg-secondary px-3 py-2 font-bold">
+                                Đi với
+                            </th>
+                            <th class="border bg-secondary px-3 py-2 font-bold">
                                 Cấu trúc
                             </th>
-                            <th class="border px-3 py-2 font-medium">Ví dụ</th>
+                            <th class="border bg-secondary px-3 py-2 font-bold">
+                                Ví dụ
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
@@ -154,11 +177,14 @@ const relationLabels: Record<string, string> = {
                             v-for="rule in grammar.formation_rules"
                             :key="rule.input_form + rule.pattern"
                         >
-                            <td class="border px-3 py-2">
+                            <td class="border px-3 py-2 font-semibold">
                                 {{ rule.input_label }}
                             </td>
                             <td class="border px-3 py-2">
-                                <JaText :text="rule.pattern" />
+                                <JaText
+                                    :text="rule.pattern"
+                                    class="font-bold text-primary"
+                                />
                                 <p
                                     v-if="rule.note_vi"
                                     class="mt-1 text-xs text-muted-foreground"
@@ -188,17 +214,20 @@ const relationLabels: Record<string, string> = {
                     v-for="component in grammar.components"
                     :key="component.text_ja + component.role"
                     :class="[
-                        'rounded-lg border p-3',
+                        'rounded-xl border p-4',
                         roleStyles[component.role],
                     ]"
                 >
                     <p class="flex items-baseline justify-between gap-2">
-                        <JaText :text="component.text_ja" class="text-lg" />
-                        <span class="text-xs font-medium">{{
+                        <JaText
+                            :text="component.text_ja"
+                            class="text-lg font-bold"
+                        />
+                        <span class="text-xs font-semibold">{{
                             component.role_label
                         }}</span>
                     </p>
-                    <p class="mt-1 text-sm font-medium">
+                    <p class="mt-1 text-sm font-bold">
                         {{ component.meaning_vi }}
                     </p>
                     <p v-if="component.explanation_vi" class="mt-1 text-sm">
@@ -214,7 +243,7 @@ const relationLabels: Record<string, string> = {
                 <li
                     v-for="mistake in grammar.mistakes"
                     :key="mistake.wrong_ja"
-                    class="rounded-lg border p-4"
+                    class="rounded-2xl border bg-card p-4 shadow-sm"
                 >
                     <p class="flex items-start gap-2">
                         <X
@@ -224,18 +253,25 @@ const relationLabels: Record<string, string> = {
                         <span class="sr-only">Sai:</span>
                         <JaText
                             :text="mistake.wrong_ja"
-                            class="text-muted-foreground line-through"
+                            class="text-destructive/80 line-through"
                         />
                     </p>
                     <p class="mt-1 flex items-start gap-2">
                         <Check
-                            class="mt-1 size-4 shrink-0 text-emerald-600"
+                            class="mt-1 size-4 shrink-0 text-success"
                             aria-hidden="true"
                         />
                         <span class="sr-only">Đúng:</span>
-                        <JaText :text="mistake.correct_ja" />
+                        <JaText
+                            :text="mistake.correct_ja"
+                            class="font-bold text-success"
+                        />
                     </p>
-                    <p class="mt-2 text-sm">{{ mistake.explanation_vi }}</p>
+                    <p
+                        class="mt-3 rounded-lg bg-highlight-soft/40 px-3 py-2 text-sm"
+                    >
+                        {{ mistake.explanation_vi }}
+                    </p>
                 </li>
             </ul>
 
@@ -261,7 +297,7 @@ const relationLabels: Record<string, string> = {
                 >
                     <Link
                         :href="comparison.url"
-                        class="flex items-center gap-2 rounded-md border p-3 text-sm hover:border-primary"
+                        class="flex items-center gap-2 rounded-xl border bg-card p-4 text-sm font-semibold hover:border-primary"
                     >
                         <Scale class="size-4 text-primary" aria-hidden="true" />
                         Xem bảng so sánh: {{ comparison.title_vi }}
@@ -276,12 +312,12 @@ const relationLabels: Record<string, string> = {
                 "
                 class="mt-6"
             >
-                <h3 class="font-medium">Ví dụ</h3>
+                <h3 class="text-lg font-bold">Ví dụ</h3>
                 <ol class="mt-3 space-y-4">
                     <li
                         v-for="(example, index) in grammar.examples"
                         :key="index"
-                        class="rounded-lg border p-4"
+                        class="rounded-2xl border border-l-4 border-l-primary bg-card p-4 shadow-sm"
                     >
                         <ExampleSentence :example="example" />
                     </li>
@@ -290,18 +326,23 @@ const relationLabels: Record<string, string> = {
         </section>
 
         <section v-if="grammar.related.length > 0" class="mt-10">
-            <h2 class="text-xl font-semibold">Ngữ pháp liên quan</h2>
+            <h2 class="text-xl font-bold">Ngữ pháp liên quan</h2>
             <ul class="mt-3 space-y-2">
                 <li v-for="item in grammar.related" :key="item.slug">
                     <Link
                         :href="item.url"
-                        class="flex flex-wrap items-baseline gap-x-3 rounded-md border p-3 hover:border-primary"
+                        class="flex flex-wrap items-baseline gap-x-3 rounded-xl border bg-card p-4 hover:border-primary"
                     >
-                        <JaText :text="item.structure_ja" class="font-medium" />
-                        <span class="text-sm">{{ item.meaning_vi }}</span>
+                        <JaText
+                            :text="item.structure_ja"
+                            class="font-bold text-primary"
+                        />
+                        <span class="text-sm font-semibold">{{
+                            item.meaning_vi
+                        }}</span>
                         <span
                             v-if="item.relation"
-                            class="ml-auto text-xs text-muted-foreground"
+                            class="ml-auto rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
                             >{{
                                 relationLabels[item.relation] ?? item.relation
                             }}</span
