@@ -1,0 +1,131 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://nihongo-visual.app/diagram-schemas/common.json",
+    "title": "Shared building blocks of grammar diagrams",
+    "$defs": {
+        "id": {
+            "description": "Identifier inside one diagram, referenced by links.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "ja": {
+            "description": "Japanese text; furigana markup {漢字|かんじ} allowed.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+        },
+        "romaji": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+        },
+        "vi": {
+            "description": "Vietnamese text. Plain text; Japanese inside may use furigana markup.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+        },
+        "role": {
+            "description": "Must match App\\Domain\\Grammar\\Enums\\ComponentRole.",
+            "enum": [
+                "topic",
+                "subject",
+                "actor",
+                "receiver",
+                "object",
+                "predicate",
+                "action",
+                "particle",
+                "copula",
+                "auxiliary",
+                "modifier",
+                "place",
+                "time"
+            ]
+        },
+        "example": {
+            "type": "object",
+            "required": ["ja", "vi"],
+            "additionalProperties": false,
+            "properties": {
+                "ja": {
+                    "$ref": "#/$defs/ja"
+                },
+                "romaji": {
+                    "$ref": "#/$defs/romaji"
+                },
+                "vi": {
+                    "$ref": "#/$defs/vi"
+                }
+            }
+        },
+        "term": {
+            "description": "One clickable element: what it is, its grammatical role and why.",
+            "type": "object",
+            "required": ["id", "ja", "vi", "role", "explanation_vi"],
+            "additionalProperties": false,
+            "properties": {
+                "id": {
+                    "$ref": "#/$defs/id"
+                },
+                "ja": {
+                    "$ref": "#/$defs/ja"
+                },
+                "romaji": {
+                    "$ref": "#/$defs/romaji"
+                },
+                "vi": {
+                    "$ref": "#/$defs/vi"
+                },
+                "role": {
+                    "$ref": "#/$defs/role"
+                },
+                "particle": {
+                    "description": "The particle that marks this element in the sentence, if any.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                },
+                "explanation_vi": {
+                    "$ref": "#/$defs/vi"
+                },
+                "example": {
+                    "$ref": "#/$defs/example"
+                },
+                "optional": {
+                    "description": "The element may be left out of the sentence (e.g. 私は when obvious).",
+                    "type": "boolean"
+                }
+            }
+        },
+        "link": {
+            "description": "A labelled relation between two elements, by id.",
+            "type": "object",
+            "required": ["from", "to", "label_vi"],
+            "additionalProperties": false,
+            "properties": {
+                "from": {
+                    "$ref": "#/$defs/id"
+                },
+                "to": {
+                    "$ref": "#/$defs/id"
+                },
+                "label_vi": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                },
+                "ja": {
+                    "$ref": "#/$defs/ja"
+                }
+            }
+        },
+        "notes": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+                "$ref": "#/$defs/vi"
+            }
+        }
+    }
+}

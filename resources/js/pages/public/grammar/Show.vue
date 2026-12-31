@@ -1,13 +1,29 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Check, X } from '@lucide/vue';
+import { Check, Scale, X } from '@lucide/vue';
+import { computed } from 'vue';
 import ExampleSentence from '@/components/japanese/ExampleSentence.vue';
 import JaText from '@/components/japanese/JaText.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
+import DiagramHost from '@/diagrams/components/DiagramHost.vue';
+import { diagramSection } from '@/diagrams/placement';
 import { roleStyles } from '@/lib/roles';
 import type { GrammarDetail, Seo } from '@/types/content';
 
-defineProps<{ grammar: GrammarDetail; seo: Seo }>();
+const props = defineProps<{ grammar: GrammarDetail; seo: Seo }>();
+
+/** Each diagram is shown inside the teaching step it illustrates (see placement.ts). */
+const diagramsBySection = computed(() => {
+    const present = new Set(props.grammar.sections.map((s) => s.key));
+    const groups: Record<string, GrammarDetail['diagrams']> = {};
+
+    for (const diagram of props.grammar.diagrams) {
+        const key = diagramSection(diagram.type, present);
+        (groups[key] ??= []).push(diagram);
+    }
+
+    return groups;
+});
 
 const relationLabels: Record<string, string> = {
     related: 'Liên quan',
@@ -88,6 +104,15 @@ const relationLabels: Record<string, string> = {
                 </li>
             </ol>
         </nav>
+
+        <div v-if="diagramsBySection.top" class="mt-8 space-y-6">
+            <DiagramHost
+                v-for="diagram in diagramsBySection.top"
+                :key="diagram.id"
+                :diagram="diagram"
+                :role-labels="grammar.role_labels"
+            />
+        </div>
 
         <section
             v-for="section in grammar.sections"
@@ -211,6 +236,36 @@ const relationLabels: Record<string, string> = {
                         <JaText :text="mistake.correct_ja" />
                     </p>
                     <p class="mt-2 text-sm">{{ mistake.explanation_vi }}</p>
+                </li>
+            </ul>
+
+            <div v-if="diagramsBySection[section.key]" class="mt-6 space-y-6">
+                <DiagramHost
+                    v-for="diagram in diagramsBySection[section.key]"
+                    :key="diagram.id"
+                    :diagram="diagram"
+                    :role-labels="grammar.role_labels"
+                />
+            </div>
+
+            <ul
+                v-if="
+                    section.key === 'comparison' &&
+                    grammar.comparisons.length > 0
+                "
+                class="mt-4 space-y-2"
+            >
+                <li
+                    v-for="comparison in grammar.comparisons"
+                    :key="comparison.slug"
+                >
+                    <Link
+                        :href="comparison.url"
+                        class="flex items-center gap-2 rounded-md border p-3 text-sm hover:border-primary"
+                    >
+                        <Scale class="size-4 text-primary" aria-hidden="true" />
+                        Xem bảng so sánh: {{ comparison.title_vi }}
+                    </Link>
                 </li>
             </ul>
 

@@ -1,6 +1,8 @@
 <?php
 
 use App\Domain\Curriculum\Models\Lesson;
+use App\Domain\Grammar\Models\GrammarComparison;
+use App\Domain\Grammar\Models\GrammarDiagram;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use Database\Seeders\DemoContentSeeder;
@@ -73,7 +75,9 @@ it('seeds demo grammar that has every required teaching section and is marked un
 
     $grammar = GrammarPoint::with('sections')->get();
 
-    expect($grammar)->toHaveCount(3);
+    expect($grammar)->toHaveCount(6)
+        ->and(GrammarDiagram::count())->toBe(7)
+        ->and(GrammarComparison::count())->toBe(1);
     foreach ($grammar as $point) {
         expect($point->missingRequiredSections())->toBe([])
             ->and($point->editorial_reviewed_at)->toBeNull();

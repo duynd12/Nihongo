@@ -6,6 +6,7 @@ namespace App\Domain\Shared\Queries;
 
 use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Curriculum\Models\Level;
+use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,6 +34,24 @@ final class PublicVisibility
     public static function grammar(Builder $query): void
     {
         $query->published()->whereHas('level', fn (Builder $level) => self::levels($level));
+    }
+
+    /**
+     * A comparison is public only when every grammar point it compares is public too,
+     * so it never links to (or describes) a draft.
+     *
+     * @param  Builder<GrammarComparison>  $query
+     */
+    public static function comparisons(Builder $query): void
+    {
+        $query->published()
+            ->whereHas('level', fn (Builder $level) => self::levels($level))
+            ->has('grammarPoints', '>=', 2)
+            ->whereDoesntHave('grammarPoints', fn (Builder $point) => $point
+                ->withTrashed()
+                ->whereNotIn('grammar_points.id', GrammarPoint::query()
+                    ->tap(fn (Builder $visible) => self::grammar($visible))
+                    ->select('grammar_points.id')));
     }
 
     /** @param  Builder<Vocabulary>  $query */

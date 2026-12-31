@@ -75,6 +75,7 @@ docker compose exec app php artisan user:role you@example.com admin
 | `/jlpt/{level}/bai-{n}`         | Lesson: grammar + vocabulary                            |
 | `/ngu-phap`, `/ngu-phap/{slug}` | Grammar list, grammar lesson (9-step structure)         |
 | `/tu-vung`, `/tu-vung/{slug}`   | Vocabulary list (paginated), word                       |
+| `/so-sanh/{slug}`               | Grammar comparison (Phase 2)                            |
 | `/sitemap.xml`, `/robots.txt`   | SEO files (robots blocks everything outside production) |
 
 - **Visibility:** a page shows content only if it is published _and_ its level and course
@@ -83,9 +84,27 @@ docker compose exec app php artisan user:role you@example.com admin
   parsers share the same test fixtures (`tests/fixtures/furigana.json`).
 - **Markdown** in grammar sections is rendered on the server with HTML escaped (`SafeMarkdown`).
 - **Caching:** public data is cached in Redis and flushed whenever any content row changes.
+  Only plain arrays are cached (`ContentCache::toPlainData`): the cache refuses to unserialize
+  objects, so a cached Collection would come back broken.
 - **Demo content:** `php artisan db:seed` in the `local` environment adds sample N5 lessons 1 and 24.
   The text is original, but it has **not been reviewed** by a Japanese teacher
   (`editorial_reviewed_at` is empty). Never seed it in production.
+
+## Grammar diagrams (Phase 2)
+
+- **Data:** `grammar_diagrams.definition` stores what a diagram means (elements, roles,
+  particles, links), never coordinates. Six types: `action_flow`, `grammar_structure`,
+  `conjugation_flow`, `comparison`, `sentence_analysis`, `timeline`.
+- **Validation:** one JSON Schema per type in `resources/diagram-schemas/`, used by both
+  `DiagramValidator` (PHP, Opis) and `resources/js/diagrams/validate.ts` (Ajv), plus the same
+  semantic rules (unique ids, real references, valid furigana, tokens that spell the sentence,
+  timelines that run forward). Both run `tests/fixtures/diagrams/cases.json`. An invalid diagram
+  is never drawn: the server drops it (and logs a warning), the browser shows a notice.
+- **Rendering:** `DiagramHost` + `diagrams/registry.ts`. The list view is rendered on the
+  server (SEO, no-JS, screen readers) and used on screens under 768px; wider screens get an
+  interactive Vue Flow graph (`@xyflow/vue`, loaded in the browser only). Comparisons are a
+  table. Each diagram appears inside the teaching step it illustrates (`diagrams/placement.ts`).
+- **Adding a type:** a schema, fixtures, a registry entry and a `DiagramType` case.
 
 ## Roles
 

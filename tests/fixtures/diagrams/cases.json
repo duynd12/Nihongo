@@ -1,0 +1,1310 @@
+[
+    {
+        "name": "action flow: valid",
+        "type": "action_flow",
+        "errors": [],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{友達|ともだち}に{英語|えいご}を{教|おし}えて あげました。",
+                "vi": "Tôi đã dạy tiếng Anh cho bạn."
+            },
+            "actor": {
+                "id": "actor",
+                "ja": "{私|わたし}",
+                "vi": "nghĩa actor",
+                "role": "actor",
+                "explanation_vi": "Giải thích actor",
+                "particle": "は"
+            },
+            "receiver": {
+                "id": "receiver",
+                "ja": "{友達|ともだち}",
+                "vi": "nghĩa receiver",
+                "role": "receiver",
+                "explanation_vi": "Giải thích receiver",
+                "particle": "に"
+            },
+            "action": {
+                "id": "action",
+                "ja": "{教|おし}えて あげました",
+                "vi": "nghĩa action",
+                "role": "action",
+                "explanation_vi": "Giải thích action"
+            },
+            "object": {
+                "id": "object",
+                "ja": "{英語|えいご}",
+                "vi": "nghĩa object",
+                "role": "object",
+                "explanation_vi": "Giải thích object",
+                "particle": "を"
+            },
+            "benefit": {
+                "label_vi": "Lợi ích",
+                "ja": "あげます"
+            },
+            "perspective_vi": "Nhìn từ phía người làm.",
+            "subject": "actor"
+        }
+    },
+    {
+        "name": "action flow: without optional object",
+        "type": "action_flow",
+        "errors": [],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{友達|ともだち}に{英語|えいご}を{教|おし}えて あげました。",
+                "vi": "Tôi đã dạy tiếng Anh cho bạn."
+            },
+            "actor": {
+                "id": "actor",
+                "ja": "{私|わたし}",
+                "vi": "nghĩa actor",
+                "role": "actor",
+                "explanation_vi": "Giải thích actor",
+                "particle": "は"
+            },
+            "receiver": {
+                "id": "receiver",
+                "ja": "{友達|ともだち}",
+                "vi": "nghĩa receiver",
+                "role": "receiver",
+                "explanation_vi": "Giải thích receiver",
+                "particle": "に"
+            },
+            "action": {
+                "id": "action",
+                "ja": "{教|おし}えて あげました",
+                "vi": "nghĩa action",
+                "role": "action",
+                "explanation_vi": "Giải thích action"
+            },
+            "benefit": {
+                "label_vi": "Lợi ích",
+                "ja": "あげます"
+            },
+            "perspective_vi": "Nhìn từ phía người làm.",
+            "subject": "actor"
+        }
+    },
+    {
+        "name": "action flow: missing receiver",
+        "type": "action_flow",
+        "errors": ["schema"],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{友達|ともだち}に{英語|えいご}を{教|おし}えて あげました。",
+                "vi": "Tôi đã dạy tiếng Anh cho bạn."
+            },
+            "actor": {
+                "id": "actor",
+                "ja": "{私|わたし}",
+                "vi": "nghĩa actor",
+                "role": "actor",
+                "explanation_vi": "Giải thích actor",
+                "particle": "は"
+            },
+            "action": {
+                "id": "action",
+                "ja": "{教|おし}えて あげました",
+                "vi": "nghĩa action",
+                "role": "action",
+                "explanation_vi": "Giải thích action"
+            },
+            "object": {
+                "id": "object",
+                "ja": "{英語|えいご}",
+                "vi": "nghĩa object",
+                "role": "object",
+                "explanation_vi": "Giải thích object",
+                "particle": "を"
+            },
+            "benefit": {
+                "label_vi": "Lợi ích",
+                "ja": "あげます"
+            },
+            "perspective_vi": "Nhìn từ phía người làm.",
+            "subject": "actor"
+        }
+    },
+    {
+        "name": "action flow: unknown role",
+        "type": "action_flow",
+        "errors": ["schema"],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{友達|ともだち}に{英語|えいご}を{教|おし}えて あげました。",
+                "vi": "Tôi đã dạy tiếng Anh cho bạn."
+            },
+            "actor": {
+                "id": "actor",
+                "ja": "{私|わたし}",
+                "vi": "nghĩa actor",
+                "role": "hero",
+                "explanation_vi": "Giải thích actor",
+                "particle": "は"
+            },
+            "receiver": {
+                "id": "receiver",
+                "ja": "{友達|ともだち}",
+                "vi": "nghĩa receiver",
+                "role": "receiver",
+                "explanation_vi": "Giải thích receiver",
+                "particle": "に"
+            },
+            "action": {
+                "id": "action",
+                "ja": "{教|おし}えて あげました",
+                "vi": "nghĩa action",
+                "role": "action",
+                "explanation_vi": "Giải thích action"
+            },
+            "object": {
+                "id": "object",
+                "ja": "{英語|えいご}",
+                "vi": "nghĩa object",
+                "role": "object",
+                "explanation_vi": "Giải thích object",
+                "particle": "を"
+            },
+            "benefit": {
+                "label_vi": "Lợi ích",
+                "ja": "あげます"
+            },
+            "perspective_vi": "Nhìn từ phía người làm.",
+            "subject": "actor"
+        }
+    },
+    {
+        "name": "action flow: unknown subject",
+        "type": "action_flow",
+        "errors": ["schema"],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{友達|ともだち}に{英語|えいご}を{教|おし}えて あげました。",
+                "vi": "Tôi đã dạy tiếng Anh cho bạn."
+            },
+            "actor": {
+                "id": "actor",
+                "ja": "{私|わたし}",
+                "vi": "nghĩa actor",
+                "role": "actor",
+                "explanation_vi": "Giải thích actor",
+                "particle": "は"
+            },
+            "receiver": {
+                "id": "receiver",
+                "ja": "{友達|ともだち}",
+                "vi": "nghĩa receiver",
+                "role": "receiver",
+                "explanation_vi": "Giải thích receiver",
+                "particle": "に"
+            },
+            "action": {
+                "id": "action",
+                "ja": "{教|おし}えて あげました",
+                "vi": "nghĩa action",
+                "role": "action",
+                "explanation_vi": "Giải thích action"
+            },
+            "object": {
+                "id": "object",
+                "ja": "{英語|えいご}",
+                "vi": "nghĩa object",
+                "role": "object",
+                "explanation_vi": "Giải thích object",
+                "particle": "を"
+            },
+            "benefit": {
+                "label_vi": "Lợi ích",
+                "ja": "あげます"
+            },
+            "perspective_vi": "Nhìn từ phía người làm.",
+            "subject": "speaker"
+        }
+    },
+    {
+        "name": "action flow: extra property",
+        "type": "action_flow",
+        "errors": ["schema"],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{友達|ともだち}に{英語|えいご}を{教|おし}えて あげました。",
+                "vi": "Tôi đã dạy tiếng Anh cho bạn."
+            },
+            "actor": {
+                "id": "actor",
+                "ja": "{私|わたし}",
+                "vi": "nghĩa actor",
+                "role": "actor",
+                "explanation_vi": "Giải thích actor",
+                "particle": "は"
+            },
+            "receiver": {
+                "id": "receiver",
+                "ja": "{友達|ともだち}",
+                "vi": "nghĩa receiver",
+                "role": "receiver",
+                "explanation_vi": "Giải thích receiver",
+                "particle": "に"
+            },
+            "action": {
+                "id": "action",
+                "ja": "{教|おし}えて あげました",
+                "vi": "nghĩa action",
+                "role": "action",
+                "explanation_vi": "Giải thích action"
+            },
+            "object": {
+                "id": "object",
+                "ja": "{英語|えいご}",
+                "vi": "nghĩa object",
+                "role": "object",
+                "explanation_vi": "Giải thích object",
+                "particle": "を"
+            },
+            "benefit": {
+                "label_vi": "Lợi ích",
+                "ja": "あげます"
+            },
+            "perspective_vi": "Nhìn từ phía người làm.",
+            "x": 1,
+            "subject": "actor"
+        }
+    },
+    {
+        "name": "action flow: duplicate id",
+        "type": "action_flow",
+        "errors": ["duplicate_id"],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{友達|ともだち}に{英語|えいご}を{教|おし}えて あげました。",
+                "vi": "Tôi đã dạy tiếng Anh cho bạn."
+            },
+            "actor": {
+                "id": "actor",
+                "ja": "{私|わたし}",
+                "vi": "nghĩa actor",
+                "role": "actor",
+                "explanation_vi": "Giải thích actor",
+                "particle": "は"
+            },
+            "receiver": {
+                "id": "actor",
+                "ja": "{友達|ともだち}",
+                "vi": "nghĩa receiver",
+                "role": "receiver",
+                "explanation_vi": "Giải thích receiver",
+                "particle": "に"
+            },
+            "action": {
+                "id": "action",
+                "ja": "{教|おし}えて あげました",
+                "vi": "nghĩa action",
+                "role": "action",
+                "explanation_vi": "Giải thích action"
+            },
+            "object": {
+                "id": "object",
+                "ja": "{英語|えいご}",
+                "vi": "nghĩa object",
+                "role": "object",
+                "explanation_vi": "Giải thích object",
+                "particle": "を"
+            },
+            "benefit": {
+                "label_vi": "Lợi ích",
+                "ja": "あげます"
+            },
+            "perspective_vi": "Nhìn từ phía người làm.",
+            "subject": "actor"
+        }
+    },
+    {
+        "name": "action flow: broken furigana",
+        "type": "action_flow",
+        "errors": ["invalid_furigana"],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{友達|ともだち}に{英語|えいご}を{教|おし}えて あげました。",
+                "vi": "Tôi đã dạy tiếng Anh cho bạn."
+            },
+            "actor": {
+                "id": "actor",
+                "ja": "{私|わたし",
+                "vi": "nghĩa actor",
+                "role": "actor",
+                "explanation_vi": "Giải thích actor",
+                "particle": "は"
+            },
+            "receiver": {
+                "id": "receiver",
+                "ja": "{友達|ともだち}",
+                "vi": "nghĩa receiver",
+                "role": "receiver",
+                "explanation_vi": "Giải thích receiver",
+                "particle": "に"
+            },
+            "action": {
+                "id": "action",
+                "ja": "{教|おし}えて あげました",
+                "vi": "nghĩa action",
+                "role": "action",
+                "explanation_vi": "Giải thích action"
+            },
+            "object": {
+                "id": "object",
+                "ja": "{英語|えいご}",
+                "vi": "nghĩa object",
+                "role": "object",
+                "explanation_vi": "Giải thích object",
+                "particle": "を"
+            },
+            "benefit": {
+                "label_vi": "Lợi ích",
+                "ja": "あげます"
+            },
+            "perspective_vi": "Nhìn từ phía người làm.",
+            "subject": "actor"
+        }
+    },
+    {
+        "name": "action flow: broken furigana in an explanation",
+        "type": "action_flow",
+        "errors": ["invalid_furigana"],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{友達|ともだち}に{英語|えいご}を{教|おし}えて あげました。",
+                "vi": "Tôi đã dạy tiếng Anh cho bạn."
+            },
+            "actor": {
+                "id": "actor",
+                "ja": "{私|わたし}",
+                "vi": "nghĩa actor",
+                "role": "actor",
+                "explanation_vi": "Giải thích actor",
+                "particle": "は"
+            },
+            "receiver": {
+                "id": "receiver",
+                "ja": "{友達|ともだち}",
+                "vi": "nghĩa receiver",
+                "role": "receiver",
+                "explanation_vi": "Giải thích receiver",
+                "particle": "に"
+            },
+            "action": {
+                "id": "action",
+                "ja": "{教|おし}えて あげました",
+                "vi": "nghĩa action",
+                "role": "action",
+                "explanation_vi": "Dùng {教|おし}えて và }"
+            },
+            "object": {
+                "id": "object",
+                "ja": "{英語|えいご}",
+                "vi": "nghĩa object",
+                "role": "object",
+                "explanation_vi": "Giải thích object",
+                "particle": "を"
+            },
+            "benefit": {
+                "label_vi": "Lợi ích",
+                "ja": "あげます"
+            },
+            "perspective_vi": "Nhìn từ phía người làm.",
+            "subject": "actor"
+        }
+    },
+    {
+        "name": "structure: valid",
+        "type": "grammar_structure",
+        "errors": [],
+        "definition": {
+            "slots": [
+                {
+                    "id": "n1",
+                    "ja": "N1",
+                    "vi": "nghĩa n1",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích n1"
+                },
+                {
+                    "id": "wa",
+                    "ja": "は",
+                    "vi": "nghĩa wa",
+                    "role": "particle",
+                    "explanation_vi": "Giải thích wa"
+                },
+                {
+                    "id": "n2",
+                    "ja": "N2",
+                    "vi": "nghĩa n2",
+                    "role": "predicate",
+                    "explanation_vi": "Giải thích n2"
+                },
+                {
+                    "id": "desu",
+                    "ja": "です",
+                    "vi": "nghĩa desu",
+                    "role": "copula",
+                    "explanation_vi": "Giải thích desu"
+                }
+            ],
+            "links": [
+                {
+                    "from": "wa",
+                    "to": "n1",
+                    "label_vi": "đánh dấu chủ đề"
+                }
+            ]
+        }
+    },
+    {
+        "name": "structure: optional slot",
+        "type": "grammar_structure",
+        "errors": [],
+        "definition": {
+            "slots": [
+                {
+                    "id": "n1",
+                    "ja": "N1",
+                    "vi": "nghĩa n1",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích n1",
+                    "optional": true
+                },
+                {
+                    "id": "wa",
+                    "ja": "は",
+                    "vi": "nghĩa wa",
+                    "role": "particle",
+                    "explanation_vi": "Giải thích wa"
+                },
+                {
+                    "id": "n2",
+                    "ja": "N2",
+                    "vi": "nghĩa n2",
+                    "role": "predicate",
+                    "explanation_vi": "Giải thích n2"
+                },
+                {
+                    "id": "desu",
+                    "ja": "です",
+                    "vi": "nghĩa desu",
+                    "role": "copula",
+                    "explanation_vi": "Giải thích desu"
+                }
+            ],
+            "links": [
+                {
+                    "from": "wa",
+                    "to": "n1",
+                    "label_vi": "đánh dấu chủ đề"
+                }
+            ]
+        }
+    },
+    {
+        "name": "structure: one slot only",
+        "type": "grammar_structure",
+        "errors": ["schema"],
+        "definition": {
+            "slots": [
+                {
+                    "id": "n1",
+                    "ja": "N1",
+                    "vi": "nghĩa n1",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích n1"
+                }
+            ]
+        }
+    },
+    {
+        "name": "structure: bad id",
+        "type": "grammar_structure",
+        "errors": ["schema"],
+        "definition": {
+            "slots": [
+                {
+                    "id": "N1",
+                    "ja": "N1",
+                    "vi": "nghĩa n1",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích n1"
+                },
+                {
+                    "id": "wa",
+                    "ja": "は",
+                    "vi": "nghĩa wa",
+                    "role": "particle",
+                    "explanation_vi": "Giải thích wa"
+                },
+                {
+                    "id": "n2",
+                    "ja": "N2",
+                    "vi": "nghĩa n2",
+                    "role": "predicate",
+                    "explanation_vi": "Giải thích n2"
+                },
+                {
+                    "id": "desu",
+                    "ja": "です",
+                    "vi": "nghĩa desu",
+                    "role": "copula",
+                    "explanation_vi": "Giải thích desu"
+                }
+            ],
+            "links": [
+                {
+                    "from": "wa",
+                    "to": "n1",
+                    "label_vi": "đánh dấu chủ đề"
+                }
+            ]
+        }
+    },
+    {
+        "name": "structure: link to unknown slot",
+        "type": "grammar_structure",
+        "errors": ["unknown_reference"],
+        "definition": {
+            "slots": [
+                {
+                    "id": "n1",
+                    "ja": "N1",
+                    "vi": "nghĩa n1",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích n1"
+                },
+                {
+                    "id": "wa",
+                    "ja": "は",
+                    "vi": "nghĩa wa",
+                    "role": "particle",
+                    "explanation_vi": "Giải thích wa"
+                },
+                {
+                    "id": "n2",
+                    "ja": "N2",
+                    "vi": "nghĩa n2",
+                    "role": "predicate",
+                    "explanation_vi": "Giải thích n2"
+                },
+                {
+                    "id": "desu",
+                    "ja": "です",
+                    "vi": "nghĩa desu",
+                    "role": "copula",
+                    "explanation_vi": "Giải thích desu"
+                }
+            ],
+            "links": [
+                {
+                    "from": "wa",
+                    "to": "ga",
+                    "label_vi": "đánh dấu chủ đề"
+                }
+            ]
+        }
+    },
+    {
+        "name": "structure: self link",
+        "type": "grammar_structure",
+        "errors": ["self_link"],
+        "definition": {
+            "slots": [
+                {
+                    "id": "n1",
+                    "ja": "N1",
+                    "vi": "nghĩa n1",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích n1"
+                },
+                {
+                    "id": "wa",
+                    "ja": "は",
+                    "vi": "nghĩa wa",
+                    "role": "particle",
+                    "explanation_vi": "Giải thích wa"
+                },
+                {
+                    "id": "n2",
+                    "ja": "N2",
+                    "vi": "nghĩa n2",
+                    "role": "predicate",
+                    "explanation_vi": "Giải thích n2"
+                },
+                {
+                    "id": "desu",
+                    "ja": "です",
+                    "vi": "nghĩa desu",
+                    "role": "copula",
+                    "explanation_vi": "Giải thích desu"
+                }
+            ],
+            "links": [
+                {
+                    "from": "wa",
+                    "to": "wa",
+                    "label_vi": "đánh dấu chủ đề"
+                }
+            ]
+        }
+    },
+    {
+        "name": "structure: duplicate slot id",
+        "type": "grammar_structure",
+        "errors": ["duplicate_id"],
+        "definition": {
+            "slots": [
+                {
+                    "id": "n1",
+                    "ja": "N1",
+                    "vi": "nghĩa n1",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích n1"
+                },
+                {
+                    "id": "wa",
+                    "ja": "は",
+                    "vi": "nghĩa wa",
+                    "role": "particle",
+                    "explanation_vi": "Giải thích wa"
+                },
+                {
+                    "id": "n1",
+                    "ja": "N2",
+                    "vi": "nghĩa n2",
+                    "role": "predicate",
+                    "explanation_vi": "Giải thích n2"
+                },
+                {
+                    "id": "desu",
+                    "ja": "です",
+                    "vi": "nghĩa desu",
+                    "role": "copula",
+                    "explanation_vi": "Giải thích desu"
+                }
+            ],
+            "links": [
+                {
+                    "from": "wa",
+                    "to": "n1",
+                    "label_vi": "đánh dấu chủ đề"
+                }
+            ]
+        }
+    },
+    {
+        "name": "conjugation: valid",
+        "type": "conjugation_flow",
+        "errors": [],
+        "definition": {
+            "paths": [
+                {
+                    "id": "g2",
+                    "label_vi": "Nhóm II",
+                    "base": {
+                        "id": "masu",
+                        "ja": "{教|おし}えます",
+                        "label_vi": "thể ます"
+                    },
+                    "steps": [
+                        {
+                            "rule_vi": "bỏ ます, thêm て",
+                            "result": {
+                                "id": "te",
+                                "ja": "{教|おし}えて",
+                                "label_vi": "thể て"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    {
+        "name": "conjugation: no steps",
+        "type": "conjugation_flow",
+        "errors": ["schema"],
+        "definition": {
+            "paths": [
+                {
+                    "id": "g2",
+                    "label_vi": "Nhóm II",
+                    "base": {
+                        "id": "masu",
+                        "ja": "{教|おし}えます",
+                        "label_vi": "thể ます"
+                    },
+                    "steps": []
+                }
+            ]
+        }
+    },
+    {
+        "name": "conjugation: result reuses base id",
+        "type": "conjugation_flow",
+        "errors": ["duplicate_id"],
+        "definition": {
+            "paths": [
+                {
+                    "id": "g2",
+                    "label_vi": "Nhóm II",
+                    "base": {
+                        "id": "masu",
+                        "ja": "{教|おし}えます",
+                        "label_vi": "thể ます"
+                    },
+                    "steps": [
+                        {
+                            "rule_vi": "bỏ ます, thêm て",
+                            "result": {
+                                "id": "masu",
+                                "ja": "{教|おし}えて",
+                                "label_vi": "thể て"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    {
+        "name": "comparison: valid",
+        "type": "comparison",
+        "errors": [],
+        "definition": {
+            "items": [
+                {
+                    "id": "ageru",
+                    "label_ja": "あげます",
+                    "label_vi": "cho đi"
+                },
+                {
+                    "id": "kureru",
+                    "label_ja": "くれます",
+                    "label_vi": "cho tôi"
+                }
+            ],
+            "dimensions": [
+                {
+                    "id": "who",
+                    "label_vi": "Ai nhận?",
+                    "values": {
+                        "ageru": "Người khác",
+                        "kureru": "Tôi"
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "item": "ageru",
+                    "ja": "あげます",
+                    "vi": "cho"
+                }
+            ]
+        }
+    },
+    {
+        "name": "comparison: one item only",
+        "type": "comparison",
+        "errors": ["schema"],
+        "definition": {
+            "items": [
+                {
+                    "id": "ageru",
+                    "label_ja": "あげます",
+                    "label_vi": "cho đi"
+                }
+            ],
+            "dimensions": [
+                {
+                    "id": "who",
+                    "label_vi": "Ai nhận?",
+                    "values": {
+                        "ageru": "Người khác",
+                        "kureru": "Tôi"
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "item": "ageru",
+                    "ja": "あげます",
+                    "vi": "cho"
+                }
+            ]
+        }
+    },
+    {
+        "name": "comparison: value for unknown item",
+        "type": "comparison",
+        "errors": ["unknown_reference"],
+        "definition": {
+            "items": [
+                {
+                    "id": "ageru",
+                    "label_ja": "あげます",
+                    "label_vi": "cho đi"
+                },
+                {
+                    "id": "kureru",
+                    "label_ja": "くれます",
+                    "label_vi": "cho tôi"
+                }
+            ],
+            "dimensions": [
+                {
+                    "id": "who",
+                    "label_vi": "Ai nhận?",
+                    "values": {
+                        "ageru": "Người khác",
+                        "kureru": "Tôi",
+                        "morau": "Tôi"
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "item": "ageru",
+                    "ja": "あげます",
+                    "vi": "cho"
+                }
+            ]
+        }
+    },
+    {
+        "name": "comparison: missing value",
+        "type": "comparison",
+        "errors": ["missing_value"],
+        "definition": {
+            "items": [
+                {
+                    "id": "ageru",
+                    "label_ja": "あげます",
+                    "label_vi": "cho đi"
+                },
+                {
+                    "id": "kureru",
+                    "label_ja": "くれます",
+                    "label_vi": "cho tôi"
+                }
+            ],
+            "dimensions": [
+                {
+                    "id": "who",
+                    "label_vi": "Ai nhận?",
+                    "values": {
+                        "ageru": "Người khác"
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "item": "ageru",
+                    "ja": "あげます",
+                    "vi": "cho"
+                }
+            ]
+        }
+    },
+    {
+        "name": "comparison: example for unknown item",
+        "type": "comparison",
+        "errors": ["unknown_reference"],
+        "definition": {
+            "items": [
+                {
+                    "id": "ageru",
+                    "label_ja": "あげます",
+                    "label_vi": "cho đi"
+                },
+                {
+                    "id": "kureru",
+                    "label_ja": "くれます",
+                    "label_vi": "cho tôi"
+                }
+            ],
+            "dimensions": [
+                {
+                    "id": "who",
+                    "label_vi": "Ai nhận?",
+                    "values": {
+                        "ageru": "Người khác",
+                        "kureru": "Tôi"
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "item": "morau",
+                    "ja": "あげます",
+                    "vi": "cho"
+                }
+            ]
+        }
+    },
+    {
+        "name": "comparison: bad grammar slug",
+        "type": "comparison",
+        "errors": ["schema"],
+        "definition": {
+            "items": [
+                {
+                    "id": "ageru",
+                    "label_ja": "あげます",
+                    "label_vi": "cho đi",
+                    "grammar_slug": "Vte Agemasu"
+                },
+                {
+                    "id": "kureru",
+                    "label_ja": "くれます",
+                    "label_vi": "cho tôi"
+                }
+            ],
+            "dimensions": [
+                {
+                    "id": "who",
+                    "label_vi": "Ai nhận?",
+                    "values": {
+                        "ageru": "Người khác",
+                        "kureru": "Tôi"
+                    }
+                }
+            ],
+            "examples": [
+                {
+                    "item": "ageru",
+                    "ja": "あげます",
+                    "vi": "cho"
+                }
+            ]
+        }
+    },
+    {
+        "name": "sentence: valid",
+        "type": "sentence_analysis",
+        "errors": [],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{学生|がくせい}です。",
+                "vi": "Tôi là sinh viên."
+            },
+            "tokens": [
+                {
+                    "id": "watashi",
+                    "ja": "{私|わたし}",
+                    "vi": "nghĩa watashi",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích watashi"
+                },
+                {
+                    "id": "wa",
+                    "ja": "は",
+                    "vi": "nghĩa wa",
+                    "role": "particle",
+                    "explanation_vi": "Giải thích wa"
+                },
+                {
+                    "id": "gakusei",
+                    "ja": "{学生|がくせい}",
+                    "vi": "nghĩa gakusei",
+                    "role": "predicate",
+                    "explanation_vi": "Giải thích gakusei"
+                },
+                {
+                    "id": "desu",
+                    "ja": "です",
+                    "vi": "nghĩa desu",
+                    "role": "copula",
+                    "explanation_vi": "Giải thích desu"
+                }
+            ],
+            "relations": [
+                {
+                    "from": "wa",
+                    "to": "watashi",
+                    "label_vi": "chủ đề"
+                }
+            ]
+        }
+    },
+    {
+        "name": "sentence: spacing and punctuation are ignored",
+        "type": "sentence_analysis",
+        "errors": [],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は {学生|がくせい}です",
+                "vi": "Tôi là sinh viên."
+            },
+            "tokens": [
+                {
+                    "id": "watashi",
+                    "ja": "{私|わたし}",
+                    "vi": "nghĩa watashi",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích watashi"
+                },
+                {
+                    "id": "wa",
+                    "ja": "は",
+                    "vi": "nghĩa wa",
+                    "role": "particle",
+                    "explanation_vi": "Giải thích wa"
+                },
+                {
+                    "id": "gakusei",
+                    "ja": "{学生|がくせい}",
+                    "vi": "nghĩa gakusei",
+                    "role": "predicate",
+                    "explanation_vi": "Giải thích gakusei"
+                },
+                {
+                    "id": "desu",
+                    "ja": "です",
+                    "vi": "nghĩa desu",
+                    "role": "copula",
+                    "explanation_vi": "Giải thích desu"
+                }
+            ],
+            "relations": [
+                {
+                    "from": "wa",
+                    "to": "watashi",
+                    "label_vi": "chủ đề"
+                }
+            ]
+        }
+    },
+    {
+        "name": "sentence: tokens do not spell the sentence",
+        "type": "sentence_analysis",
+        "errors": ["tokens_mismatch"],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{学生|がくせい}です。",
+                "vi": "Tôi là sinh viên."
+            },
+            "tokens": [
+                {
+                    "id": "watashi",
+                    "ja": "{私|わたし}",
+                    "vi": "nghĩa watashi",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích watashi"
+                },
+                {
+                    "id": "wa",
+                    "ja": "は",
+                    "vi": "nghĩa wa",
+                    "role": "particle",
+                    "explanation_vi": "Giải thích wa"
+                },
+                {
+                    "id": "gakusei",
+                    "ja": "{学生|がくせい}",
+                    "vi": "nghĩa gakusei",
+                    "role": "predicate",
+                    "explanation_vi": "Giải thích gakusei"
+                }
+            ],
+            "relations": [
+                {
+                    "from": "wa",
+                    "to": "watashi",
+                    "label_vi": "chủ đề"
+                }
+            ]
+        }
+    },
+    {
+        "name": "sentence: tokens out of order",
+        "type": "sentence_analysis",
+        "errors": ["tokens_mismatch"],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{学生|がくせい}です。",
+                "vi": "Tôi là sinh viên."
+            },
+            "tokens": [
+                {
+                    "id": "gakusei",
+                    "ja": "{学生|がくせい}",
+                    "vi": "nghĩa gakusei",
+                    "role": "predicate",
+                    "explanation_vi": "Giải thích gakusei"
+                },
+                {
+                    "id": "wa",
+                    "ja": "は",
+                    "vi": "nghĩa wa",
+                    "role": "particle",
+                    "explanation_vi": "Giải thích wa"
+                },
+                {
+                    "id": "watashi",
+                    "ja": "{私|わたし}",
+                    "vi": "nghĩa watashi",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích watashi"
+                },
+                {
+                    "id": "desu",
+                    "ja": "です",
+                    "vi": "nghĩa desu",
+                    "role": "copula",
+                    "explanation_vi": "Giải thích desu"
+                }
+            ],
+            "relations": [
+                {
+                    "from": "wa",
+                    "to": "watashi",
+                    "label_vi": "chủ đề"
+                }
+            ]
+        }
+    },
+    {
+        "name": "sentence: relation to unknown token",
+        "type": "sentence_analysis",
+        "errors": ["unknown_reference"],
+        "definition": {
+            "sentence": {
+                "ja": "{私|わたし}は{学生|がくせい}です。",
+                "vi": "Tôi là sinh viên."
+            },
+            "tokens": [
+                {
+                    "id": "watashi",
+                    "ja": "{私|わたし}",
+                    "vi": "nghĩa watashi",
+                    "role": "topic",
+                    "explanation_vi": "Giải thích watashi"
+                },
+                {
+                    "id": "wa",
+                    "ja": "は",
+                    "vi": "nghĩa wa",
+                    "role": "particle",
+                    "explanation_vi": "Giải thích wa"
+                },
+                {
+                    "id": "gakusei",
+                    "ja": "{学生|がくせい}",
+                    "vi": "nghĩa gakusei",
+                    "role": "predicate",
+                    "explanation_vi": "Giải thích gakusei"
+                },
+                {
+                    "id": "desu",
+                    "ja": "です",
+                    "vi": "nghĩa desu",
+                    "role": "copula",
+                    "explanation_vi": "Giải thích desu"
+                }
+            ],
+            "relations": [
+                {
+                    "from": "ga",
+                    "to": "watashi",
+                    "label_vi": "chủ đề"
+                }
+            ]
+        }
+    },
+    {
+        "name": "timeline: valid",
+        "type": "timeline",
+        "errors": [],
+        "definition": {
+            "sentence": {
+                "ja": "ご{飯|はん}を{食|た}べてから、{寝|ね}ます。",
+                "vi": "Ăn cơm xong rồi ngủ."
+            },
+            "events": [
+                {
+                    "id": "eat",
+                    "ja": "ご{飯|はん}を{食|た}べて",
+                    "vi": "nghĩa eat",
+                    "role": "action",
+                    "explanation_vi": "Giải thích eat"
+                },
+                {
+                    "id": "sleep",
+                    "ja": "{寝|ね}ます",
+                    "vi": "nghĩa sleep",
+                    "role": "action",
+                    "explanation_vi": "Giải thích sleep"
+                }
+            ],
+            "connectors": [
+                {
+                    "from": "eat",
+                    "to": "sleep",
+                    "label_vi": "sau đó",
+                    "ja": "から"
+                }
+            ]
+        }
+    },
+    {
+        "name": "timeline: connector goes backwards",
+        "type": "timeline",
+        "errors": ["timeline_order"],
+        "definition": {
+            "sentence": {
+                "ja": "ご{飯|はん}を{食|た}べてから、{寝|ね}ます。",
+                "vi": "Ăn cơm xong rồi ngủ."
+            },
+            "events": [
+                {
+                    "id": "eat",
+                    "ja": "ご{飯|はん}を{食|た}べて",
+                    "vi": "nghĩa eat",
+                    "role": "action",
+                    "explanation_vi": "Giải thích eat"
+                },
+                {
+                    "id": "sleep",
+                    "ja": "{寝|ね}ます",
+                    "vi": "nghĩa sleep",
+                    "role": "action",
+                    "explanation_vi": "Giải thích sleep"
+                }
+            ],
+            "connectors": [
+                {
+                    "from": "sleep",
+                    "to": "eat",
+                    "label_vi": "trước đó"
+                }
+            ]
+        }
+    },
+    {
+        "name": "timeline: one event only",
+        "type": "timeline",
+        "errors": ["schema"],
+        "definition": {
+            "sentence": {
+                "ja": "ご{飯|はん}を{食|た}べてから、{寝|ね}ます。",
+                "vi": "Ăn cơm xong rồi ngủ."
+            },
+            "events": [
+                {
+                    "id": "eat",
+                    "ja": "ご{飯|はん}を{食|た}べて",
+                    "vi": "nghĩa eat",
+                    "role": "action",
+                    "explanation_vi": "Giải thích eat"
+                }
+            ],
+            "connectors": []
+        }
+    }
+]

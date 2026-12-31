@@ -56,6 +56,15 @@ class DemoContentSeeder extends Seeder
                 'sort_order' => 1,
             ]);
 
+            $lesson16 = $this->upsert(Lesson::class, 'n5-bai-16', [
+                'level_id' => $n5->id,
+                'number' => 16,
+                'title_vi' => 'Nối các hành động theo thứ tự',
+                'title_ja' => 'Vて、Vて・Vてから',
+                'summary_vi' => 'Kể nhiều hành động theo trình tự và nói "làm xong việc này rồi mới làm việc kia" với V1てから V2.',
+                'sort_order' => 16,
+            ]);
+
             $lesson24 = $this->upsert(Lesson::class, 'n5-bai-24', [
                 'level_id' => $n5->id,
                 'number' => 24,
@@ -67,10 +76,19 @@ class DemoContentSeeder extends Seeder
 
             $desu = $this->grammarDesu($lesson1);
             $negative = $this->grammarNegative($lesson1);
-            $this->grammarAgemasu($lesson24);
+            $agemasu = $this->grammarAgemasu($lesson24);
+            $kuremasu = $this->grammarKuremasu($lesson24);
+            $moraimasu = $this->grammarMoraimasu($lesson24);
+            $tekara = $this->grammarTekara($lesson16);
 
             $this->relate($desu, $negative, GrammarRelationType::Related);
             $this->relate($negative, $desu, GrammarRelationType::Prerequisite);
+            foreach ([[$agemasu, $kuremasu], [$agemasu, $moraimasu], [$kuremasu, $moraimasu]] as [$a, $b]) {
+                $this->relate($a, $b, GrammarRelationType::Contrast);
+                $this->relate($b, $a, GrammarRelationType::Contrast);
+            }
+
+            (new DemoDiagramSeeder)->run($desu, $agemasu, $kuremasu, $moraimasu, $tekara);
 
             $this->vocabulary($n5, $lesson1, $lesson24);
         });
@@ -191,6 +209,122 @@ class DemoContentSeeder extends Seeder
             ['{友達|ともだち}は{私|わたし}に{英語|えいご}を{教|おし}えて あげました。', '{友達|ともだち}は{私|わたし}に{英語|えいご}を{教|おし}えて くれました。', 'Khi người khác làm cho mình, dùng くれます, không dùng あげます.'],
             ['{先生|せんせい}、{荷物|にもつ}を{持|も}って あげます。', '{先生|せんせい}、{荷物|にもつ}を{持|も}ちましょうか。', 'Nói thẳng あげます với người trên có thể nghe như kể công. Khi đề nghị giúp, dùng 〜ましょうか (để tôi … nhé?).'],
             ['{友達|ともだち}に{駅|えき}まで{送|おく}って あげました。', '{友達|ともだち}を{駅|えき}まで{送|おく}って あげました。', 'Trợ từ của người nhận giữ theo động từ gốc: {送|おく}ります dùng を cho người được đưa đi.'],
+        ]);
+    }
+
+    private function grammarKuremasu(Lesson $lesson): GrammarPoint
+    {
+        return $this->grammar($lesson, 'vte-kuremasu', [
+            'title_vi' => 'Người khác làm việc gì đó cho mình',
+            'structure_ja' => 'Vて くれます',
+            'romaji' => 'V-te kuremasu',
+            'meaning_vi' => '(Ai đó) làm V cho tôi',
+            'literal_meaning_vi' => 'Làm V rồi "cho" tôi (くれます: cho tôi, cho người phía tôi).',
+            'function_vi' => 'Diễn tả một người khác làm việc gì đó có ích cho người nói (hoặc người phía người nói). Người làm là chủ ngữ; くれます cho biết lợi ích đi về phía người nói.',
+            'speaker_perspective_vi' => 'Nói từ phía người nhận: người nói được giúp và thường muốn bày tỏ sự biết ơn.',
+            'sort_order' => 2,
+        ], sections: [
+            Section::Meaning->value => "**Vて くれます** nghĩa là **(ai đó) làm V cho tôi**.\n\n{友達|ともだち}が{日本語|にほんご}を{教|おし}えて くれました。 = Bạn đã dạy tiếng Nhật cho tôi.",
+            Section::Purpose->value => 'Khi người khác làm điều tốt cho mình, nếu chỉ dùng động từ thường thì câu chỉ kể lại sự việc. Thêm **くれます** cho người nghe biết: **tôi là người được giúp**, và thường kèm theo cảm giác biết ơn.',
+            Section::Formation->value => 'Chia động từ sang **thể て** rồi thêm **くれます**. Phần くれます chia thì như động từ bình thường: くれました (quá khứ).',
+            Section::Components->value => 'Trong câu {友達|ともだち}が {私|わたし}に {日本語|にほんご}を {教|おし}えて くれました:',
+            Section::Particles->value => "- **Người làm** là chủ ngữ, đi với **が** (hoặc **は** khi người đó là chủ đề).\n- **Người nhận** là tôi. Vì くれます đã cho biết lợi ích đến với người nói, {私|わたし}に **thường được lược bỏ**.\n- Trợ từ của người nhận vẫn **theo động từ gốc**: {送|おく}ります dùng を cho người được đưa đi, nên nếu nói ra sẽ là {私|わたし}**を** {駅|えき}まで {送|おく}って くれました.",
+            Section::Usage->value => "- Khi **người khác** làm gì đó cho **bạn** hoặc cho người thuộc phía bạn (gia đình, nhóm của bạn).\n- **Không dùng** khi bạn làm cho người khác: khi đó dùng **Vて あげます**.",
+            Section::Comparison->value => "Vて くれます và Vて もらいます có thể tả cùng một sự việc, nhưng chọn chủ ngữ khác nhau:\n\n- {友達|ともだち}**が** {教|おし}えて **くれました**: chủ ngữ là người làm (bạn).\n- {私|わたし}**は** {友達|ともだち}**に** {教|おし}えて **もらいました**: chủ ngữ là người nhận (tôi).",
+            Section::Mistakes->value => '',
+        ], rules: [
+            [FormationInput::VerbTe, 'Vて + くれます', '{教|おし}えます → {教|おし}えて → {教|おし}えて くれます', 'Động từ nhóm II'],
+            [FormationInput::VerbTe, 'Vて + くれます', '{手伝|てつだ}います → {手伝|てつだ}って → {手伝|てつだ}って くれます', 'Động từ nhóm I'],
+        ], components: [
+            ['{友達|ともだち}が', 'tomodachi ga', ComponentRole::Actor, 'Người làm', 'Người thực hiện hành động giúp tôi. Là chủ ngữ, đi với が.'],
+            ['({私|わたし}に)', '(watashi ni)', ComponentRole::Receiver, 'Người nhận lợi ích (thường lược bỏ)', 'くれます đã cho biết người nhận là tôi, nên phần này thường không nói ra.'],
+            ['{日本語|にほんご}を', 'nihongo o', ComponentRole::Object, 'Thứ được dạy', 'Tân ngữ của {教|おし}えます, đi với を.'],
+            ['{教|おし}えて', 'oshiete', ComponentRole::Action, 'Hành động (thể て)', 'Động từ chia sang thể て để nối với くれます.'],
+            ['くれました', 'kuremashita', ComponentRole::Auxiliary, 'Hướng của lợi ích', 'Cho biết lợi ích đến với người nói. Chia thì ở phần này.'],
+        ], examples: [
+            ['{友達|ともだち}が{日本語|にほんご}を{教|おし}えて くれました。', 'tomodachi ga nihongo o oshiete kuremashita.', 'Bạn đã dạy tiếng Nhật cho tôi.', null],
+            ['{佐藤|さとう}さんが{引|ひ}っ{越|こ}しを{手伝|てつだ}って くれました。', 'Satō-san ga hikkoshi o tetsudatte kuremashita.', 'Chị Sato đã giúp tôi chuyển nhà.', null],
+            ['{鈴木|すずき}さんが{駅|えき}まで{送|おく}って くれました。', 'Suzuki-san ga eki made okutte kuremashita.', 'Anh Suzuki đã đưa tôi ra ga.', 'Người nhận ({私|わたし}を) được lược bỏ.'],
+            ['{母|はは}が{弟|おとうと}に{本|ほん}を{読|よ}んで くれました。', 'haha ga otōto ni hon o yonde kuremashita.', 'Mẹ đã đọc sách cho em trai tôi.', 'Em trai là người phía tôi, nên vẫn dùng くれます.'],
+        ], mistakes: [
+            ['{私|わたし}は{友達|ともだち}に{傘|かさ}を{貸|か}して くれました。', '{私|わたし}は{友達|ともだち}に{傘|かさ}を{貸|か}して あげました。', 'Khi tôi làm cho người khác thì dùng あげます. くれます chỉ dùng khi người khác làm cho tôi (hoặc người phía tôi).'],
+            ['{友達|ともだち}が{写真|しゃしん}を{見|み}せて あげました。', '{友達|ともだち}が{写真|しゃしん}を{見|み}せて くれました。', 'Người nhận là tôi, nên dùng くれます, không dùng あげます.'],
+        ]);
+    }
+
+    private function grammarMoraimasu(Lesson $lesson): GrammarPoint
+    {
+        return $this->grammar($lesson, 'vte-moraimasu', [
+            'title_vi' => 'Được người khác làm việc gì đó cho',
+            'structure_ja' => 'Vて もらいます',
+            'romaji' => 'V-te moraimasu',
+            'meaning_vi' => 'Được (ai đó) làm V cho',
+            'literal_meaning_vi' => 'Nhận (もらいます) hành động V từ người khác.',
+            'function_vi' => 'Diễn tả việc người nói nhận được một hành động có ích từ người khác. Người nhận là chủ ngữ; người làm đi với に.',
+            'speaker_perspective_vi' => 'Nói từ phía người nhận, và người nhận làm chủ ngữ. Thường mang ý biết ơn, đôi khi là vì mình đã nhờ người đó.',
+            'sort_order' => 3,
+        ], sections: [
+            Section::Meaning->value => "**Vて もらいます** nghĩa là **được (ai đó) làm V cho**.\n\n{私|わたし}は{友達|ともだち}に{日本語|にほんご}を{教|おし}えて もらいました。 = Tôi được bạn dạy tiếng Nhật.",
+            Section::Purpose->value => 'Mẫu này đặt **người nhận** (thường là tôi) làm chủ ngữ. Nhờ vậy câu tập trung vào việc **tôi nhận được sự giúp đỡ**, thay vì vào người đã giúp.',
+            Section::Formation->value => 'Chia động từ sang **thể て** rồi thêm **もらいます**. Phần もらいます chia thì như động từ bình thường: もらいました (quá khứ).',
+            Section::Components->value => 'Trong câu {私|わたし}は {友達|ともだち}に {日本語|にほんご}を {教|おし}えて もらいました:',
+            Section::Particles->value => "- **Người nhận** là chủ ngữ, đi với **は** (hoặc が).\n- **Người làm** đi với **に**. Chú ý: ở đây に đánh dấu **người thực hiện hành động**, không phải người nhận như trong あげます.\n- Các trợ từ khác (を, まで…) giữ nguyên như trong câu với động từ gốc.",
+            Section::Usage->value => "- Khi muốn nói **tôi (hoặc người phía tôi) được ai đó giúp**.\n- Hay dùng khi chính mình đã nhờ người đó làm.\n- Người nhận là người phía người nói; không dùng khi tôi là người làm cho người khác.",
+            Section::Comparison->value => "Cùng một sự việc, hai cách nói:\n\n- {友達|ともだち}**が** {教|おし}えて **くれました**: chủ ngữ là người làm.\n- {私|わたし}**は** {友達|ともだち}**に** {教|おし}えて **もらいました**: chủ ngữ là người nhận, người làm đi với に.",
+            Section::Mistakes->value => '',
+        ], rules: [
+            [FormationInput::VerbTe, 'Vて + もらいます', '{教|おし}えます → {教|おし}えて → {教|おし}えて もらいます', 'Động từ nhóm II'],
+            [FormationInput::VerbTe, 'Vて + もらいます', '{撮|と}ります → {撮|と}って → {撮|と}って もらいます', 'Động từ nhóm I'],
+        ], components: [
+            ['{私|わたし}は', 'watashi wa', ComponentRole::Receiver, 'Người nhận lợi ích', 'Người được giúp. Là chủ ngữ của câu, đi với は.'],
+            ['{友達|ともだち}に', 'tomodachi ni', ComponentRole::Actor, 'Người làm', 'Người thực hiện hành động. Trong mẫu này に đánh dấu người làm.'],
+            ['{日本語|にほんご}を', 'nihongo o', ComponentRole::Object, 'Thứ được dạy', 'Tân ngữ của {教|おし}えます, đi với を.'],
+            ['{教|おし}えて', 'oshiete', ComponentRole::Action, 'Hành động (thể て)', 'Động từ chia sang thể て để nối với もらいます.'],
+            ['もらいました', 'moraimashita', ComponentRole::Auxiliary, 'Nhận hành động', 'Cho biết chủ ngữ là người nhận được hành động. Chia thì ở phần này.'],
+        ], examples: [
+            ['{私|わたし}は{友達|ともだち}に{日本語|にほんご}を{教|おし}えて もらいました。', 'watashi wa tomodachi ni nihongo o oshiete moraimashita.', 'Tôi được bạn dạy tiếng Nhật.', null],
+            ['{私|わたし}は{田中|たなか}さんに{駅|えき}まで{送|おく}って もらいました。', 'watashi wa Tanaka-san ni eki made okutte moraimashita.', 'Tôi được anh Tanaka đưa ra ga.', null],
+            ['{私|わたし}は{姉|あね}に{写真|しゃしん}を{撮|と}って もらいました。', 'watashi wa ane ni shashin o totte moraimashita.', 'Tôi được chị gái chụp ảnh cho.', null],
+        ], mistakes: [
+            ['{友達|ともだち}は{私|わたし}に{日本語|にほんご}を{教|おし}えて もらいました。', '{私|わたし}は{友達|ともだち}に{日本語|にほんご}を{教|おし}えて もらいました。', 'Với もらいます, chủ ngữ là người nhận, còn に đánh dấu người làm. Câu sai có nghĩa "bạn được tôi dạy", ngược với ý muốn nói.'],
+            ['{私|わたし}は{先生|せんせい}に{作文|さくぶん}を{見|み}て くれました。', '{私|わたし}は{先生|せんせい}に{作文|さくぶん}を{見|み}て もらいました。', 'Khi chủ ngữ là tôi (người nhận) và người làm đi với に, dùng もらいます. Nếu muốn dùng くれます thì đổi thành {先生|せんせい}が{作文|さくぶん}を{見|み}て くれました.'],
+        ]);
+    }
+
+    private function grammarTekara(Lesson $lesson): GrammarPoint
+    {
+        return $this->grammar($lesson, 'v1te-kara-v2', [
+            'title_vi' => 'Làm xong việc này rồi mới làm việc kia',
+            'structure_ja' => 'V1て から、V2',
+            'romaji' => 'V1-te kara, V2',
+            'meaning_vi' => 'Sau khi V1 (xong) thì V2',
+            'literal_meaning_vi' => 'Bắt đầu từ (から) lúc đã làm V1, (thì) V2.',
+            'function_vi' => 'Nối hai hành động và nhấn mạnh thứ tự: V1 xảy ra và kết thúc trước, sau đó mới đến V2.',
+            'speaker_perspective_vi' => 'Người nói muốn làm rõ V1 phải xong trước. Thì của cả câu do động từ cuối câu (V2) quyết định.',
+            'sort_order' => 1,
+        ], sections: [
+            Section::Meaning->value => "**V1て から、V2** nghĩa là **làm V1 xong rồi mới V2**.\n\n{手|て}を{洗|あら}ってから、ご{飯|はん}を{食|た}べます。 = Tôi rửa tay xong rồi mới ăn cơm.",
+            Section::Purpose->value => 'Khi thứ tự là điều quan trọng (việc này phải xong trước việc kia), dùng てから để nói rõ điều đó.',
+            Section::Formation->value => "Chia V1 sang **thể て**, thêm **から**, rồi nói V2.\n\nV1 không mang thì. Thì của cả câu nằm ở **V2**: {食|た}べます (sẽ / thường làm), {食|た}べました (đã làm).",
+            Section::Components->value => 'Trong câu {手|て}を{洗|あら}ってから、ご{飯|はん}を{食|た}べます:',
+            Section::Particles->value => "Chữ **から** có nhiều cách dùng; nghĩa của nó phụ thuộc vào từ đứng trước:\n\n- Sau **thể て**: \"sau khi\": {洗|あら}って**から** (sau khi rửa).\n- Sau **danh từ**: \"từ\": 9{時|じ}**から** (từ 9 giờ).\n- Sau **câu hoàn chỉnh**: \"vì\": {雨|あめ}ですから (vì trời mưa).",
+            Section::Usage->value => "- Kể hai việc theo thứ tự và muốn nhấn mạnh việc trước phải xong.\n- Nói về thói quen: {毎朝|まいあさ}、シャワーを{浴|あ}びてから、{会社|かいしゃ}へ{行|い}きます.\n- Nói chuyện đã qua: V2 ở thể quá khứ.",
+            Section::Comparison->value => "**V1て、V2** (bài 16) cũng kể các hành động theo thứ tự, nhưng chỉ liệt kê.\n\n**V1てから、V2** nhấn mạnh rằng V1 **xong trước rồi mới** đến V2.",
+            Section::Mistakes->value => '',
+        ], rules: [
+            [FormationInput::VerbTe, 'V1て + から、V2', '{洗|あら}います → {洗|あら}って → {洗|あら}ってから', 'Động từ nhóm I'],
+            [FormationInput::VerbTe, 'V1て + から、V2', '{見|み}ます → {見|み}て → {見|み}てから', 'Động từ nhóm II'],
+        ], components: [
+            ['{手|て}を{洗|あら}って', 'te o aratte', ComponentRole::Action, 'Hành động trước (thể て)', 'Việc làm trước. Thể て không mang thì.'],
+            ['から', 'kara', ComponentRole::Particle, 'Sau khi', 'Sau thể て, から nghĩa là "sau khi".'],
+            ['ご{飯|はん}を{食|た}べます', 'gohan o tabemasu', ComponentRole::Action, 'Hành động sau', 'Việc làm sau. Động từ này quyết định thì của câu.'],
+        ], examples: [
+            ['{手|て}を{洗|あら}ってから、ご{飯|はん}を{食|た}べます。', 'te o aratte kara, gohan o tabemasu.', 'Tôi rửa tay xong rồi mới ăn cơm.', null],
+            ['{仕事|しごと}が{終|お}わってから、ジムへ{行|い}きます。', 'shigoto ga owatte kara, jimu e ikimasu.', 'Xong việc rồi tôi đi tập gym.', null],
+            ['{日本|にほん}へ{来|き}てから、{日本語|にほんご}の{勉強|べんきょう}を{始|はじ}めました。', 'Nihon e kite kara, nihongo no benkyō o hajimemashita.', 'Sau khi đến Nhật, tôi đã bắt đầu học tiếng Nhật.', 'Thì quá khứ nằm ở động từ cuối câu.'],
+        ], mistakes: [
+            ['{手|て}を{洗|あら}いましたから、ご{飯|はん}を{食|た}べます。', '{手|て}を{洗|あら}ってから、ご{飯|はん}を{食|た}べます。', 'から sau câu hoàn chỉnh (thể ます) nghĩa là "vì". Muốn nói "sau khi" thì phải dùng thể て + から.'],
+            ['{手|て}を{洗|あら}いますてから、ご{飯|はん}を{食|た}べます。', '{手|て}を{洗|あら}ってから、ご{飯|はん}を{食|た}べます。', 'Không thêm て vào thể ます. Phải chia đúng thể て: {洗|あら}います → {洗|あら}って.'],
         ]);
     }
 

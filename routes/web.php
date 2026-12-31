@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Public\ComparisonController;
 use App\Http\Controllers\Public\CourseController;
 use App\Http\Controllers\Public\GrammarController;
 use App\Http\Controllers\Public\HomeController;
@@ -23,6 +24,7 @@ Route::get('jlpt/{level}/bai-{number}', [LessonController::class, 'show'])
     ->name('lessons.show');
 Route::get('ngu-phap', [GrammarController::class, 'index'])->name('grammar.index');
 Route::get('ngu-phap/{slug}', [GrammarController::class, 'show'])->where('slug', $slug)->name('grammar.show');
+Route::get('so-sanh/{slug}', [ComparisonController::class, 'show'])->where('slug', $slug)->name('comparisons.show');
 Route::get('tu-vung', [VocabularyController::class, 'index'])->name('vocabulary.index');
 Route::get('tu-vung/{slug}', [VocabularyController::class, 'show'])->where('slug', $slug)->name('vocabulary.show');
 

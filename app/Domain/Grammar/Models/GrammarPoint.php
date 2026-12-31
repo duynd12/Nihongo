@@ -108,6 +108,20 @@ class GrammarPoint extends Model
         return $this->hasMany(GrammarReference::class)->orderBy('sort_order');
     }
 
+    /** @return HasMany<GrammarDiagram, $this> */
+    public function diagrams(): HasMany
+    {
+        return $this->hasMany(GrammarDiagram::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return BelongsToMany<GrammarComparison, $this> */
+    public function comparisons(): BelongsToMany
+    {
+        return $this->belongsToMany(GrammarComparison::class, 'grammar_comparison_items')
+            ->withPivot('sort_order')
+            ->withTimestamps();
+    }
+
     /** @return BelongsToMany<GrammarPoint, $this> */
     public function relatedGrammar(): BelongsToMany
     {

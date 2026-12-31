@@ -7,6 +7,7 @@ namespace App\Domain\Shared\Seo;
 use App\Domain\Curriculum\Models\Course;
 use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Curriculum\Models\Level;
+use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Shared\Cache\ContentCache;
 use App\Domain\Shared\Queries\PublicVisibility;
@@ -70,6 +71,11 @@ final class SitemapBuilder
         $grammar = GrammarPoint::query()->tap(fn (Builder $q) => PublicVisibility::grammar($q))->get(['slug', 'updated_at']);
         foreach ($grammar as $point) {
             yield [route('grammar.show', $point->slug), $point->updated_at];
+        }
+
+        $comparisons = GrammarComparison::query()->tap(fn (Builder $q) => PublicVisibility::comparisons($q))->get(['id', 'slug', 'updated_at']);
+        foreach ($comparisons as $comparison) {
+            yield [route('comparisons.show', $comparison->slug), $comparison->updated_at];
         }
 
         $vocabulary = Vocabulary::query()->tap(fn (Builder $q) => PublicVisibility::vocabulary($q))->get(['slug', 'updated_at']);

@@ -1,0 +1,60 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://nihongo-visual.app/diagram-schemas/action_flow.json",
+    "title": "ACTION_FLOW: who performs an action and who receives the benefit",
+    "type": "object",
+    "required": [
+        "sentence",
+        "actor",
+        "receiver",
+        "action",
+        "benefit",
+        "subject",
+        "perspective_vi"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "sentence": {
+            "$ref": "common.json#/$defs/example"
+        },
+        "actor": {
+            "$ref": "common.json#/$defs/term"
+        },
+        "receiver": {
+            "$ref": "common.json#/$defs/term"
+        },
+        "action": {
+            "$ref": "common.json#/$defs/term"
+        },
+        "object": {
+            "$ref": "common.json#/$defs/term"
+        },
+        "benefit": {
+            "description": "The arrow from actor to receiver.",
+            "type": "object",
+            "required": ["label_vi"],
+            "additionalProperties": false,
+            "properties": {
+                "label_vi": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                },
+                "ja": {
+                    "$ref": "common.json#/$defs/ja"
+                }
+            }
+        },
+        "subject": {
+            "description": "Which side is the grammatical subject of the sentence (あげます/くれます: the actor; もらいます: the receiver). The viewpoint is explained in perspective_vi.",
+            "enum": ["actor", "receiver"]
+        },
+        "perspective_vi": {
+            "description": "Whose viewpoint the sentence takes, in words (e.g. くれます: the receiver's).",
+            "$ref": "common.json#/$defs/vi"
+        },
+        "notes_vi": {
+            "$ref": "common.json#/$defs/notes"
+        }
+    }
+}

@@ -127,3 +127,21 @@ it('knows which required teaching sections are still missing', function () {
     $complete = GrammarPoint::factory()->forLesson(Lesson::factory()->create())->withAllSections()->create();
     expect($complete->load('sections')->missingRequiredSections())->toBe([]);
 });
+
+it('serves the same lists from cache as on the first, uncached request', function () {
+    // Like Redis in production: values are serialized and classes are refused on read.
+    config(['cache.stores.array.serialize' => true, 'cache.serializable_classes' => false]);
+    app('cache')->forgetDriver('array');
+
+    $grammar = GrammarPoint::factory()->forLesson(Lesson::factory()->create())->create();
+    $grammar->components()->create(['text_ja' => 'は', 'role' => ComponentRole::Particle, 'meaning_vi' => 'Trợ từ chủ đề']);
+    $grammar->examples()->create(['sentence_ja' => 'あ', 'translation_vi' => 'a']);
+
+    foreach ([1, 2] as $request) {
+        $this->get(route('grammar.show', $grammar->slug))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('grammar.components', 1)
+                ->has('grammar.examples', 1)
+                ->where('grammar.components.0.role', 'particle'));
+    }
+});

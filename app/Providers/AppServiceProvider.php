@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Domain\Curriculum\Models\Course;
 use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Curriculum\Models\Level;
+use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarComponent;
+use App\Domain\Grammar\Models\GrammarDiagram;
 use App\Domain\Grammar\Models\GrammarExample;
 use App\Domain\Grammar\Models\GrammarFormationRule;
 use App\Domain\Grammar\Models\GrammarMistake;
@@ -50,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
             Course::class, Level::class, Lesson::class,
             GrammarPoint::class, GrammarSection::class, GrammarFormationRule::class,
             GrammarComponent::class, GrammarExample::class, GrammarMistake::class, GrammarReference::class,
+            GrammarDiagram::class, GrammarComparison::class,
             Vocabulary::class, VocabularyExample::class,
         ];
 

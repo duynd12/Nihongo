@@ -1,0 +1,25 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://nihongo-visual.app/diagram-schemas/timeline.json",
+    "title": "TIMELINE: events in the order they happen",
+    "type": "object",
+    "required": ["sentence", "events"],
+    "additionalProperties": false,
+    "properties": {
+        "sentence": { "$ref": "common.json#/$defs/example" },
+        "events": {
+            "description": "In time order, earliest first.",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": { "$ref": "common.json#/$defs/term" }
+        },
+        "connectors": {
+            "description": "What links one event to a later one (e.g. てから).",
+            "type": "array",
+            "maxItems": 6,
+            "items": { "$ref": "common.json#/$defs/link" }
+        },
+        "notes_vi": { "$ref": "common.json#/$defs/notes" }
+    }
+}

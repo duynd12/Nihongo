@@ -1,0 +1,99 @@
+<script setup lang="ts">
+import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath } from '@xyflow/vue';
+import type { EdgeProps } from '@xyflow/vue';
+import { computed } from 'vue';
+import JaText from '@/components/japanese/JaText.vue';
+import type { EdgeKind } from '../model';
+
+/**
+ * Custom edge: a smooth-step path with a two-line label (Japanese marker + Vietnamese
+ * meaning). Benefit and sequence edges are animated unless the user prefers reduced
+ * motion (see the CSS below).
+ */
+type FlowEdgeData = {
+    kind: EdgeKind;
+    label?: string;
+    ja?: string;
+    state: 'idle' | 'active' | 'dimmed';
+};
+
+const props = defineProps<EdgeProps & { data: FlowEdgeData }>();
+
+const path = computed(() =>
+    getSmoothStepPath({
+        sourceX: props.sourceX,
+        sourceY: props.sourceY,
+        sourcePosition: props.sourcePosition,
+        targetX: props.targetX,
+        targetY: props.targetY,
+        targetPosition: props.targetPosition,
+        borderRadius: 12,
+        offset: 28,
+    }),
+);
+
+const animated = computed(
+    () => props.data.kind === 'benefit' || props.data.kind === 'sequence',
+);
+</script>
+
+<template>
+    <BaseEdge
+        :id="id"
+        :path="path[0]"
+        :marker-end="markerEnd"
+        :class="[
+            'nv-edge',
+            `nv-edge--${data.kind}`,
+            `nv-edge--${data.state}`,
+            { 'nv-edge--animated': animated },
+        ]"
+    />
+    <EdgeLabelRenderer v-if="data.label || data.ja">
+        <div
+            class="nodrag nopan pointer-events-none absolute rounded-md border bg-background/95 px-2 py-0.5 text-center text-xs shadow-sm transition-opacity"
+            :class="{ 'opacity-40': data.state === 'dimmed' }"
+            :style="{
+                transform: `translate(-50%, -50%) translate(${path[1]}px, ${path[2]}px)`,
+            }"
+        >
+            <JaText v-if="data.ja" :text="data.ja" class="block font-medium" />
+            <span v-if="data.label" class="block text-muted-foreground">{{
+                data.label
+            }}</span>
+        </div>
+    </EdgeLabelRenderer>
+</template>
+
+<style>
+.nv-edge {
+    stroke: var(--muted-foreground);
+    stroke-width: 1.5;
+    transition: opacity 150ms;
+}
+.nv-edge--benefit {
+    stroke: var(--primary);
+    stroke-width: 2.5;
+}
+.nv-edge--active {
+    stroke: var(--primary);
+    stroke-width: 2.5;
+}
+.nv-edge--dimmed {
+    opacity: 0.25;
+}
+.nv-edge--animated {
+    stroke-dasharray: 6 4;
+    animation: nv-edge-flow 1s linear infinite;
+}
+@keyframes nv-edge-flow {
+    to {
+        stroke-dashoffset: -10;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nv-edge--animated {
+        animation: none;
+    }
+}
+</style>

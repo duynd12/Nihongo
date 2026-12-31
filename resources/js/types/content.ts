@@ -1,3 +1,5 @@
+import type { DiagramPayload } from '@/diagrams/types';
+
 /** Shapes of the content props sent by the public controllers (app/Http/Resources/Content). */
 
 export type Seo = {
@@ -100,6 +102,9 @@ export type GrammarDetail = {
         correct_ja: string;
         explanation_vi: string;
     }[];
+    diagrams: DiagramPayload[];
+    comparisons: ComparisonLink[];
+    role_labels: Record<ComponentRole, string>;
     related: (GrammarSummary & { relation: string | null })[];
     references: {
         source_title: string;
@@ -144,4 +149,20 @@ export type PageMeta = {
     last_page: number;
     total: number;
     per_page: number;
+};
+
+export type ComparisonLink = { slug: string; title_vi: string; url: string };
+
+export type ComparisonDetail = {
+    slug: string;
+    title_vi: string;
+    summary_vi: string;
+    /** Server-rendered, sanitized Markdown. */
+    html: string | null;
+    url: string;
+    level: { code: string; url: string };
+    diagram: DiagramPayload<'comparison'> | null;
+    grammar: GrammarSummary[];
+    grammar_urls: Record<string, string>;
+    updated_at: string | null;
 };

@@ -1,0 +1,24 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://nihongo-visual.app/diagram-schemas/sentence_analysis.json",
+    "title": "SENTENCE_ANALYSIS: a sentence split into its parts, in order",
+    "type": "object",
+    "required": ["sentence", "tokens"],
+    "additionalProperties": false,
+    "properties": {
+        "sentence": { "$ref": "common.json#/$defs/example" },
+        "tokens": {
+            "description": "In sentence order; together they must spell the sentence.",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 20,
+            "items": { "$ref": "common.json#/$defs/term" }
+        },
+        "relations": {
+            "type": "array",
+            "maxItems": 20,
+            "items": { "$ref": "common.json#/$defs/link" }
+        },
+        "notes_vi": { "$ref": "common.json#/$defs/notes" }
+    }
+}

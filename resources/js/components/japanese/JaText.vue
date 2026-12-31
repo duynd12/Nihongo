@@ -12,11 +12,14 @@ type Props = {
     as?: string;
     /** Force readings on or off; defaults to the learner's global setting. */
     furigana?: boolean;
+    /** "vi" for Vietnamese text that quotes Japanese with furigana markup. */
+    lang?: 'ja' | 'vi';
 };
 
 const props = withDefaults(defineProps<Props>(), {
     as: 'span',
     furigana: undefined,
+    lang: 'ja',
 });
 
 const { visible } = useFurigana();
@@ -25,7 +28,7 @@ const showReadings = computed(() => props.furigana ?? visible.value);
 </script>
 
 <template>
-    <component :is="as" lang="ja" class="font-ja">
+    <component :is="as" :lang="lang" :class="{ 'font-ja': lang === 'ja' }">
         <template v-for="(segment, index) in segments" :key="index">
             <ruby v-if="segment.reading !== null"
                 >{{ segment.text }}<rp>(</rp

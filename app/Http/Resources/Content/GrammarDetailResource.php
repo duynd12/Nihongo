@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Content;
 
+use App\Domain\Grammar\Enums\ComponentRole;
 use App\Domain\Grammar\Enums\GrammarSectionKey;
 use App\Domain\Grammar\Models\GrammarComponent;
 use App\Domain\Grammar\Models\GrammarExample;
@@ -21,7 +22,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * rendered to safe HTML here, so the frontend never renders unescaped editor input.
  *
  * Expects: sections, formationRules, components, examples, mistakes, references,
- * relatedGrammar (already filtered to public ones), level, lesson.
+ * relatedGrammar (already filtered to public ones), diagrams (already validated), level,
+ * lesson; and the public_comparisons attribute.
  *
  * @mixin GrammarPoint
  */
@@ -99,6 +101,9 @@ class GrammarDetailResource extends JsonResource
                 ...GrammarSummaryResource::make($related)->resolve(),
                 'relation' => $related->getRelationValue('pivot')?->getAttribute('type'),
             ])->values(),
+            'diagrams' => GrammarDiagramResource::collection($this->diagrams)->resolve(),
+            'comparisons' => $this->resource->getAttribute('public_comparisons') ?? [],
+            'role_labels' => collect(ComponentRole::cases())->mapWithKeys(fn (ComponentRole $r) => [$r->value => $r->label()])->all(),
             'references' => $this->references->map(fn (GrammarReference $r) => [
                 'source_title' => $r->source_title,
                 'locator' => $r->locator,

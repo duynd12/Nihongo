@@ -1,0 +1,67 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://nihongo-visual.app/diagram-schemas/conjugation_flow.json",
+    "title": "CONJUGATION_FLOW: how a word changes form, step by step",
+    "type": "object",
+    "required": ["paths"],
+    "additionalProperties": false,
+    "$defs": {
+        "form": {
+            "type": "object",
+            "required": ["id", "ja", "label_vi"],
+            "additionalProperties": false,
+            "properties": {
+                "id": { "$ref": "common.json#/$defs/id" },
+                "ja": { "$ref": "common.json#/$defs/ja" },
+                "romaji": { "$ref": "common.json#/$defs/romaji" },
+                "label_vi": {
+                    "description": "Name of the form, e.g. \"thể ます\", \"thể て\".",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                },
+                "explanation_vi": { "$ref": "common.json#/$defs/vi" }
+            }
+        }
+    },
+    "properties": {
+        "paths": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+                "type": "object",
+                "required": ["id", "label_vi", "base", "steps"],
+                "additionalProperties": false,
+                "properties": {
+                    "id": { "$ref": "common.json#/$defs/id" },
+                    "label_vi": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                    },
+                    "base": { "$ref": "#/$defs/form" },
+                    "steps": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "items": {
+                            "type": "object",
+                            "required": ["rule_vi", "result"],
+                            "additionalProperties": false,
+                            "properties": {
+                                "rule_vi": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                },
+                                "result": { "$ref": "#/$defs/form" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "notes_vi": { "$ref": "common.json#/$defs/notes" }
+    }
+}

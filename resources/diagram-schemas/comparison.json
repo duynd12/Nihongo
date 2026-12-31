@@ -1,0 +1,78 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://nihongo-visual.app/diagram-schemas/comparison.json",
+    "title": "COMPARISON: two to four patterns compared on the same dimensions",
+    "type": "object",
+    "required": ["items", "dimensions"],
+    "additionalProperties": false,
+    "properties": {
+        "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+                "type": "object",
+                "required": ["id", "label_ja", "label_vi"],
+                "additionalProperties": false,
+                "properties": {
+                    "id": { "$ref": "common.json#/$defs/id" },
+                    "label_ja": { "$ref": "common.json#/$defs/ja" },
+                    "label_vi": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                    },
+                    "grammar_slug": {
+                        "description": "Links the column to a grammar page.",
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                        "maxLength": 160
+                    }
+                }
+            }
+        },
+        "dimensions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+                "type": "object",
+                "required": ["id", "label_vi", "values"],
+                "additionalProperties": false,
+                "properties": {
+                    "id": { "$ref": "common.json#/$defs/id" },
+                    "label_vi": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                    },
+                    "values": {
+                        "description": "Cell text per item id.",
+                        "type": "object",
+                        "minProperties": 1,
+                        "propertyNames": { "$ref": "common.json#/$defs/id" },
+                        "additionalProperties": {
+                            "$ref": "common.json#/$defs/vi"
+                        }
+                    }
+                }
+            }
+        },
+        "examples": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+                "type": "object",
+                "required": ["item", "ja", "vi"],
+                "additionalProperties": false,
+                "properties": {
+                    "item": { "$ref": "common.json#/$defs/id" },
+                    "ja": { "$ref": "common.json#/$defs/ja" },
+                    "romaji": { "$ref": "common.json#/$defs/romaji" },
+                    "vi": { "$ref": "common.json#/$defs/vi" }
+                }
+            }
+        },
+        "notes_vi": { "$ref": "common.json#/$defs/notes" }
+    }
+}

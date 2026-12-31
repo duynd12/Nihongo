@@ -1,0 +1,28 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://nihongo-visual.app/diagram-schemas/grammar_structure.json",
+    "title": "GRAMMAR_STRUCTURE: the slots of a pattern, in order, and how they relate",
+    "type": "object",
+    "required": ["slots"],
+    "additionalProperties": false,
+    "properties": {
+        "slots": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 10,
+            "items": {
+                "$ref": "common.json#/$defs/term"
+            }
+        },
+        "links": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+                "$ref": "common.json#/$defs/link"
+            }
+        },
+        "notes_vi": {
+            "$ref": "common.json#/$defs/notes"
+        }
+    }
+}
