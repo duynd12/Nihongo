@@ -22,11 +22,17 @@ use App\Domain\Grammar\Models\GrammarReference;
 use App\Domain\Grammar\Models\GrammarSection;
 use App\Domain\Media\Models\MediaAsset;
 use App\Domain\Shared\Cache\ContentCache;
+use App\Domain\Srs\Contracts\Scheduler;
+use App\Domain\Srs\Data\SchedulingConfig;
+use App\Domain\Srs\Models\VocabularyCard;
+use App\Domain\Srs\Scheduling\Sm2Scheduler;
+use App\Domain\Srs\Scheduling\StudyDay;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use App\Domain\Vocabulary\Models\VocabularyExample;
 use App\Policies\ContentPolicy;
 use App\Policies\ContentRevisionPolicy;
 use App\Policies\QuizAttemptPolicy;
+use App\Policies\VocabularyCardPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
@@ -42,7 +48,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Spaced repetition: swap Sm2Scheduler for another Scheduler (e.g. FSRS) here.
+        $this->app->singleton(StudyDay::class, fn () => StudyDay::fromConfig());
+        $this->app->singleton(Scheduler::class, fn ($app) => new Sm2Scheduler(SchedulingConfig::fromConfig(), $app->make(StudyDay::class)));
     }
 
     /**
@@ -68,6 +76,7 @@ class AppServiceProvider extends ServiceProvider
         }
         Gate::policy(ContentRevision::class, ContentRevisionPolicy::class);
         Gate::policy(QuizAttempt::class, QuizAttemptPolicy::class);
+        Gate::policy(VocabularyCard::class, VocabularyCardPolicy::class);
     }
 
     /**

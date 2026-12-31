@@ -2,11 +2,14 @@
 import { Link } from '@inertiajs/vue3';
 import AudioButton from '@/components/japanese/AudioButton.vue';
 import ExampleSentence from '@/components/japanese/ExampleSentence.vue';
+import JaText from '@/components/japanese/JaText.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import VocabularyList from '@/components/public/VocabularyList.vue';
+import AddToReview from '@/components/srs/AddToReview.vue';
 import type { Seo, VocabularyDetail } from '@/types/content';
+import type { DeckStatus } from '@/types/srs';
 
-defineProps<{ word: VocabularyDetail; seo: Seo }>();
+defineProps<{ word: VocabularyDetail; review: DeckStatus | null; seo: Seo }>();
 </script>
 
 <template>
@@ -62,6 +65,8 @@ defineProps<{ word: VocabularyDetail; seo: Seo }>();
             </div>
         </header>
 
+        <AddToReview :review="review" :total="1" class="mt-5" />
+
         <dl
             class="mt-6 grid grid-cols-2 gap-4 rounded-2xl border bg-card p-5 text-sm shadow-sm sm:grid-cols-4"
         >
@@ -89,7 +94,7 @@ defineProps<{ word: VocabularyDetail; seo: Seo }>();
             v-if="word.note_vi"
             class="mt-4 rounded-xl border-l-4 border-highlight bg-highlight-soft/40 p-4 text-sm"
         >
-            <b>Lưu ý:</b> {{ word.note_vi }}
+            <b>Lưu ý:</b> <JaText :text="word.note_vi" lang="vi" />
         </p>
 
         <section v-if="word.examples.length > 0" class="mt-8">

@@ -10,11 +10,11 @@ Cập nhật: 2026-12-31. Kế hoạch gốc: [architecture-proposal.md](archite
 | 3a. CMS lõi + giao diện    | Xong                           | `bc23ce6`, đã push |
 | 3b. Media, so sánh, diff   | Xong, đã push                  |                    |
 | 4. Bài tập                 | Xong, đã push                  |                    |
-| 5. Từ vựng + SRS           | Chưa làm                       |                    |
+| 5. Từ vựng + SRS           | Xong, đã push                  |                    |
 | 6. Tiến độ học             | Chưa làm                       |                    |
 | 7. Hoàn thiện + ra mắt     | Chưa làm                       |                    |
 
-Lần chạy kiểm tra gần nhất (Phase 4): **242 test Pest, 92 test Vitest**, PHPStan, Pint, `vp check`,
+Lần chạy kiểm tra gần nhất (Phase 5): **285 test Pest, 98 test Vitest**, PHPStan, Pint, `vp check`,
 vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng trình duyệt thật (Edge headless).
 
 ---
@@ -143,6 +143,31 @@ vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng
   **Chưa được giáo viên duyệt.**
 - **Test mới:** 49 test backend (bộ chấm, chuẩn hoá chữ, rò rỉ đáp án, quyền, lượt làm, CMS), 4 test frontend.
 
+### Phase 5: Từ vựng và ôn tập ngắt quãng (SRS)
+
+- **Luyện từ vựng theo bài** (`/jlpt/n5/bai-16/luyen-tu-vung`), mở cho cả khách, **không lưu kết quả**. 6 chế độ:
+  Nhật → Việt, Việt → Nhật, nghe, nhìn hình, điền từ vào câu, thẻ ghi nhớ.
+    - **Chỉ hiện chế độ mà dữ liệu cho phép** (từ không có âm thanh/hình thì không có chế độ nghe/hình).
+    - Phương án sai lấy từ cùng cấp độ, **ưu tiên cùng loại từ**, không trùng nghĩa hay cách viết.
+    - Chế độ điền câu chỉ dùng câu ví dụ có chứa đúng từ đó.
+    - Trang có `noindex` vì mỗi lần mở là một vòng ngẫu nhiên.
+- **Ôn tập ngắt quãng** (`/on-tap`), chỉ cho học viên đã đăng nhập:
+    - Nút **"Thêm vào ôn tập"** ở trang bài học và trang từ. Mỗi từ có **2 thẻ riêng** (Nhật → Việt, Việt → Nhật).
+    - **Thuật toán SM-2 theo cách của Anki** (bước 1 và 10 phút, độ dễ 2,5, tối thiểu 1,3, Khó ×1,2, Dễ ×1,3,
+      fuzz để thẻ không dồn cùng ngày). Mọi thông số nằm trong `config/srs.php`.
+    - **Ngày học bắt đầu lúc 04:00 giờ Việt Nam**: ôn lúc 23:00 thì "1 ngày" là sáng hôm sau.
+    - Tối đa **20 từ mới mỗi ngày**. Thẻ Việt → Nhật chỉ xuất hiện sau khi thẻ Nhật → Việt đã thuộc và **không
+      cùng ngày** với nó.
+    - Mỗi nút hiện trước thời gian ôn lại ("ôn lại sau 4 ngày"). Phím tắt: Space lật thẻ, 1–4 để chọn.
+    - **Bấm hai lần hoặc mở hai tab không bị tính hai lần** (khoá thẻ + đếm số lần ôn). Không chấm được thẻ
+      chưa đến hạn.
+    - **Lịch sử ôn chỉ ghi thêm**, đủ dữ liệu để sau này chuyển sang FSRS.
+    - Từ bị gỡ xuất bản thì thẻ của nó **tạm dừng**. Mỗi người chỉ thấy và chấm thẻ của mình, kể cả admin.
+- **Dữ liệu mẫu:** thêm 8 từ cho bài 16 (tự viết, **chưa được duyệt**).
+- **Sửa thêm:** ghi chú của từ trước đây hiện nguyên ký hiệu `{人|じん}`; giờ hiện furigana đúng.
+- **Test mới:** 22 test thuật toán (khoảng cách, quên, giới hạn độ dễ, fuzz, ngày học theo múi giờ),
+  21 test tích hợp (thêm từ, hàng đợi, giới hạn từ mới, chấm trùng, quyền riêng tư, luyện tập), 6 test frontend.
+
 ---
 
 ## Chưa làm
@@ -164,11 +189,8 @@ vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng
 - [ ] Sửa mô tả/nguồn/giấy phép của media đã tải, và xoá media không còn dùng.
 - [ ] Chưa có tệp âm thanh hay ảnh thật nào: cần **tự thu âm hoặc dùng nguồn có giấy phép**.
 
-### Phase 5–7 (bước tiếp theo: Phase 5)
+### Phase 6–7 (bước tiếp theo: Phase 6)
 
-- [ ] **5. Từ vựng + SRS:**
-    - 6 chế độ luyện.
-    - Bộ lập lịch SM-2 (có unit test), hàng đợi ôn tập, lịch sử ôn.
 - [ ] **6. Tiến độ học:** bài đã học, ngữ pháp đã xem, từ đã thuộc, chuỗi ngày học, chủ đề yếu, dashboard.
 - [ ] **7. Hoàn thiện:**
     - Content-Security-Policy. Cần biên dịch trước bộ kiểm tra Ajv để không phải cho phép `unsafe-eval`.
@@ -176,6 +198,12 @@ vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng
     - Duyệt toàn bộ nội dung N5.
 
 ### Nợ kỹ thuật và chỗ lệch so với kế hoạch
+
+- **Luyện từ vựng** chấm ngay trên trình duyệt (đáp án đi kèm câu hỏi), vì từ vựng vốn đã công khai và
+  không lưu gì. Phần có lưu (ôn tập) chấm ở server.
+- **Chưa có nút "Bỏ khỏi ôn tập"** hay tạm ngưng một từ. Nên làm ở Phase 6 cùng trang tiến độ.
+- **Trạng thái "đã thuộc"** không lưu riêng: là thẻ đang ôn có khoảng cách từ 21 ngày.
+- Chế độ điền câu chỉ khớp đúng cách viết trong từ điển (thể ます), nên câu dùng thể khác của từ sẽ không được chọn.
 
 - **API bài tập:** kế hoạch là `/api/v1` với Sanctum. Thực tế là route JSON dùng phiên đăng nhập + CSRF của web
   (`/bai-tap/{slug}/kiem-tra`, `/luot-lam/{id}/...`), an toàn như nhau cho web. Sanctum để khi có app mobile.

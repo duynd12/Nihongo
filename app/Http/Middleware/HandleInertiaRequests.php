@@ -27,6 +27,7 @@ class HandleInertiaRequests extends Middleware
         'admin',
         'admin/*',
         'dashboard',
+        'on-tap',
         'settings/*',
     ];
 

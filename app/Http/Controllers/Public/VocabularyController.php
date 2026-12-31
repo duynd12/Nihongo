@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Identity\Enums\Permission;
 use App\Domain\Shared\Seo\SeoData;
+use App\Domain\Srs\Queries\ReviewDeck;
 use App\Domain\Vocabulary\Queries\PublishedVocabulary;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -33,7 +35,7 @@ final class VocabularyController extends Controller
         return Inertia::render('public/vocabulary/Index', [...$result, 'seo' => $seo->toArray()]);
     }
 
-    public function show(string $slug, PublishedVocabulary $vocabulary): Response
+    public function show(Request $request, string $slug, PublishedVocabulary $vocabulary, ReviewDeck $deck): Response
     {
         $data = $vocabulary->show($slug) ?? abort(404);
         $word = $data['word'];
@@ -47,6 +49,17 @@ final class VocabularyController extends Controller
             ->breadcrumb('Từ vựng', route('vocabulary.index'))
             ->breadcrumb((string) $headword, $word['url']);
 
-        return Inertia::render('public/vocabulary/Show', [...$data, 'seo' => $seo->toArray()]);
+        $user = $request->user();
+        $review = null;
+        if ($user !== null && $user->can(Permission::TrackProgress->value)) {
+            $id = $deck->wordId($slug);
+            $review = [
+                'in_deck' => $id !== null && $deck->countInDeck((int) $user->getAuthIdentifier(), [$id]) > 0,
+                'add_url' => route('review.add-word', $slug),
+                'review_url' => route('review.index'),
+            ];
+        }
+
+        return Inertia::render('public/vocabulary/Show', [...$data, 'review' => $review, 'seo' => $seo->toArray()]);
     }
 }

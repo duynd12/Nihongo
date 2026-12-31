@@ -4,6 +4,7 @@ import {
     BookText,
     ChevronLeft,
     ChevronRight,
+    Dumbbell,
     PencilLine,
     Shapes,
 } from '@lucide/vue';
@@ -12,6 +13,7 @@ import GrammarList from '@/components/public/GrammarList.vue';
 import PageHeader from '@/components/public/PageHeader.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import VocabularyList from '@/components/public/VocabularyList.vue';
+import AddToReview from '@/components/srs/AddToReview.vue';
 import type {
     ExerciseLink,
     GrammarSummary,
@@ -20,6 +22,7 @@ import type {
     Seo,
     VocabularySummary,
 } from '@/types/content';
+import type { DeckStatus } from '@/types/srs';
 
 defineProps<{
     lesson: LessonSummary;
@@ -29,6 +32,8 @@ defineProps<{
     previous: LessonLink | null;
     next: LessonLink | null;
     exercises: ExerciseLink[];
+    practice_url: string | null;
+    review: DeckStatus | null;
     seo: Seo;
 }>();
 </script>
@@ -78,7 +83,22 @@ defineProps<{
         <p v-if="vocabulary.length === 0" class="mt-3 text-muted-foreground">
             Chưa có từ vựng nào được xuất bản cho bài này.
         </p>
-        <VocabularyList v-else :words="vocabulary" class="mt-5" />
+        <template v-else>
+            <div
+                class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary/50 p-4"
+            >
+                <AddToReview :review="review" :total="vocabulary.length" />
+                <Link
+                    v-if="practice_url"
+                    :href="practice_url"
+                    class="inline-flex items-center gap-2 rounded-xl border-2 border-primary/30 bg-card px-4 py-2 text-sm font-bold text-primary hover:border-primary"
+                >
+                    <Dumbbell class="size-4" aria-hidden="true" />
+                    Luyện từ vựng bài này
+                </Link>
+            </div>
+            <VocabularyList :words="vocabulary" class="mt-5" />
+        </template>
     </section>
 
     <section

@@ -90,7 +90,7 @@ class DemoContentSeeder extends Seeder
 
             (new DemoDiagramSeeder)->run($desu, $agemasu, $kuremasu, $moraimasu, $tekara);
 
-            $this->vocabulary($n5, $lesson1, $lesson24);
+            $this->vocabulary($n5, $lesson1, $lesson16, $lesson24);
 
             (new DemoExerciseSeeder)->run($lesson1, $lesson16, $lesson24, $desu, $negative, $tekara, $agemasu, $kuremasu, $moraimasu);
         });
@@ -330,7 +330,7 @@ class DemoContentSeeder extends Seeder
         ]);
     }
 
-    private function vocabulary(Level $n5, Lesson $lesson1, Lesson $lesson24): void
+    private function vocabulary(Level $n5, Lesson $lesson1, Lesson $lesson16, Lesson $lesson24): void
     {
         // [slug, lesson, kanji, hiragana, romaji, meaning, type, verb group, note, examples]
         $words = [
@@ -347,6 +347,23 @@ class DemoContentSeeder extends Seeder
                 'Gắn sau tên nước: ベトナム{人|じん} (người Việt Nam).', []],
             ['san', $lesson1, null, 'さん', '-san', 'anh, chị, ông, bà (gọi lịch sự)', WordType::Suffix, null,
                 'Gắn sau tên người khác; không dùng cho tên của chính mình.', []],
+            ['norimasu', $lesson16, '乗ります', 'のります', 'norimasu', 'đi (tàu, xe), lên (xe)', WordType::Verb, VerbGroup::One,
+                'Dùng với に: {電車|でんしゃ}に{乗|の}ります (lên tàu điện).',
+                [['{毎朝|まいあさ}、{電車|でんしゃ}に{乗|の}ります。', 'maiasa, densha ni norimasu.', 'Sáng nào tôi cũng đi tàu điện.']]],
+            ['orimasu', $lesson16, '降ります', 'おります', 'orimasu', 'xuống (tàu, xe)', WordType::Verb, VerbGroup::Two,
+                'Dùng với を: {電車|でんしゃ}を{降|お}ります (xuống tàu điện).',
+                [['{次|つぎ}の{駅|えき}で{電車|でんしゃ}を{降|お}ります。', 'tsugi no eki de densha o orimasu.', 'Tôi xuống tàu ở ga tiếp theo.']]],
+            ['abimasu', $lesson16, '浴びます', 'あびます', 'abimasu', 'tắm (vòi sen)', WordType::Verb, VerbGroup::Two, null,
+                [['{朝|あさ}、シャワーを{浴|あ}びます。', 'asa, shawā o abimasu.', 'Buổi sáng tôi tắm vòi sen.']]],
+            ['iremasu', $lesson16, '入れます', 'いれます', 'iremasu', 'cho vào, bỏ vào', WordType::Verb, VerbGroup::Two, null,
+                [['コーヒーに{砂糖|さとう}を{入|い}れます。', 'kōhī ni satō o iremasu.', 'Tôi cho đường vào cà phê.']]],
+            ['dashimasu', $lesson16, '出します', 'だします', 'dashimasu', 'lấy ra; gửi (thư); nộp', WordType::Verb, VerbGroup::One, null,
+                [['{郵便局|ゆうびんきょく}で{手紙|てがみ}を{出|だ}します。', 'yūbinkyoku de tegami o dashimasu.', 'Tôi gửi thư ở bưu điện.']]],
+            ['wakai', $lesson16, '若い', 'わかい', 'wakai', 'trẻ', WordType::IAdjective, null, null,
+                [['{山田|やまだ}さんは{若|わか}いです。', 'Yamada-san wa wakai desu.', 'Anh Yamada còn trẻ.']]],
+            ['nagai', $lesson16, '長い', 'ながい', 'nagai', 'dài', WordType::IAdjective, null, null,
+                [['この{川|かわ}は{長|なが}いです。', 'kono kawa wa nagai desu.', 'Con sông này dài.']]],
+            ['mijikai', $lesson16, '短い', 'みじかい', 'mijikai', 'ngắn', WordType::IAdjective, null, null, []],
             ['kuremasu', $lesson24, null, 'くれます', 'kuremasu', 'cho (tôi / người phía tôi)', WordType::Verb, VerbGroup::Two, null,
                 [['{友達|ともだち}が{本|ほん}を くれました。', 'tomodachi ga hon o kuremashita.', 'Bạn đã cho tôi quyển sách.']]],
             ['okurimasu', $lesson24, '送ります', 'おくります', 'okurimasu', 'đưa (ai đó) đi; gửi', WordType::Verb, VerbGroup::One, null,

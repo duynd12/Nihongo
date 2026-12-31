@@ -9,6 +9,8 @@ export class HttpError extends Error {
     constructor(
         message: string,
         public readonly status: number,
+        /** The response body, for errors that still carry useful data (e.g. a 409 with the current state). */
+        public readonly body: unknown = null,
     ) {
         super(message);
     }
@@ -43,8 +45,13 @@ export async function postJson<T>(url: string, body: unknown = {}): Promise<T> {
             429: 'Bạn thao tác quá nhanh, hãy thử lại sau ít phút.',
         };
         throw new HttpError(
-            first ?? fallback[response.status] ?? 'Có lỗi xảy ra, hãy thử lại.',
+            first ??
+                // Our own 409/422 answers carry a Vietnamese message meant for the learner.
+                ([409, 422].includes(response.status) ? json.message : null) ??
+                fallback[response.status] ??
+                'Có lỗi xảy ra, hãy thử lại.',
             response.status,
+            json,
         );
     }
 

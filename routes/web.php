@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Learner\ReviewController;
 use App\Http\Controllers\Public\ComparisonController;
 use App\Http\Controllers\Public\CourseController;
 use App\Http\Controllers\Public\ExerciseController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Public\LessonController;
 use App\Http\Controllers\Public\LevelController;
 use App\Http\Controllers\Public\SeoFilesController;
 use App\Http\Controllers\Public\VocabularyController;
+use App\Http\Controllers\Public\VocabularyPracticeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,6 +25,9 @@ Route::get('jlpt/{level}', [LevelController::class, 'show'])->where('level', $sl
 Route::get('jlpt/{level}/bai-{number}', [LessonController::class, 'show'])
     ->where(['level' => $slug, 'number' => '[1-9][0-9]{0,3}'])
     ->name('lessons.show');
+Route::get('jlpt/{level}/bai-{number}/luyen-tu-vung', [VocabularyPracticeController::class, 'show'])
+    ->where(['level' => $slug, 'number' => '[1-9][0-9]{0,3}'])
+    ->name('vocabulary.practice');
 Route::get('ngu-phap', [GrammarController::class, 'index'])->name('grammar.index');
 Route::get('ngu-phap/{slug}', [GrammarController::class, 'show'])->where('slug', $slug)->name('grammar.show');
 Route::get('so-sanh/{slug}', [ComparisonController::class, 'show'])->where('slug', $slug)->name('comparisons.show');
@@ -41,6 +46,18 @@ Route::middleware(['auth', 'throttle:120,1'])->group(function () use ($slug) {
     Route::post('bai-tap/{slug}/luot-lam', [ExerciseController::class, 'start'])->where('slug', $slug)->name('exercises.attempts.start');
     Route::post('luot-lam/{attempt}/tra-loi', [ExerciseController::class, 'answer'])->whereNumber('attempt')->name('attempts.answer');
     Route::post('luot-lam/{attempt}/hoan-thanh', [ExerciseController::class, 'finish'])->whereNumber('attempt')->name('attempts.finish');
+});
+
+/*
+| Vocabulary review (SRS). Personal: learners only, every card checked against its owner.
+*/
+Route::middleware(['auth', 'can:progress.track', 'throttle:180,1'])->group(function () use ($slug) {
+    Route::get('on-tap', [ReviewController::class, 'index'])->name('review.index');
+    Route::post('on-tap/the/{card}/danh-gia', [ReviewController::class, 'grade'])->whereNumber('card')->name('review.grade');
+    Route::post('jlpt/{level}/bai-{number}/on-tap', [ReviewController::class, 'addLesson'])
+        ->where(['level' => $slug, 'number' => '[1-9][0-9]{0,3}'])
+        ->name('review.add-lesson');
+    Route::post('tu-vung/{slug}/on-tap', [ReviewController::class, 'addWord'])->where('slug', $slug)->name('review.add-word');
 });
 
 Route::get('sitemap.xml', [SeoFilesController::class, 'sitemap'])->name('sitemap');
