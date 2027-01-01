@@ -12,6 +12,7 @@ use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Exercise\Models\Exercise;
 use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
+use App\Domain\Kanji\Models\Kanji;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +45,7 @@ final class ContentWorkflow
     {
         return DB::transaction(function () use ($type, $snapshot, $editor, $summary) {
             $class = $type->modelClass();
-            /** @var Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model */
+            /** @var Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model */
             $model = new $class;
             $model->forceFill(['status' => ContentStatus::Draft]);
             $type->snapshotter()->apply($model, $snapshot);
@@ -62,7 +63,7 @@ final class ContentWorkflow
      *
      * @param  array<string, mixed>  $snapshot  normalized snapshot
      */
-    public function saveDraft(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model, array $snapshot, User $editor, ?string $summary = null): ContentRevision
+    public function saveDraft(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model, array $snapshot, User $editor, ?string $summary = null): ContentRevision
     {
         return DB::transaction(function () use ($model, $snapshot, $editor, $summary) {
             $type = ContentType::forModel($model);
@@ -194,17 +195,17 @@ final class ContentWorkflow
         return $restored;
     }
 
-    public function unpublish(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model, User $actor): void
+    public function unpublish(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model, User $actor): void
     {
         $this->changeLiveStatus($model, $actor, ContentStatus::Draft, 'content.unpublished');
     }
 
-    public function archive(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model, User $actor): void
+    public function archive(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model, User $actor): void
     {
         $this->changeLiveStatus($model, $actor, ContentStatus::Archived, 'content.archived');
     }
 
-    public function openRevision(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model, bool $lock = false): ?ContentRevision
+    public function openRevision(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model, bool $lock = false): ?ContentRevision
     {
         return ContentRevision::query()
             ->whereMorphedTo('revisionable', $model)
@@ -214,7 +215,7 @@ final class ContentWorkflow
             ->first();
     }
 
-    private function changeLiveStatus(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model, User $actor, ContentStatus $status, string $action): void
+    private function changeLiveStatus(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model, User $actor, ContentStatus $status, string $action): void
     {
         DB::transaction(function () use ($model, $actor, $status, $action) {
             $from = $model->status;
@@ -228,7 +229,7 @@ final class ContentWorkflow
     }
 
     /** @param array<string, mixed> $snapshot */
-    private function newRevision(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model, array $snapshot, User $editor, ?string $summary, int $version): ContentRevision
+    private function newRevision(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model, array $snapshot, User $editor, ?string $summary, int $version): ContentRevision
     {
         $revision = new ContentRevision;
         $revision->revisionable()->associate($model);
@@ -244,17 +245,17 @@ final class ContentWorkflow
         return $revision;
     }
 
-    private function nextVersion(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model): int
+    private function nextVersion(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model): int
     {
         return (int) ContentRevision::query()->whereMorphedTo('revisionable', $model)->max('version') + 1;
     }
 
-    private function isLive(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model): bool
+    private function isLive(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model): bool
     {
         return $model->status === ContentStatus::Published;
     }
 
-    private function setLiveStatus(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model, ContentStatus $status): void
+    private function setLiveStatus(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model, ContentStatus $status): void
     {
         $model->forceFill(['status' => $status])->save();
     }
@@ -264,9 +265,9 @@ final class ContentWorkflow
         return ContentRevision::query()->lockForUpdate()->findOrFail($revision->id);
     }
 
-    private function subject(ContentRevision $revision): Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise
+    private function subject(ContentRevision $revision): Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji
     {
-        /** @var Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model */
+        /** @var Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model */
         $model = $revision->revisionable()->firstOrFail();
 
         return $model;

@@ -9,6 +9,7 @@ use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Exercise\Models\Exercise;
 use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
+use App\Domain\Kanji\Models\Kanji;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -53,7 +54,7 @@ final class SaveContentRequest extends FormRequest
         return $type instanceof ContentType ? $type : ContentType::from((string) $type);
     }
 
-    public function content(): Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|null
+    public function content(): Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji|null
     {
         $id = $this->route('id');
 

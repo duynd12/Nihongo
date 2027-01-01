@@ -191,7 +191,7 @@ vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng
   bài tiếp theo, chủ đề yếu, bỏ/thêm lại từ, quyền riêng tư), 3 test frontend.
 - **Tài khoản demo local:** `hocvien@example.test` / `password` (học viên).
 
-### Nội dung N5 đầy đủ (đang làm, tạm hoãn Phase 7)
+### Nội dung N5 đầy đủ (xong, chưa duyệt)
 
 Bạn chọn: **ngữ pháp viết đầy đủ** (7 mục bắt buộc, 3–5 ví dụ, lỗi hay gặp), **từ vựng đủ theo bài**, **kanji N5 có cả CMS**.
 
@@ -207,7 +207,12 @@ Bạn chọn: **ngữ pháp viết đầy đủ** (7 mục bắt buộc, 3–5 v
   だけ), bài 12–15 (quá khứ của tính từ, so sánh, ほしい/たい, thể て và các mẫu ～て), bài 16–18 (nối câu, thể ない, thể từ điển),
   bài 19–21 (thể た, thể thông thường, と思います/と言います, でしょう), bài 22–25 (mệnh đề định ngữ, とき/と, くれます, たら/ても).
   **Đủ 25 bài: 99 mẫu ngữ pháp, 980 từ** (chưa tính bản demo).
-- **Còn lại:** kanji N5 (bảng dữ liệu, trang `/kanji`, CMS).
+- **Kanji N5 (xong 2027-01-01):** 104 chữ, 261 từ ví dụ trong `database/content/n5/kanji.php`, nạp bằng `N5KanjiSeeder`.
+  Trang `/kanji` (chia 10 chủ đề) và `/kanji/{slug}`: âm Hán Việt, âm on/kun, số nét, mẹo nhớ, từ ví dụ, từ vựng trong bài có chữ đó,
+  chữ trước/sau. CMS: loại nội dung `kanji` dùng chung quy trình nháp → duyệt → xuất bản, có xem trước và lịch sử.
+  Test: dữ liệu hợp lệ theo đúng luật của CMS, mọi trang mở được, ẩn bản nháp, quy trình CMS.
+- **Lưu ý kanji:** JLPT không công bố danh sách chính thức; đây là các chữ thường gặp ở N5. Chưa có hình thứ tự nét (cần nguồn có
+  giấy phép phù hợp) và chưa có ôn tập SRS cho kanji.
 - Như nội dung demo: **chưa được giáo viên duyệt**, chỉ dùng ở local. Câu ví dụ do mình tự viết, không chép giáo trình.
 
 ---

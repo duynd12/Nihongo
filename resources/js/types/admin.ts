@@ -5,7 +5,8 @@ export type ContentTypeKey =
     | 'grammar'
     | 'vocabulary'
     | 'comparison'
-    | 'exercise';
+    | 'exercise'
+    | 'kanji';
 export type ContentStatus =
     | 'draft'
     | 'pending_review'

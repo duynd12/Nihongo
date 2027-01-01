@@ -12,11 +12,13 @@ use App\Domain\Curriculum\Models\Lesson;
 use App\Domain\Exercise\Models\Exercise;
 use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
+use App\Domain\Kanji\Models\Kanji;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Public\ComparisonController;
 use App\Http\Controllers\Public\ExerciseController;
 use App\Http\Controllers\Public\GrammarController;
+use App\Http\Controllers\Public\KanjiController;
 use App\Http\Controllers\Public\LessonController;
 use App\Http\Controllers\Public\VocabularyController;
 use Illuminate\Http\RedirectResponse;
@@ -40,7 +42,7 @@ final class PreviewController extends Controller
         $snapshot = $revision !== null ? $revision->snapshot : $type->snapshotter()->snapshot($model);
 
         try {
-            $page = $preview->render($model, $snapshot, fn (Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $draft) => $this->renderPublicPage($draft));
+            $page = $preview->render($model, $snapshot, fn (Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $draft) => $this->renderPublicPage($draft));
         } catch (NotFoundHttpException) {
             Inertia::flash('toast', ['type' => 'error', 'message' => 'Không xem trước được: cấp độ hoặc khoá học chứa nội dung này chưa xuất bản.']);
 
@@ -53,7 +55,7 @@ final class PreviewController extends Controller
         ]);
     }
 
-    private function renderPublicPage(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $draft): Response
+    private function renderPublicPage(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $draft): Response
     {
         return match (true) {
             $draft instanceof Lesson => app()->call([app(LessonController::class), 'show'], ['level' => $draft->level->slug, 'number' => $draft->number]),
@@ -61,6 +63,7 @@ final class PreviewController extends Controller
             $draft instanceof Vocabulary => app()->call([app(VocabularyController::class), 'show'], ['slug' => $draft->slug]),
             $draft instanceof GrammarComparison => app()->call([app(ComparisonController::class), 'show'], ['slug' => $draft->slug]),
             $draft instanceof Exercise => app()->call([app(ExerciseController::class), 'show'], ['slug' => $draft->slug]),
+            $draft instanceof Kanji => app()->call([app(KanjiController::class), 'show'], ['slug' => $draft->slug]),
         };
     }
 }

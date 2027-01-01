@@ -12,6 +12,8 @@ import ExerciseFields from '@/components/admin/editors/ExerciseFields.vue';
 import type { ExerciseForm } from '@/components/admin/editors/ExerciseFields.vue';
 import GrammarFields from '@/components/admin/editors/GrammarFields.vue';
 import type { GrammarForm } from '@/components/admin/editors/GrammarFields.vue';
+import KanjiFields from '@/components/admin/editors/KanjiFields.vue';
+import type { KanjiForm } from '@/components/admin/editors/KanjiFields.vue';
 import LessonFields from '@/components/admin/editors/LessonFields.vue';
 import type { LessonForm } from '@/components/admin/editors/LessonFields.vue';
 import VocabularyFields from '@/components/admin/editors/VocabularyFields.vue';
@@ -47,6 +49,7 @@ const heading = computed(() => {
         : String(
               data.structure_ja ??
                   data.title_vi ??
+                  data.character ??
                   data.kanji ??
                   data.hiragana ??
                   data.katakana ??
@@ -82,6 +85,7 @@ const lesson = form as unknown as LessonForm;
 const vocabulary = form as unknown as VocabularyForm;
 const comparison = form as unknown as ComparisonForm;
 const exercise = form as unknown as ExerciseForm;
+const kanji = form as unknown as KanjiForm;
 </script>
 
 <template>
@@ -172,6 +176,12 @@ const exercise = form as unknown as ExerciseForm;
                 <ExerciseFields
                     v-else-if="type.value === 'exercise'"
                     :model-value="exercise"
+                    :options="options"
+                    :errors="errors"
+                />
+                <KanjiFields
+                    v-else-if="type.value === 'kanji'"
+                    :model-value="kanji"
                     :options="options"
                     :errors="errors"
                 />

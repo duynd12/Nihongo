@@ -9,6 +9,7 @@ use App\Domain\Curriculum\Models\Level;
 use App\Domain\Exercise\Models\Exercise;
 use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
+use App\Domain\Kanji\Models\Kanji;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -63,6 +64,12 @@ final class PublicVisibility
 
     /** @param  Builder<Vocabulary>  $query */
     public static function vocabulary(Builder $query): void
+    {
+        $query->published()->whereHas('level', fn (Builder $level) => self::levels($level));
+    }
+
+    /** @param  Builder<Kanji>  $query */
+    public static function kanji(Builder $query): void
     {
         $query->published()->whereHas('level', fn (Builder $level) => self::levels($level));
     }

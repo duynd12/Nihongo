@@ -21,6 +21,8 @@ use App\Domain\Grammar\Enums\GrammarRelationType;
 use App\Domain\Grammar\Enums\GrammarSectionKey;
 use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
+use App\Domain\Kanji\Enums\KanjiTopic;
+use App\Domain\Kanji\Models\Kanji;
 use App\Domain\Vocabulary\Enums\VerbGroup;
 use App\Domain\Vocabulary\Enums\VocabularyRelationType;
 use App\Domain\Vocabulary\Enums\WordType;
@@ -42,7 +44,7 @@ final class AdminContent
             ->when($status, fn (Builder $q) => $q->where('status', $status))
             ->when($search !== null && $search !== '', fn (Builder $q) => $this->search($type, $q, (string) $search))
             ->with(match ($type) {
-                ContentType::Lesson, ContentType::Comparison => ['level:id,code,slug'],
+                ContentType::Lesson, ContentType::Comparison, ContentType::Kanji => ['level:id,code,slug'],
                 default => ['level:id,code', 'lesson:id,number'],
             })
             ->orderByDesc('updated_at')
@@ -58,7 +60,7 @@ final class AdminContent
 
         return [
             'items' => collect($paginator->items())->map(function (Model $model) use ($type, $open) {
-                /** @var Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model */
+                /** @var Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model */
                 return [
                     'id' => $model->getKey(),
                     // Raw attributes are enough for a label and avoid loading child records per row.
@@ -75,7 +77,7 @@ final class AdminContent
     }
 
     /** @return array<string, mixed> */
-    public function editor(ContentType $type, Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|null $model, User $user): array
+    public function editor(ContentType $type, Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji|null $model, User $user): array
     {
         $snapshotter = $type->snapshotter();
         $open = $model !== null ? $this->openRevision($model) : null;
@@ -178,7 +180,7 @@ final class AdminContent
         ];
     }
 
-    private function openRevision(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model): ?ContentRevision
+    private function openRevision(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model): ?ContentRevision
     {
         return ContentRevision::query()
             ->whereMorphedTo('revisionable', $model)
@@ -189,7 +191,7 @@ final class AdminContent
     }
 
     /** @return array<int, array<string, mixed>> */
-    private function history(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model, User $user): array
+    private function history(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model, User $user): array
     {
         return ContentRevision::query()
             ->whereMorphedTo('revisionable', $model)
@@ -207,7 +209,7 @@ final class AdminContent
     }
 
     /** @return array<string, mixed> */
-    private function options(ContentType $type, Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|null $model): array
+    private function options(ContentType $type, Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji|null $model): array
     {
         $levels = Level::query()->orderBy('sort_order')->get(['id', 'code', 'title_vi'])
             ->map(fn (Level $l) => ['value' => $l->id, 'label' => "{$l->code} · {$l->title_vi}"])->all();
@@ -216,6 +218,7 @@ final class AdminContent
 
         return match ($type) {
             ContentType::Lesson => ['levels' => $levels],
+            ContentType::Kanji => ['levels' => $levels, 'topics' => $this->enumOptions(KanjiTopic::cases())],
             ContentType::Comparison => [
                 'levels' => $levels,
                 'grammar' => GrammarPoint::query()
@@ -289,6 +292,7 @@ final class AdminContent
             ContentType::Vocabulary => ['kanji', 'hiragana', 'katakana', 'romaji', 'meaning_vi', 'slug'],
             ContentType::Comparison => ['title_vi', 'summary_vi', 'slug'],
             ContentType::Exercise => ['title_vi', 'description_vi', 'slug'],
+            ContentType::Kanji => ['character', 'han_viet', 'meaning_vi', 'on_readings', 'kun_readings', 'slug'],
         };
 
         $query->where(function (Builder $q) use ($columns, $like) {
@@ -298,16 +302,16 @@ final class AdminContent
         });
     }
 
-    private function context(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model): string
+    private function context(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model): string
     {
-        if ($model instanceof Lesson || $model instanceof GrammarComparison) {
+        if ($model instanceof Lesson || $model instanceof GrammarComparison || $model instanceof Kanji) {
             return $model->level->code;
         }
 
         return trim($model->level->code.($model->lesson !== null ? " · Bài {$model->lesson->number}" : ''));
     }
 
-    private function publicUrl(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise $model): string
+    private function publicUrl(Lesson|GrammarPoint|Vocabulary|GrammarComparison|Exercise|Kanji $model): string
     {
         return match (true) {
             $model instanceof Lesson => route('lessons.show', [$model->level->slug, $model->number]),
@@ -315,6 +319,7 @@ final class AdminContent
             $model instanceof Vocabulary => route('vocabulary.show', $model->slug),
             $model instanceof GrammarComparison => route('comparisons.show', $model->slug),
             $model instanceof Exercise => route('exercises.show', $model->slug),
+            $model instanceof Kanji => route('kanji.show', $model->slug),
         };
     }
 

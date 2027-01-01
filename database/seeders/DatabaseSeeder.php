@@ -36,5 +36,6 @@ class DatabaseSeeder extends Seeder
         $this->call(DemoContentSeeder::class);
         // The rest of N5 (lessons 1–25) from database/content/n5, also unreviewed.
         $this->call(N5CurriculumSeeder::class);
+        $this->call(N5KanjiSeeder::class);
     }
 }

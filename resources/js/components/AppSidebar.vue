@@ -13,6 +13,7 @@ import {
     Users,
     Columns2,
     ImagePlay,
+    Languages,
     PencilLine,
 } from '@lucide/vue';
 import { computed } from 'vue';
@@ -80,6 +81,11 @@ const contentItems = computed<NavItem[]>(() =>
                   title: 'Từ vựng',
                   href: contentIndex('vocabulary'),
                   icon: BookText,
+              },
+              {
+                  title: 'Kanji',
+                  href: contentIndex('kanji'),
+                  icon: Languages,
               },
               {
                   title: 'So sánh ngữ pháp',

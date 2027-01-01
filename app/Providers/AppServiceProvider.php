@@ -20,6 +20,8 @@ use App\Domain\Grammar\Models\GrammarMistake;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Grammar\Models\GrammarReference;
 use App\Domain\Grammar\Models\GrammarSection;
+use App\Domain\Kanji\Models\Kanji;
+use App\Domain\Kanji\Models\KanjiWord;
 use App\Domain\Media\Models\MediaAsset;
 use App\Domain\Shared\Cache\ContentCache;
 use App\Domain\Srs\Contracts\Scheduler;
@@ -91,6 +93,7 @@ class AppServiceProvider extends ServiceProvider
             GrammarComponent::class, GrammarExample::class, GrammarMistake::class, GrammarReference::class,
             GrammarDiagram::class, GrammarComparison::class,
             Vocabulary::class, VocabularyExample::class,
+            Kanji::class, KanjiWord::class,
             Exercise::class, ExerciseQuestion::class, ExerciseOption::class,
         ];
 

@@ -10,6 +10,7 @@ use App\Domain\Curriculum\Models\Level;
 use App\Domain\Exercise\Models\Exercise;
 use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarPoint;
+use App\Domain\Kanji\Models\Kanji;
 use App\Domain\Shared\Cache\ContentCache;
 use App\Domain\Shared\Queries\PublicVisibility;
 use App\Domain\Vocabulary\Models\Vocabulary;
@@ -51,6 +52,7 @@ final class SitemapBuilder
         yield [route('home'), null];
         yield [route('grammar.index'), null];
         yield [route('vocabulary.index'), null];
+        yield [route('kanji.index'), null];
 
         foreach (Course::query()->published()->get(['slug', 'updated_at']) as $course) {
             yield [route('courses.show', $course->slug), $course->updated_at];
@@ -87,6 +89,11 @@ final class SitemapBuilder
         $vocabulary = Vocabulary::query()->tap(fn (Builder $q) => PublicVisibility::vocabulary($q))->get(['slug', 'updated_at']);
         foreach ($vocabulary as $word) {
             yield [route('vocabulary.show', $word->slug), $word->updated_at];
+        }
+
+        $kanji = Kanji::query()->tap(fn (Builder $q) => PublicVisibility::kanji($q))->get(['slug', 'updated_at']);
+        foreach ($kanji as $character) {
+            yield [route('kanji.show', $character->slug), $character->updated_at];
         }
     }
 }

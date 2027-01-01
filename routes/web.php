@@ -7,6 +7,7 @@ use App\Http\Controllers\Public\CourseController;
 use App\Http\Controllers\Public\ExerciseController;
 use App\Http\Controllers\Public\GrammarController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\KanjiController;
 use App\Http\Controllers\Public\LessonController;
 use App\Http\Controllers\Public\LevelController;
 use App\Http\Controllers\Public\SeoFilesController;
@@ -34,6 +35,8 @@ Route::get('ngu-phap/{slug}', [GrammarController::class, 'show'])->where('slug',
 Route::get('so-sanh/{slug}', [ComparisonController::class, 'show'])->where('slug', $slug)->name('comparisons.show');
 Route::get('tu-vung', [VocabularyController::class, 'index'])->name('vocabulary.index');
 Route::get('tu-vung/{slug}', [VocabularyController::class, 'show'])->where('slug', $slug)->name('vocabulary.show');
+Route::get('kanji', [KanjiController::class, 'index'])->name('kanji.index');
+Route::get('kanji/{slug}', [KanjiController::class, 'show'])->where('slug', $slug)->name('kanji.show');
 
 Route::get('bai-tap/{slug}', [ExerciseController::class, 'show'])->where('slug', $slug)->name('exercises.show');
 

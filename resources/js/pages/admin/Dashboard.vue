@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import {
+    Languages,
     BookText,
     Columns2,
     PencilLine,
@@ -36,6 +37,7 @@ const icons = {
     vocabulary: BookText,
     comparison: Columns2,
     exercise: PencilLine,
+    kanji: Languages,
 };
 </script>
 

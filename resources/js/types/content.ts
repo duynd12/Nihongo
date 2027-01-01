@@ -256,3 +256,29 @@ export type GradeResult = {
           }
         | null;
 };
+
+export type KanjiSummary = {
+    slug: string;
+    character: string;
+    han_viet: string;
+    meaning_vi: string;
+    url: string;
+};
+
+export type KanjiGroup = {
+    topic: string;
+    label: string;
+    kanji: KanjiSummary[];
+};
+
+export type KanjiDetail = KanjiSummary & {
+    on_readings: string[];
+    kun_readings: string[];
+    stroke_count: number;
+    topic_label: string;
+    /** Server-rendered, sanitized Markdown. */
+    mnemonic_html: string | null;
+    note_vi: string | null;
+    level: { code: string; url: string };
+    words: { word_ja: string; romaji: string | null; meaning_vi: string }[];
+};
