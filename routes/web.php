@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Learner\ProgressController;
 use App\Http\Controllers\Learner\ReviewController;
 use App\Http\Controllers\Public\ComparisonController;
@@ -68,6 +69,11 @@ Route::middleware(['auth', 'can:progress.track', 'throttle:180,1'])->group(funct
     Route::post('jlpt/{level}/bai-{number}/hoan-thanh', [ProgressController::class, 'completeLesson'])
         ->where(['level' => $slug, 'number' => '[1-9][0-9]{0,3}'])
         ->name('lessons.complete');
+});
+
+Route::middleware(['guest', 'throttle:20,1'])->group(function () {
+    Route::get('auth/google', [GoogleController::class, 'redirect'])->name('google.redirect');
+    Route::get('auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
 });
 
 Route::get('sitemap.xml', [SeoFilesController::class, 'sitemap'])->name('sitemap');

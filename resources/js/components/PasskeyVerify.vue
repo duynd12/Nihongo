@@ -16,6 +16,8 @@ type Props = {
     label?: string;
     loadingLabel?: string;
     separator?: string;
+    /** The page draws its own divider. */
+    hideSeparator?: boolean;
 };
 
 const props = defineProps<Props>();
@@ -41,7 +43,7 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
             <Button
                 type="button"
                 variant="outline"
-                class="w-full"
+                class="h-11 w-full font-semibold"
                 @click="verify"
                 :disabled="isLoading"
             >
@@ -59,7 +61,7 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
             </div>
         </div>
 
-        <div class="relative my-6">
+        <div v-if="!props.hideSeparator" class="relative my-6">
             <div class="absolute inset-0 flex items-center">
                 <Separator class="w-full" />
             </div>

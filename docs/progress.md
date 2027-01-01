@@ -215,6 +215,14 @@ Bạn chọn: **ngữ pháp viết đầy đủ** (7 mục bắt buộc, 3–5 v
   giấy phép phù hợp) và chưa có ôn tập SRS cho kanji.
 - Như nội dung demo: **chưa được giáo viên duyệt**, chỉ dùng ở local. Câu ví dụ do mình tự viết, không chép giáo trình.
 
+### Đăng nhập Google và giao diện tài khoản (xong 2027-01-01)
+
+- Laravel Socialite, cột `users.google_id`. Chỉ tự liên kết với tài khoản cũ khi **cả hai phía đã xác minh email**; tài khoản bật 2FA vẫn
+  phải nhập mã. Khoá đặt trong `.env` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), redirect URI: `{APP_URL}/auth/google/callback`.
+- Các trang tài khoản dùng bố cục hai cột (`AuthSplitLayout`).
+- **Trước khi ra mắt:** tạo client secret mới, thêm redirect URI của tên miền thật, cập nhật `spomky-labs/cbor-php` (cảnh báo bảo mật mức
+  trung bình, do passkey dùng).
+
 ---
 
 ## Chưa làm

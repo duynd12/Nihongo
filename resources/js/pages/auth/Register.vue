@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import AuthDivider from '@/components/AuthDivider.vue';
+import GoogleButton from '@/components/GoogleButton.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -12,6 +14,7 @@ import { store } from '@/routes/register';
 
 defineProps<{
     passwordRules: string;
+    canUseGoogle: boolean;
 }>();
 
 defineOptions({
@@ -24,6 +27,11 @@ defineOptions({
 
 <template>
     <Head title="Đăng ký" />
+
+    <template v-if="canUseGoogle">
+        <GoogleButton label="Đăng ký bằng Google" />
+        <AuthDivider class="my-6">hoặc dùng email</AuthDivider>
+    </template>
 
     <Form
         v-bind="store.form()"
@@ -42,6 +50,7 @@ defineOptions({
                     :tabindex="1"
                     autocomplete="name"
                     name="name"
+                    class="h-11"
                     placeholder="Họ và tên"
                 />
                 <InputError :message="errors.name" />
@@ -56,6 +65,7 @@ defineOptions({
                     :tabindex="2"
                     autocomplete="email"
                     name="email"
+                    class="h-11"
                     placeholder="email@example.com"
                 />
                 <InputError :message="errors.email" />
@@ -69,6 +79,7 @@ defineOptions({
                     :tabindex="3"
                     autocomplete="new-password"
                     name="password"
+                    class="h-11"
                     placeholder="Mật khẩu"
                     :passwordrules="passwordRules"
                 />
@@ -83,6 +94,7 @@ defineOptions({
                     :tabindex="4"
                     autocomplete="new-password"
                     name="password_confirmation"
+                    class="h-11"
                     placeholder="Nhập lại mật khẩu"
                     :passwordrules="passwordRules"
                 />
@@ -91,7 +103,7 @@ defineOptions({
 
             <Button
                 type="submit"
-                class="mt-2 w-full"
+                class="h-11 w-full text-base font-bold"
                 tabindex="5"
                 :disabled="processing"
                 data-test="register-user-button"

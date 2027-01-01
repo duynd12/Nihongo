@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import AuthDivider from '@/components/AuthDivider.vue';
+import GoogleButton from '@/components/GoogleButton.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -16,13 +18,14 @@ import PasskeyVerify from '@/components/PasskeyVerify.vue';
 defineOptions({
     layout: {
         title: 'Đăng nhập',
-        description: 'Nhập email và mật khẩu để tiếp tục học.',
+        description: 'Chào mừng bạn quay lại. Đăng nhập để học tiếp.',
     },
 });
 
 defineProps<{
     status?: string;
     canResetPassword: boolean;
+    canUseGoogle: boolean;
 }>();
 </script>
 
@@ -31,12 +34,16 @@ defineProps<{
 
     <div
         v-if="status"
-        class="mb-4 text-center text-sm font-medium text-green-600"
+        class="mb-4 text-center text-sm font-medium text-success"
     >
         {{ status }}
     </div>
 
-    <PasskeyVerify />
+    <div class="grid gap-3">
+        <GoogleButton v-if="canUseGoogle" label="Đăng nhập bằng Google" />
+        <PasskeyVerify hide-separator />
+    </div>
+    <AuthDivider class="my-6">hoặc dùng email</AuthDivider>
 
     <Form
         v-bind="store.form()"
@@ -55,6 +62,7 @@ defineProps<{
                     v-focus
                     :tabindex="1"
                     autocomplete="email"
+                    class="h-11"
                     placeholder="email@example.com"
                 />
                 <InputError :message="errors.email" />
@@ -78,6 +86,7 @@ defineProps<{
                     required
                     :tabindex="2"
                     autocomplete="current-password"
+                    class="h-11"
                     placeholder="Mật khẩu"
                 />
                 <InputError :message="errors.password" />
@@ -92,7 +101,7 @@ defineProps<{
 
             <Button
                 type="submit"
-                class="mt-4 w-full"
+                class="h-11 w-full text-base font-bold"
                 :tabindex="4"
                 :disabled="processing"
                 data-test="login-button"
