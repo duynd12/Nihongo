@@ -232,6 +232,16 @@ Bạn chọn: **ngữ pháp viết đầy đủ** (7 mục bắt buộc, 3–5 v
 - **Bài tập:** 25 bộ, 150 câu (mỗi bài 6 câu), trong `exercises.php`, nạp bằng `N4ExerciseSeeder`. Test tự chấm từng câu.
 - **Chưa có:** giáo viên duyệt.
 
+### Giao diện dễ đọc hơn cho trang học (2027-01-01)
+
+- **Font nằm trong dự án** (trước đây tải qua mạng, hỏng là rơi về font của Windows): **Be Vietnam Pro** cho tiếng Việt,
+  **BIZ UDPGothic** cho tiếng Nhật (font thiết kế cho dễ đọc). Lớp `.learn` trong `app.css` đặt **một thang cỡ chữ gọn** cho mọi trang học (chữ thường 15px, furigana từ 13px).
+- **Trang chi tiết ngữ pháp tóm tắt trước:** mẫu, nghĩa, cách ghép, ví dụ, sơ đồ, lỗi hay gặp. Phần giải thích dài thu gọn trong
+  "Giải thích chi tiết". Chữ quan trọng chỉ in đậm, **không bôi màu nền**; N4 dùng màu xanh ngọc, mỗi phần nằm trong khung trắng.
+- **Danh sách từ vựng và ngữ pháp** thành hàng thẳng cột. Furigana chỉ nằm trên kanji (`wordFurigana.ts`), ẩn được bằng nút "Ẩn furigana".
+- **Trang bài học:** nút nhảy tới Ngữ pháp / Từ vựng / Bài tập; ba kiểu luyện tập nằm cùng một hàng.
+- **Máy chủ dev** không còn canh `storage` và các thư mục dữ liệu: hàng nghìn file âm thanh từng làm nó bị treo.
+
 ### Đăng nhập Google và giao diện tài khoản (xong 2027-01-01)
 
 - Laravel Socialite, cột `users.google_id`. Chỉ tự liên kết với tài khoản cũ khi **cả hai phía đã xác minh email**; tài khoản bật 2FA vẫn

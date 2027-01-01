@@ -60,6 +60,7 @@ const edges = computed<Edge[]>(() =>
                 kind: edge.kind,
                 label: edge.label,
                 ja: edge.ja,
+                labelEnd: edge.labelEnd,
                 state:
                     selectedId.value === null
                         ? 'idle'

@@ -38,7 +38,7 @@ const state = computed(() => {
         :data-state="state"
         :class="
             cn(
-                'flex w-full flex-col items-start gap-1 rounded-lg border-2 px-3 py-2 text-left transition',
+                'flex w-full flex-col items-start gap-1 rounded-lg border px-3 py-2 text-left transition',
                 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none',
                 node.role
                     ? roleStyles[node.role]

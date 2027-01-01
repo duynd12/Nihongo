@@ -10,6 +10,7 @@ import {
     PencilLine,
     Shapes,
 } from '@lucide/vue';
+import { computed } from 'vue';
 import ExerciseLinks from '@/components/public/ExerciseLinks.vue';
 import GrammarList from '@/components/public/GrammarList.vue';
 import PageHeader from '@/components/public/PageHeader.vue';
@@ -27,7 +28,7 @@ import type {
 } from '@/types/content';
 import type { DeckStatus } from '@/types/srs';
 
-defineProps<{
+const props = defineProps<{
     lesson: LessonSummary;
     level: { code: string; title_vi: string; url: string };
     grammar: GrammarSummary[];
@@ -40,6 +41,55 @@ defineProps<{
     progress: { completed: boolean; complete_url: string } | null;
     seo: Seo;
 }>();
+
+/** Jump links: a lesson is long, and learners often come back for one part only. */
+const parts = computed(() =>
+    [
+        {
+            label: 'Ngữ pháp',
+            count: props.grammar.length,
+            href: '#lesson-grammar',
+        },
+        {
+            label: 'Từ vựng',
+            count: props.vocabulary.length,
+            href: '#lesson-vocabulary',
+        },
+        {
+            label: 'Bài tập',
+            count: props.exercises.length,
+            href: '#lesson-exercises',
+        },
+    ].filter((part) => part.count > 0),
+);
+
+const practices = computed(() => {
+    const url = props.practice_url ?? '';
+    const words = {
+        label: 'Luyện từ vựng',
+        hint: 'Lật thẻ và chọn nghĩa',
+        href: url,
+        icon: Dumbbell,
+    };
+
+    return props.vocabulary.some((word) => word.audio)
+        ? [
+              words,
+              {
+                  label: 'Luyện nghe',
+                  hint: 'Nghe từ, nghe câu và chép lại',
+                  href: `${url}?che-do=nghe`,
+                  icon: Headphones,
+              },
+              {
+                  label: 'Luyện phát âm',
+                  hint: 'Thu âm và so với giọng mẫu',
+                  href: `${url}?che-do=phat-am`,
+                  icon: Mic,
+              },
+          ]
+        : [words];
+});
 </script>
 
 <template>
@@ -51,88 +101,81 @@ defineProps<{
         :description="lesson.summary_vi"
     >
         <template #eyebrow>
-            <Link :href="level.url" class="hover:underline">{{
-                level.code
-            }}</Link>
-            <span aria-hidden="true">·</span>
-            <span
-                ><b>{{ grammar.length }}</b> mẫu ngữ pháp ·
-                <b>{{ vocabulary.length }}</b> từ vựng</span
+            <Link :href="level.url" class="hover:underline"
+                >Trình độ {{ level.code }}</Link
             >
         </template>
+        <nav aria-label="Trong bài này" class="mt-4 flex flex-wrap gap-2">
+            <a
+                v-for="part in parts"
+                :key="part.href"
+                :href="part.href"
+                class="press inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3.5 font-medium hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+                {{ part.label }}
+                <b class="text-primary">{{ part.count }}</b>
+            </a>
+        </nav>
     </PageHeader>
 
     <section aria-labelledby="lesson-grammar" class="mt-10">
         <h2
             id="lesson-grammar"
-            class="flex items-center gap-2 text-2xl font-bold"
+            class="flex scroll-mt-28 items-center gap-2 text-xl font-bold"
         >
-            <Shapes class="size-6 text-primary" aria-hidden="true" />
+            <Shapes class="size-5 text-primary" aria-hidden="true" />
             Ngữ pháp
         </h2>
         <p v-if="grammar.length === 0" class="mt-3 text-muted-foreground">
             Chưa có mẫu ngữ pháp nào được xuất bản cho bài này.
         </p>
-        <GrammarList v-else :items="grammar" class="mt-5" />
+        <GrammarList v-else :items="grammar" class="mt-4" />
     </section>
 
     <section aria-labelledby="lesson-vocabulary" class="mt-10">
         <h2
             id="lesson-vocabulary"
-            class="flex items-center gap-2 text-2xl font-bold"
+            class="flex scroll-mt-28 items-center gap-2 text-xl font-bold"
         >
-            <BookText class="size-6 text-highlight" aria-hidden="true" />
+            <BookText class="size-5 text-primary" aria-hidden="true" />
             Từ vựng
         </h2>
         <p v-if="vocabulary.length === 0" class="mt-3 text-muted-foreground">
             Chưa có từ vựng nào được xuất bản cho bài này.
         </p>
         <template v-else>
-            <div
-                class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary/50 p-4"
+            <AddToReview
+                :review="review"
+                :total="vocabulary.length"
+                class="mt-4"
+            />
+            <ul
+                v-if="practice_url"
+                class="mt-5 grid gap-3"
+                :class="{ 'sm:grid-cols-3': practices.length > 1 }"
             >
-                <AddToReview :review="review" :total="vocabulary.length" />
-                <Link
-                    v-if="practice_url"
-                    :href="practice_url"
-                    class="inline-flex items-center gap-2 rounded-xl border-2 border-primary/30 bg-card px-4 py-2 text-sm font-bold text-primary hover:border-primary"
-                >
-                    <Dumbbell class="size-4" aria-hidden="true" />
-                    Luyện từ vựng bài này
-                </Link>
-            </div>
-            <div
-                v-if="practice_url && vocabulary.some((word) => word.audio)"
-                class="mt-3 grid gap-3 sm:grid-cols-2"
-            >
-                <Link
-                    :href="`${practice_url}?che-do=nghe`"
-                    class="flex items-center gap-4 rounded-2xl bg-hero p-5 text-hero-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                    <Headphones class="size-8 shrink-0" aria-hidden="true" />
-                    <span>
-                        <span class="block text-lg font-bold">Luyện nghe</span>
-                        <span class="text-hero-foreground/80"
-                            >Nghe từ, nghe câu và chép lại</span
-                        >
-                    </span>
-                </Link>
-                <Link
-                    :href="`${practice_url}?che-do=phat-am`"
-                    class="flex items-center gap-4 rounded-2xl bg-hero p-5 text-hero-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                    <Mic class="size-8 shrink-0" aria-hidden="true" />
-                    <span>
-                        <span class="block text-lg font-bold"
-                            >Luyện phát âm</span
-                        >
-                        <span class="text-hero-foreground/80"
-                            >Thu âm giọng mình, so với giọng mẫu</span
-                        >
-                    </span>
-                </Link>
-            </div>
-            <VocabularyList :words="vocabulary" class="mt-5" />
+                <li v-for="practice in practices" :key="practice.label">
+                    <Link
+                        :href="practice.href"
+                        class="press flex h-full items-center gap-4 rounded-xl border bg-card px-4 py-3 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                        <component
+                            :is="practice.icon"
+                            class="size-5 shrink-0 text-primary"
+                            aria-hidden="true"
+                        />
+                        <span>
+                            <span class="block leading-snug font-semibold">{{
+                                practice.label
+                            }}</span>
+                            <span class="text-sm text-muted-foreground">{{
+                                practice.hint
+                            }}</span>
+                        </span>
+                    </Link>
+                </li>
+            </ul>
+            <VocabularyList :words="vocabulary" class="mt-4" />
         </template>
     </section>
 
@@ -143,12 +186,12 @@ defineProps<{
     >
         <h2
             id="lesson-exercises"
-            class="flex items-center gap-2 text-2xl font-bold"
+            class="flex scroll-mt-28 items-center gap-2 text-xl font-bold"
         >
-            <PencilLine class="size-6 text-highlight" aria-hidden="true" />
+            <PencilLine class="size-5 text-primary" aria-hidden="true" />
             Bài tập
         </h2>
-        <ExerciseLinks :items="exercises" class="mt-5" />
+        <ExerciseLinks :items="exercises" class="mt-4" />
     </section>
 
     <LessonComplete

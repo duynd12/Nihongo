@@ -3,7 +3,6 @@ import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
@@ -11,14 +10,6 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             refresh: true,
-            fonts: [
-                // Drawn for Vietnamese: every stacked accent comes from the same font.
-                bunny('Be Vietnam Pro', {
-                    weights: [400, 500, 600, 700],
-                    subsets: ['latin', 'latin-ext', 'vietnamese'],
-                    optimizedFallbacks: false,
-                }),
-            ],
         }),
         inertia(),
         tailwindcss(),
@@ -61,6 +52,17 @@ export default defineConfig({
                 '**/.cursor/**',
                 '**/.junie/**',
                 '**/vendor/**',
+                // Thousands of audio files and other data. Polling them takes every file
+                // reader Node has, and loading the source then stalls.
+                ...[
+                    'backups',
+                    'bootstrap',
+                    'database',
+                    'docs',
+                    'public',
+                    'storage',
+                    'tests',
+                ].map((folder) => `${import.meta.dirname}/${folder}/**`),
             ],
         },
     },

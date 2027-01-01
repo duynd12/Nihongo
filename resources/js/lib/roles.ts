@@ -27,19 +27,19 @@ export const roleStyles: Record<ComponentRole, string> = {
     time: 'border-cyan-300 bg-cyan-50 text-cyan-900 dark:border-cyan-700 dark:bg-cyan-950 dark:text-cyan-100',
 };
 
-/** The same role colours as a line under a pattern part, for the dark grammar header. */
-export const roleUnderlines: Record<ComponentRole, string> = {
-    topic: 'after:border-sky-300',
-    subject: 'after:border-sky-300',
-    actor: 'after:border-sky-300',
-    receiver: 'after:border-amber-300',
-    object: 'after:border-rose-300',
-    predicate: 'after:border-emerald-300',
-    action: 'after:border-emerald-300',
-    particle: 'after:border-violet-300',
-    copula: 'after:border-slate-300',
-    auxiliary: 'after:border-teal-300',
-    modifier: 'after:border-orange-300',
-    place: 'after:border-lime-300',
-    time: 'after:border-cyan-300',
+/** The same role colours as a CSS variable, for a thin line or dot instead of a filled box. */
+export const roleAccents: Record<ComponentRole, string> = {
+    topic: '[--role:var(--color-sky-400)]',
+    subject: '[--role:var(--color-sky-400)]',
+    actor: '[--role:var(--color-sky-400)]',
+    receiver: '[--role:var(--color-amber-400)]',
+    object: '[--role:var(--color-rose-400)]',
+    predicate: '[--role:var(--color-emerald-400)]',
+    action: '[--role:var(--color-emerald-400)]',
+    particle: '[--role:var(--color-violet-400)]',
+    copula: '[--role:var(--color-slate-400)]',
+    auxiliary: '[--role:var(--color-teal-400)]',
+    modifier: '[--role:var(--color-orange-400)]',
+    place: '[--role:var(--color-lime-400)]',
+    time: '[--role:var(--color-cyan-400)]',
 };

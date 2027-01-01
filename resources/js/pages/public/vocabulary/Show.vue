@@ -8,6 +8,7 @@ import SpeakPractice from '@/components/practice/SpeakPractice.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import VocabularyList from '@/components/public/VocabularyList.vue';
 import AddToReview from '@/components/srs/AddToReview.vue';
+import { wordFurigana } from '@/lib/wordFurigana';
 import type { Seo, VocabularyDetail } from '@/types/content';
 import type { DeckStatus } from '@/types/srs';
 
@@ -18,7 +19,9 @@ defineProps<{ word: VocabularyDetail; review: DeckStatus | null; seo: Seo }>();
     <SeoHead :seo="seo" />
 
     <article class="max-w-3xl">
-        <header class="-mx-4 rounded-3xl bg-secondary/50 px-6 py-7 md:px-8">
+        <header
+            class="-mx-4 rounded-2xl bg-secondary px-5 py-5 md:px-7 md:py-6"
+        >
             <p class="flex flex-wrap gap-2 text-sm font-semibold text-primary">
                 <Link :href="word.level.url" class="hover:underline">{{
                     word.level.code
@@ -33,18 +36,11 @@ defineProps<{ word: VocabularyDetail; review: DeckStatus | null; seo: Seo }>();
 
             <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <h1 class="text-5xl font-bold">
-                        <ruby v-if="word.kanji" lang="ja" class="font-ja"
-                            >{{ word.kanji }}<rp>(</rp
-                            ><rt>{{ word.hiragana ?? word.katakana }}</rt
-                            ><rp>)</rp></ruby
-                        >
-                        <span v-else lang="ja" class="font-ja">{{
-                            word.hiragana ?? word.katakana
-                        }}</span>
+                    <h1 class="text-4xl font-bold">
+                        <JaText :text="wordFurigana(word)" :furigana="true" />
                     </h1>
                     <p
-                        class="mt-4 flex items-center gap-3 text-2xl font-bold text-primary"
+                        class="mt-3 flex items-center gap-3 text-xl font-semibold text-primary"
                     >
                         {{ word.meaning_vi }}
                         <AudioButton
@@ -68,7 +64,7 @@ defineProps<{ word: VocabularyDetail; review: DeckStatus | null; seo: Seo }>();
                     :height="word.image.height ?? undefined"
                     loading="lazy"
                     decoding="async"
-                    class="h-36 w-auto max-w-full rounded-2xl border bg-card object-contain shadow-sm"
+                    class="h-36 w-auto max-w-full rounded-2xl border bg-card object-contain"
                 />
             </div>
         </header>
@@ -76,7 +72,7 @@ defineProps<{ word: VocabularyDetail; review: DeckStatus | null; seo: Seo }>();
         <AddToReview :review="review" :total="1" class="mt-5" />
 
         <dl
-            class="mt-6 grid grid-cols-2 gap-4 rounded-2xl border bg-card p-5 text-sm shadow-sm sm:grid-cols-4"
+            class="mt-6 grid grid-cols-2 gap-4 rounded-2xl border bg-card p-5 text-sm sm:grid-cols-4"
         >
             <div>
                 <dt class="text-muted-foreground">Romaji</dt>
@@ -100,7 +96,7 @@ defineProps<{ word: VocabularyDetail; review: DeckStatus | null; seo: Seo }>();
 
         <p
             v-if="word.note_vi"
-            class="mt-4 rounded-xl border-l-4 border-highlight bg-highlight-soft/40 p-4 text-sm"
+            class="mt-4 rounded-xl border bg-card p-4 text-sm"
         >
             <b>Lưu ý:</b> <JaText :text="word.note_vi" lang="vi" />
         </p>
@@ -121,7 +117,7 @@ defineProps<{ word: VocabularyDetail; review: DeckStatus | null; seo: Seo }>();
                 <li
                     v-for="(example, index) in word.examples"
                     :key="index"
-                    class="rounded-2xl border bg-card p-4 shadow-sm"
+                    class="rounded-2xl border bg-card p-4"
                 >
                     <ExampleSentence :example="example" />
                 </li>

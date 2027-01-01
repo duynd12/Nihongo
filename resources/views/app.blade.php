@@ -34,8 +34,6 @@
         <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 
-        @fonts
-
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         {{-- Structured data for search engines, printed server-side on the first load. JSON_HEX_TAG keeps "</script>" in content from closing the tag. --}}
         @foreach (($page['props']['seo']['jsonLd'] ?? []) as $jsonLd)

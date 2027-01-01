@@ -34,6 +34,8 @@ export type DiagramEdge = {
     /** Leave/enter a node on this side instead of the node's default side. */
     sourceSide?: Side;
     targetSide?: Side;
+    /** Put the label at this end of a curve under the row, not in the middle of it. */
+    labelEnd?: 'source' | 'target';
 };
 
 export type Side = 'top' | 'bottom' | 'left' | 'right';

@@ -129,62 +129,32 @@ function reset(): void {
 
 <template>
     <figure
-        class="space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
+        class="space-y-3 rounded-xl border bg-card p-4 sm:p-5"
         :aria-labelledby="`${domId}-title`"
         :data-diagram-type="diagram.type"
     >
-        <figcaption class="space-y-1">
-            <p class="text-sm font-semibold text-primary">
-                {{ diagram.type_label }}
-            </p>
-            <JaText
-                :id="`${domId}-title`"
-                :text="diagram.title_vi"
-                as="h3"
-                lang="vi"
-                class="text-xl font-bold"
-            />
-            <JaText
-                v-if="diagram.caption_vi"
-                :text="diagram.caption_vi"
-                as="p"
-                lang="vi"
-                class="text-sm text-muted-foreground"
-            />
-        </figcaption>
-
-        <p
-            v-if="!valid"
-            class="rounded-lg bg-muted p-3 text-sm text-muted-foreground"
-        >
-            Sơ đồ này đang được cập nhật.
-        </p>
-
-        <component
-            :is="entry.view"
-            v-else-if="entry?.view"
-            :definition="diagram.definition"
-            :grammar-urls="grammarUrls"
-        />
-
-        <template v-else-if="entry">
-            <div v-if="outline?.sentence" class="rounded-lg bg-muted/50 p-3">
-                <JaText
-                    :text="outline.sentence.ja"
-                    as="p"
-                    class="text-xl leading-loose"
-                />
-                <p
-                    v-if="outline.sentence.romaji"
-                    class="text-sm text-muted-foreground italic"
-                >
-                    {{ outline.sentence.romaji }}
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <figcaption class="space-y-0.5">
+                <p class="text-sm text-muted-foreground">
+                    {{ diagram.type_label }}
                 </p>
-                <JaText :text="outline.sentence.vi" as="p" lang="vi" />
-            </div>
-
+                <JaText
+                    :id="`${domId}-title`"
+                    :text="diagram.title_vi"
+                    as="h3"
+                    lang="vi"
+                    class="text-base font-semibold"
+                />
+                <JaText
+                    v-if="diagram.caption_vi"
+                    :text="diagram.caption_vi"
+                    as="p"
+                    lang="vi"
+                    class="text-sm text-muted-foreground"
+                />
+            </figcaption>
             <div
-                v-if="wideScreen && graph"
+                v-if="valid && wideScreen && graph"
                 class="flex flex-wrap items-center gap-2"
             >
                 <div
@@ -218,10 +188,41 @@ function reset(): void {
                     <RotateCcw aria-hidden="true" /> Đặt lại
                 </Button>
             </div>
+        </div>
+
+        <p
+            v-if="!valid"
+            class="rounded-lg bg-muted p-3 text-sm text-muted-foreground"
+        >
+            Sơ đồ này đang được cập nhật.
+        </p>
+
+        <component
+            :is="entry.view"
+            v-else-if="entry?.view"
+            :definition="diagram.definition"
+            :grammar-urls="grammarUrls"
+        />
+
+        <template v-else-if="entry">
+            <div v-if="outline?.sentence" class="rounded-lg bg-muted/50 p-3">
+                <JaText
+                    :text="outline.sentence.ja"
+                    as="p"
+                    class="text-lg leading-[1.9]"
+                />
+                <p
+                    v-if="outline.sentence.romaji"
+                    class="text-sm text-muted-foreground italic"
+                >
+                    {{ outline.sentence.romaji }}
+                </p>
+                <JaText :text="outline.sentence.vi" as="p" lang="vi" />
+            </div>
 
             <div v-if="mode === 'graph' && graph" class="space-y-3">
                 <div
-                    class="overflow-hidden rounded-lg border bg-background"
+                    class="overflow-hidden rounded-lg bg-background"
                     :style="{ height: graphHeight }"
                 >
                     <DiagramFlow
@@ -231,7 +232,7 @@ function reset(): void {
                     />
                 </div>
                 <aside
-                    class="rounded-lg border bg-muted/30 p-4"
+                    :class="selectedNode && 'rounded-lg border bg-muted/30 p-4'"
                     aria-live="polite"
                 >
                     <DiagramNodeDetail

@@ -51,7 +51,7 @@ onBeforeUnmount(() => audio?.pause());
         type="button"
         :aria-label="label"
         :title="label"
-        class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         :class="{ 'bg-primary text-primary-foreground': playing }"
         @click="play"
     >

@@ -48,6 +48,11 @@ const containerWidth = computed(() => {
         return 'max-w-[90rem]';
     }
 
+    // One reading column: header, breadcrumbs and text share the same left edge.
+    if (page.component === 'public/grammar/Show') {
+        return 'max-w-[56rem]';
+    }
+
     return page.component.startsWith('public/grammar/')
         ? 'max-w-6xl'
         : 'max-w-5xl';
@@ -82,7 +87,7 @@ const isActive = (href: string) => {
 <template>
     <div
         :data-level="levelSlug"
-        class="flex min-h-screen flex-col bg-background text-foreground"
+        class="learn flex min-h-screen flex-col bg-background text-foreground"
     >
         <a
             href="#main"
@@ -103,9 +108,7 @@ const isActive = (href: string) => {
                 >Quay lại trình soạn</Link
             >
         </div>
-        <header
-            class="sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70"
-        >
+        <header class="sticky top-0 z-40 border-b bg-background">
             <div
                 class="mx-auto flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6"
                 :class="containerWidth"

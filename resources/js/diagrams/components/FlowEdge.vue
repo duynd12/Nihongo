@@ -14,15 +14,24 @@ type FlowEdgeData = {
     kind: EdgeKind;
     label?: string;
     ja?: string;
+    labelEnd?: 'source' | 'target';
     state: 'idle' | 'active' | 'dimmed';
 };
 
 const props = defineProps<EdgeProps & { data: FlowEdgeData }>();
 
+/** Cards of one row differ a little in height: keep the arrow straight instead of stepped. */
+const startY = computed(() =>
+    props.sourcePosition === 'right' &&
+    Math.abs(props.targetY - props.sourceY) < 24
+        ? props.targetY
+        : props.sourceY,
+);
+
 const path = computed(() =>
     getSmoothStepPath({
         sourceX: props.sourceX,
-        sourceY: props.sourceY,
+        sourceY: startY.value,
         sourcePosition: props.sourcePosition,
         targetX: props.targetX,
         targetY: props.targetY,
@@ -42,6 +51,14 @@ const labelWidth = computed(() =>
         ? `${Math.max(props.targetX - props.sourceX - 24, 96)}px`
         : undefined,
 );
+
+const labelX = computed(() => {
+    if (props.data.labelEnd === undefined) {
+        return path.value[1];
+    }
+
+    return props.data.labelEnd === 'source' ? props.sourceX : props.targetX;
+});
 </script>
 
 <template>
@@ -61,7 +78,7 @@ const labelWidth = computed(() =>
             class="nodrag nopan pointer-events-none absolute w-max rounded-md border bg-background/95 px-2 py-0.5 text-center text-sm leading-snug shadow-sm transition-opacity"
             :class="{ 'opacity-40': data.state === 'dimmed' }"
             :style="{
-                transform: `translate(-50%, -50%) translate(${path[1]}px, ${path[2]}px)`,
+                transform: `translate(-50%, -50%) translate(${labelX}px, ${path[2]}px)`,
                 maxWidth: labelWidth,
             }"
         >

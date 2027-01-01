@@ -3,8 +3,13 @@
 @import 'tw-animate-css';
 
 /* Split by unicode-range: browsers fetch only the chunks a page uses. */
-@import '@fontsource/noto-sans-jp/400.css';
-@import '@fontsource/noto-sans-jp/700.css';
+@import '@fontsource/biz-udpgothic/400.css';
+@import '@fontsource/biz-udpgothic/700.css';
+/* Drawn for Vietnamese: every stacked accent comes from the same font. */
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -13,13 +18,16 @@
 
 @theme inline {
     --font-sans:
-        'Be Vietnam Pro', ui-sans-serif, system-ui, 'Noto Sans JP', sans-serif,
+        'Be Vietnam Pro', ui-sans-serif, system-ui, 'BIZ UDPGothic', sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
-    /* Latin and Vietnamese first (Noto Sans JP breaks letters like "ố"), then Japanese. */
+    /*
+     * Latin and Vietnamese first (Japanese fonts break letters like "ố"), then BIZ UDPGothic,
+     * a universal-design face: open shapes, and ば / ぱ stay easy to tell apart.
+     */
     --font-ja:
-        'Be Vietnam Pro', 'Segoe UI', 'Helvetica Neue', Roboto, 'Noto Sans JP',
+        'Be Vietnam Pro', 'Segoe UI', 'Helvetica Neue', Roboto, 'BIZ UDPGothic',
         'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
 
     --radius-lg: var(--radius);
@@ -50,9 +58,6 @@
     --color-highlight: var(--highlight);
     --color-highlight-soft: var(--highlight-soft);
     --color-success: var(--success);
-
-    --color-hero: var(--hero);
-    --color-hero-foreground: var(--hero-foreground);
 
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
@@ -94,7 +99,7 @@
     --secondary: oklch(0.955 0.025 268);
     --secondary-foreground: oklch(0.32 0.12 268);
     --muted: oklch(0.965 0.008 268);
-    --muted-foreground: oklch(0.5 0.03 265);
+    --muted-foreground: oklch(0.43 0.03 265);
     --accent: oklch(0.95 0.03 268);
     --accent-foreground: oklch(0.32 0.12 268);
     --destructive: oklch(0.577 0.215 27.325);
@@ -106,9 +111,6 @@
     --highlight: oklch(0.6 0.19 35);
     --highlight-soft: oklch(0.93 0.06 75);
     --success: oklch(0.5 0.13 155);
-    /* Deep indigo panel that leads a grammar page. */
-    --hero: oklch(0.37 0.145 268);
-    --hero-foreground: oklch(0.985 0.005 268);
     --chart-1: oklch(0.47 0.17 268);
     --chart-2: oklch(0.6 0.19 35);
     --chart-3: oklch(0.6 0.13 180);
@@ -148,8 +150,6 @@
     --highlight: oklch(0.72 0.16 40);
     --highlight-soft: oklch(0.38 0.07 60);
     --success: oklch(0.7 0.14 155);
-    --hero: oklch(0.3 0.11 268);
-    --hero-foreground: oklch(0.97 0.01 268);
     --chart-1: oklch(0.72 0.13 268);
     --chart-2: oklch(0.72 0.16 40);
     --chart-3: oklch(0.7 0.12 180);
@@ -167,19 +167,17 @@
 
 /*
  * Each level is dyed its own traditional colour: N5 keeps the brand indigo (藍),
- * N4 is plum (梅紫). Only the brand tokens change, so every component follows; the
+ * N4 is deep teal (青緑). Only the brand tokens change, so every component follows; the
  * vermilion accent, success and diagram colours keep their meaning on all levels.
  */
 [data-level='n4'] {
-    --primary: oklch(0.46 0.15 335);
-    --primary-foreground: oklch(0.985 0.005 335);
-    --secondary: oklch(0.955 0.022 335);
-    --secondary-foreground: oklch(0.34 0.11 335);
-    --accent: oklch(0.95 0.028 335);
-    --accent-foreground: oklch(0.34 0.11 335);
-    --ring: oklch(0.6 0.14 335);
-    --hero: oklch(0.36 0.125 335);
-    --hero-foreground: oklch(0.985 0.005 335);
+    --primary: oklch(0.47 0.085 200);
+    --primary-foreground: oklch(0.99 0.005 200);
+    --secondary: oklch(0.96 0.018 200);
+    --secondary-foreground: oklch(0.35 0.065 200);
+    --accent: oklch(0.95 0.024 200);
+    --accent-foreground: oklch(0.35 0.065 200);
+    --ring: oklch(0.6 0.1 200);
 }
 
 [data-level='n5'] {
@@ -193,15 +191,13 @@
 }
 
 .dark [data-level='n4'] {
-    --primary: oklch(0.76 0.12 335);
-    --primary-foreground: oklch(0.18 0.03 335);
-    --secondary: oklch(0.29 0.05 335);
-    --secondary-foreground: oklch(0.93 0.03 335);
-    --accent: oklch(0.3 0.05 335);
-    --accent-foreground: oklch(0.94 0.02 335);
-    --ring: oklch(0.62 0.11 335);
-    --hero: oklch(0.3 0.09 335);
-    --hero-foreground: oklch(0.97 0.01 335);
+    --primary: oklch(0.78 0.1 200);
+    --primary-foreground: oklch(0.18 0.03 200);
+    --secondary: oklch(0.29 0.04 200);
+    --secondary-foreground: oklch(0.93 0.025 200);
+    --accent: oklch(0.3 0.04 200);
+    --accent-foreground: oklch(0.94 0.02 200);
+    --ring: oklch(0.62 0.09 200);
 }
 
 .dark [data-level='n5'] {
@@ -212,6 +208,25 @@
     --accent: oklch(0.29 0.05 268);
     --accent-foreground: oklch(0.94 0.02 268);
     --ring: oklch(0.6 0.12 268);
+}
+
+/* White cards stand out on a cool, very light page. */
+:root:not(.dark) .learn {
+    --background: oklch(0.982 0.005 250);
+}
+
+/* One compact type scale for every learner page. Headings stay close to body size. */
+.learn {
+    --text-xs: 0.8125rem;
+    --text-sm: 0.875rem;
+    --text-base: 0.9375rem;
+    --text-lg: 1.0625rem;
+    --text-xl: 1.1875rem;
+    --text-2xl: 1.375rem;
+    --text-3xl: 1.625rem;
+    --text-4xl: 1.875rem;
+    font-size: var(--text-base);
+    line-height: 1.6;
 }
 
 @layer components {
@@ -257,17 +272,10 @@
     .content-prose ol {
         @apply list-decimal space-y-1 pl-6;
     }
-    /* Bold = "remember this": bold, darker, with a marker-pen highlight underneath. */
+    /* Bold alone marks what to remember: no marker or colour behind the text. */
     .content-prose strong,
     .key {
-        @apply font-bold text-foreground;
-        background: linear-gradient(
-            transparent 58%,
-            var(--highlight-soft) 58%,
-            var(--highlight-soft) 92%,
-            transparent 92%
-        );
-        box-decoration-break: clone;
+        @apply font-semibold text-foreground;
     }
     .content-prose h3 {
         @apply mt-4 font-semibold text-foreground;
@@ -291,10 +299,6 @@
     .content-prose blockquote {
         @apply rounded-r-md border-l-4 border-primary bg-secondary/60 py-2 pl-4 text-secondary-foreground;
     }
-    /* Room for readings above the line, and Japanese a little larger than the prose. */
-    .content-prose:has(ruby) {
-        line-height: 2.1;
-    }
     .content-prose ruby,
     .font-ja ruby {
         ruby-position: over;
@@ -306,9 +310,16 @@
     }
     rt {
         font-size: max(0.6em, 0.8125rem);
-        font-weight: 600;
+        /* Lighter than the word it explains, so the word is read first. */
+        font-weight: 400;
+        color: color-mix(in oklab, currentColor 72%, transparent);
         line-height: 1.3;
     }
+}
+
+/* Room for readings above the line. Outside the layers, so it also beats text-lg's own line height. */
+.content-prose :is(p, li, td):has(ruby) {
+    line-height: 1.95;
 }
 
 /* Admin form controls: one look for inputs, selects and textareas in the CMS. */

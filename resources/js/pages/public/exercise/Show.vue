@@ -110,7 +110,7 @@ async function restart(): Promise<void> {
             v-if="!saves_progress && !needsLogin"
             class="mt-6 rounded-xl border-l-4 border-highlight bg-highlight-soft/40 p-4 text-sm"
         >
-            Bạn đang làm thử. <b>Kết quả sẽ không được lưu.</b>
+            Bạn đang làm thử. <b>Kết quả sẽ không được lưu.</b>{{ ' ' }}
             <Link :href="login()" class="font-bold text-primary hover:underline"
                 >Đăng nhập</Link
             >

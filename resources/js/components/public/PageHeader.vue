@@ -12,7 +12,7 @@ defineProps<{
 </script>
 
 <template>
-    <header class="-mx-4 rounded-3xl bg-secondary/50 px-6 py-7 md:px-8 md:py-9">
+    <header class="-mx-4 rounded-2xl bg-secondary px-5 py-5 md:px-7 md:py-6">
         <p
             v-if="eyebrow || $slots.eyebrow"
             class="inline-flex flex-wrap items-center gap-2 text-sm font-semibold text-primary"
@@ -20,7 +20,7 @@ defineProps<{
             <slot name="eyebrow">{{ eyebrow }}</slot>
         </p>
         <h1
-            class="mt-2 text-3xl leading-tight font-bold tracking-tight md:text-4xl"
+            class="mt-1 text-2xl leading-tight font-bold tracking-tight md:text-3xl"
         >
             <slot name="title">{{ title }}</slot>
         </h1>
@@ -28,14 +28,15 @@ defineProps<{
             v-if="subtitleJa"
             :text="subtitleJa"
             as="p"
-            class="mt-2 text-2xl font-semibold text-secondary-foreground"
+            class="mt-1 text-lg leading-loose font-medium text-secondary-foreground"
         />
-        <p
+        <JaText
             v-if="description"
-            class="mt-3 max-w-2xl text-lg text-muted-foreground"
-        >
-            {{ description }}
-        </p>
+            :text="description"
+            as="p"
+            lang="vi"
+            class="mt-2 max-w-[68ch] text-foreground/85 has-[ruby]:leading-loose"
+        />
         <slot />
     </header>
 </template>

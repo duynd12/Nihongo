@@ -8,48 +8,41 @@ defineProps<{ example: Example; split?: boolean }>();
 </script>
 
 <template>
-    <div
-        :class="
-            split
-                ? 'grid gap-x-8 gap-y-1 md:grid-cols-[3fr_2fr] md:items-baseline'
-                : 'space-y-1'
-        "
-    >
-        <div>
-            <div class="flex items-start gap-2">
+    <div class="flex items-start gap-3">
+        <AudioButton
+            v-if="example.audio"
+            :src="example.audio.url"
+            label="Nghe câu ví dụ"
+            class="mt-1"
+        />
+        <div
+            class="min-w-0 flex-1"
+            :class="
+                split
+                    ? 'grid gap-x-8 gap-y-1 md:grid-cols-[3fr_2fr] md:items-baseline'
+                    : 'space-y-1'
+            "
+        >
+            <div>
                 <JaText
                     :text="example.sentence_ja"
                     as="p"
-                    class="min-w-0 flex-1 text-xl leading-loose"
+                    class="text-lg leading-[1.9]"
                 />
-                <AudioButton
-                    v-if="example.audio"
-                    :src="example.audio.url"
-                    label="Nghe câu ví dụ"
-                    class="mt-1"
+                <p v-if="example.romaji" class="text-sm text-muted-foreground">
+                    {{ example.romaji }}
+                </p>
+            </div>
+            <div>
+                <JaText :text="example.translation_vi" as="p" lang="vi" />
+                <JaText
+                    v-if="example.note_vi"
+                    :text="example.note_vi"
+                    as="p"
+                    lang="vi"
+                    class="text-sm text-muted-foreground"
                 />
             </div>
-            <p
-                v-if="example.romaji"
-                class="text-sm text-muted-foreground italic"
-            >
-                {{ example.romaji }}
-            </p>
-        </div>
-        <div>
-            <JaText
-                :text="example.translation_vi"
-                as="p"
-                lang="vi"
-                class="font-semibold"
-            />
-            <JaText
-                v-if="example.note_vi"
-                :text="example.note_vi"
-                as="p"
-                lang="vi"
-                class="mt-1 text-sm text-muted-foreground"
-            />
         </div>
     </div>
 </template>

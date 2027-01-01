@@ -86,6 +86,21 @@ function linkEdges(links: DiagramLink[] | undefined): DiagramEdge[] {
     }));
 }
 
+/**
+ * Links under a row: each label sits below the word at the end that differs between the
+ * links. In the middle of the curves, labels would cover one another.
+ */
+function rowEdges(links: DiagramLink[] | undefined): DiagramEdge[] {
+    const edges = linkEdges(links);
+    const sharedTarget =
+        new Set(edges.map((edge) => edge.target)).size < edges.length;
+
+    return edges.map((edge) => ({
+        ...edge,
+        labelEnd: sharedTarget ? 'source' : 'target',
+    }));
+}
+
 /** Nodes in one row, in sentence order; links curve underneath. */
 function rowPlacement(nodes: { id: string }[]): Record<string, NodePlacement> {
     return Object.fromEntries(
@@ -218,7 +233,7 @@ const grammarStructure: RegistryEntry<'grammar_structure'> = {
     graph(d: GrammarStructureDefinition) {
         return {
             nodes: d.slots.map((slot) => termNode(slot)),
-            edges: linkEdges(d.links),
+            edges: rowEdges(d.links),
             placement: rowPlacement(d.slots),
             compact: true,
         };
@@ -241,7 +256,7 @@ const sentenceAnalysis: RegistryEntry<'sentence_analysis'> = {
     graph(d: SentenceAnalysisDefinition) {
         return {
             nodes: d.tokens.map((token) => termNode(token)),
-            edges: linkEdges(d.relations),
+            edges: rowEdges(d.relations),
             placement: rowPlacement(d.tokens),
             compact: true,
         };
