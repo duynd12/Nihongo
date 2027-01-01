@@ -12,8 +12,11 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                // Drawn for Vietnamese: every stacked accent comes from the same font.
+                bunny('Be Vietnam Pro', {
+                    weights: [400, 500, 600, 700],
+                    subsets: ['latin', 'latin-ext', 'vietnamese'],
+                    optimizedFallbacks: false,
                 }),
             ],
         }),
@@ -35,6 +38,10 @@ export default defineConfig({
         environment: 'jsdom',
         include: ['resources/js/**/*.test.ts'],
         restoreMocks: true,
+    },
+    // Production image: bundle every dependency so the SSR container needs no node_modules.
+    ssr: {
+        noExternal: process.env.SSR_BUNDLE === 'true' ? true : undefined,
     },
     server: {
         // Inside Docker: listen on all interfaces, but tell the browser to use localhost.
@@ -65,6 +72,7 @@ export default defineConfig({
             'bootstrap/ssr/**',
             'tailwind.config.js',
             'resources/js/actions/**',
+            'resources/js/diagrams/generated/**',
             'resources/js/components/ui/*',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
@@ -86,6 +94,7 @@ export default defineConfig({
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
+            'resources/js/diagrams/generated/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

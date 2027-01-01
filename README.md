@@ -143,4 +143,4 @@ recommendations were applied. Each can still be changed:
 3. SM-2 scheduler first, FSRS later behind the same interface.
 4. Only admins approve and publish; authors never approve their own revisions.
 5. Separate SRS cards per direction (ja→vi and vi→ja).
-6. Deployment target: not decided yet. Only affects Phase 7.
+6. Deployment target: one VPS with Docker ([docs/deployment.md](docs/deployment.md)). The host is not chosen yet.

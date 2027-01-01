@@ -1,6 +1,6 @@
 # Nihongo Visual: tiến độ
 
-Cập nhật: 2026-12-31. Kế hoạch gốc: [architecture-proposal.md](architecture-proposal.md), mục 10.
+Cập nhật: 2027-01-01. Kế hoạch gốc: [architecture-proposal.md](architecture-proposal.md), mục 10.
 
 | Phase                      | Trạng thái                     | Git                |
 | -------------------------- | ------------------------------ | ------------------ |
@@ -11,11 +11,11 @@ Cập nhật: 2026-12-31. Kế hoạch gốc: [architecture-proposal.md](archite
 | 3b. Media, so sánh, diff   | Xong, đã push                  |                    |
 | 4. Bài tập                 | Xong, đã push                  |                    |
 | 5. Từ vựng + SRS           | Xong, đã push                  |                    |
-| 6. Tiến độ học             | Xong, chưa commit              |                    |
-| 7. Hoàn thiện + ra mắt     | Chưa làm                       |                    |
+| 6. Tiến độ học             | Xong, đã push                  |                    |
+| 7. Hoàn thiện + ra mắt     | Xong bảo mật + vận hành        |                    |
 
-Lần chạy kiểm tra gần nhất (Phase 6): **297 test Pest, 101 test Vitest**, PHPStan, Pint, `vp check`,
-vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng trình duyệt thật (Edge headless).
+Lần chạy kiểm tra gần nhất (nội dung N4): **337 test Pest, 106 test Vitest**, PHPStan, Pint, `vp check` và vue-tsc đều đạt.
+Đã xem thử bằng trình duyệt thật (Chrome headless).
 
 ---
 
@@ -234,8 +234,18 @@ Bạn chọn: **ngữ pháp viết đầy đủ** (7 mục bắt buộc, 3–5 v
   phải nhập mã. Khoá đặt trong `.env` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), redirect URI: `{APP_URL}/auth/google/callback`.
 - Các trang tài khoản dùng bố cục hai cột (`AuthSplitLayout`).
 - **Đã bỏ passkey** (tắt trong `config/fortify.php`, xoá giao diện). Bảng `passkeys` vẫn giữ, đang trống.
-- **Trước khi ra mắt:** tạo client secret mới, thêm redirect URI của tên miền thật, cập nhật `spomky-labs/cbor-php` (cảnh báo bảo mật mức
-  trung bình; passkey đã tắt nên ít rủi ro hơn).
+- **Trước khi ra mắt:** tạo client secret mới, thêm redirect URI của tên miền thật.
+
+### Phase 7: bảo mật và vận hành (xong 2027-01-01)
+
+- **Content-Security-Policy** cho mọi trang, không có `unsafe-eval` hay `unsafe-inline` cho script. Bộ kiểm tra sơ đồ
+  (Ajv) được biên dịch sẵn: đổi schema thì chạy `npm run build:validators`, quên chạy là test báo lỗi.
+- **Thư viện:** `cbor-php` đã vá; `composer audit` và `npm audit` (production) không còn cảnh báo.
+- **Trang lỗi** tiếng Việt (403, 404, 419, 429, 500, 503). Hết phiên khi gửi form thì quay lại trang kèm thông báo.
+- **Production:** `docker-compose.prod.yml`, `scripts/deploy.sh`, HTTPS tự động, sao lưu hằng ngày, `/up` báo lỗi khi
+  MySQL hoặc Redis hỏng. CI build thử các image.
+- **Đã thử trên máy:** deploy, trang công khai và `/admin` không lỗi CSP trong Chrome, sao lưu rồi khôi phục,
+  tắt Redis (`/up` trả 500), tắt SSR (trang vẫn chạy). **Chưa thử** trên VPS thật, với tên miền và email thật.
 
 ---
 
@@ -258,12 +268,12 @@ Bạn chọn: **ngữ pháp viết đầy đủ** (7 mục bắt buộc, 3–5 v
 - [ ] Sửa mô tả/nguồn/giấy phép của media đã tải, và xoá media không còn dùng.
 - [ ] Chưa có tệp âm thanh hay ảnh thật nào: cần **tự thu âm hoặc dùng nguồn có giấy phép**.
 
-### Phase 7 (bước tiếp theo)
+### Phase 7: phần còn lại
 
-- [ ] **7. Hoàn thiện:**
-    - Content-Security-Policy. Cần biên dịch trước bộ kiểm tra Ajv để không phải cho phép `unsafe-eval`.
-    - Dockerfile production, hiệu năng, trang lỗi, giám sát, sao lưu.
-    - Duyệt toàn bộ nội dung N5.
+- [ ] Chọn VPS và tên miền, rồi triển khai theo [deployment.md](deployment.md).
+- [ ] Đo tốc độ và SEO (Lighthouse) trên bản production.
+- [ ] Duyệt toàn bộ nội dung N5 và N4, rồi mới nạp lên production.
+- [ ] Đặt nơi chứa bản sao lưu ngoài VPS, và dịch vụ gọi `/up` mỗi phút.
 
 ### Nợ kỹ thuật và chỗ lệch so với kế hoạch
 

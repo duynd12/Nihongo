@@ -91,3 +91,18 @@ jobs:
 
       - name: Backend tests
         run: vendor/bin/pest
+
+  production-images:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the production images
+        run: |
+          for target in app web ssr; do
+            docker build --file docker/production/Dockerfile --target "$target" . || exit 1
+          done

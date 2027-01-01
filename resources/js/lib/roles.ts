@@ -26,3 +26,20 @@ export const roleStyles: Record<ComponentRole, string> = {
     place: 'border-lime-300 bg-lime-50 text-lime-900 dark:border-lime-700 dark:bg-lime-950 dark:text-lime-100',
     time: 'border-cyan-300 bg-cyan-50 text-cyan-900 dark:border-cyan-700 dark:bg-cyan-950 dark:text-cyan-100',
 };
+
+/** The same role colours as a line under a pattern part, for the dark grammar header. */
+export const roleUnderlines: Record<ComponentRole, string> = {
+    topic: 'after:border-sky-300',
+    subject: 'after:border-sky-300',
+    actor: 'after:border-sky-300',
+    receiver: 'after:border-amber-300',
+    object: 'after:border-rose-300',
+    predicate: 'after:border-emerald-300',
+    action: 'after:border-emerald-300',
+    particle: 'after:border-violet-300',
+    copula: 'after:border-slate-300',
+    auxiliary: 'after:border-teal-300',
+    modifier: 'after:border-orange-300',
+    place: 'after:border-lime-300',
+    time: 'after:border-cyan-300',
+};

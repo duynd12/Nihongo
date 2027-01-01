@@ -43,9 +43,15 @@ const listOptions = computed(() =>
 );
 const currentPath = computed(() => page.url.split('?')[0]);
 // Card-grid pages use a wider container; reading pages stay narrow.
-const containerWidth = computed(() =>
-    page.component === 'public/Level' ? 'max-w-[90rem]' : 'max-w-5xl',
-);
+const containerWidth = computed(() => {
+    if (page.component === 'public/Level') {
+        return 'max-w-[90rem]';
+    }
+
+    return page.component.startsWith('public/grammar/')
+        ? 'max-w-6xl'
+        : 'max-w-5xl';
+});
 
 const { visible: furiganaVisible, toggle: toggleFurigana } = useFurigana();
 

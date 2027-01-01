@@ -13,13 +13,13 @@
 
 @theme inline {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, 'Noto Sans JP', sans-serif,
+        'Be Vietnam Pro', ui-sans-serif, system-ui, 'Noto Sans JP', sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
     /* Latin and Vietnamese first (Noto Sans JP breaks letters like "ố"), then Japanese. */
     --font-ja:
-        'Instrument Sans', 'Segoe UI', 'Helvetica Neue', Roboto, 'Noto Sans JP',
+        'Be Vietnam Pro', 'Segoe UI', 'Helvetica Neue', Roboto, 'Noto Sans JP',
         'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
 
     --radius-lg: var(--radius);
@@ -50,6 +50,9 @@
     --color-highlight: var(--highlight);
     --color-highlight-soft: var(--highlight-soft);
     --color-success: var(--success);
+
+    --color-hero: var(--hero);
+    --color-hero-foreground: var(--hero-foreground);
 
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
@@ -102,7 +105,10 @@
     /* Vermilion accent and a soft marker colour for bold key words. */
     --highlight: oklch(0.6 0.19 35);
     --highlight-soft: oklch(0.93 0.06 75);
-    --success: oklch(0.55 0.14 155);
+    --success: oklch(0.5 0.13 155);
+    /* Deep indigo panel that leads a grammar page. */
+    --hero: oklch(0.37 0.145 268);
+    --hero-foreground: oklch(0.985 0.005 268);
     --chart-1: oklch(0.47 0.17 268);
     --chart-2: oklch(0.6 0.19 35);
     --chart-3: oklch(0.6 0.13 180);
@@ -142,6 +148,8 @@
     --highlight: oklch(0.72 0.16 40);
     --highlight-soft: oklch(0.38 0.07 60);
     --success: oklch(0.7 0.14 155);
+    --hero: oklch(0.3 0.11 268);
+    --hero-foreground: oklch(0.97 0.01 268);
     --chart-1: oklch(0.72 0.13 268);
     --chart-2: oklch(0.72 0.16 40);
     --chart-3: oklch(0.7 0.12 180);
@@ -292,6 +300,10 @@
         ruby-position: over;
     }
     /* Readings stay legible next to small text: never below 13px. */
+    ruby {
+        /* Wide readings must not pull the kanji of one word apart. */
+        ruby-align: center;
+    }
     rt {
         font-size: max(0.6em, 0.8125rem);
         font-weight: 600;

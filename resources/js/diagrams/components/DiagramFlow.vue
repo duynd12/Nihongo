@@ -71,8 +71,8 @@ const edges = computed<Edge[]>(() =>
     }),
 );
 
-/** Never shrink cards below a readable size; wide diagrams are panned instead. */
-const fitOptions = { padding: 0.12, minZoom: 0.75, maxZoom: 1 };
+/** Padding in pixels. Never shrink cards below a readable size; wide diagrams are panned instead. */
+const fitOptions = { padding: 20, minZoom: 0.75, maxZoom: 1 };
 
 const ariaLabels = {
     'controls.ariaLabel': 'Điều khiển sơ đồ',
@@ -112,6 +112,11 @@ const ariaLabels = {
 <style>
 .nv-flow .vue-flow__node {
     cursor: default;
+}
+/* One row in the corner, above the cards instead of over the last one. */
+.nv-flow .vue-flow__controls {
+    display: flex;
+    flex-direction: row;
 }
 .nv-flow .vue-flow__controls-button {
     width: 32px;

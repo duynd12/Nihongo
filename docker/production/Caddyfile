@@ -1,0 +1,5 @@
+# Obtains and renews the HTTPS certificate for APP_DOMAIN by itself.
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:80
+}

@@ -1,0 +1,35 @@
+# Only the source is sent to the production build. Secrets and local state never are.
+.git
+.github
+.env
+.env.*
+!.env.example
+C
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+public/fonts-manifest.dev.json
+bootstrap/cache/*.php
+bootstrap/ssr
+storage
+tests
+docs
+backups
+resources/js/actions
+resources/js/routes
+resources/js/wayfinder
+.claude
+.cursor
+.vscode
+.idea
+*.log
+# Changing these must not rebuild the application.
+.dockerignore
+docker-compose*.yml
+.env*.example
+scripts/deploy.sh
+README.md
+phpunit.xml
+phpstan.neon

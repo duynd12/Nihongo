@@ -99,7 +99,7 @@ const detailId = (id: string) => `${domId}-detail-${id}`;
                         :text="run.ja"
                         class="mr-2 font-medium"
                     />
-                    <span v-if="run.label">{{ run.label }}</span>
+                    <JaText v-if="run.label" :text="run.label" lang="vi" />
                 </span>
             </div>
 
@@ -107,12 +107,16 @@ const detailId = (id: string) => `${domId}-detail-${id}`;
                 v-else-if="run.kind === 'group'"
                 class="space-y-2 rounded-lg border border-dashed p-3"
             >
-                <h4 class="text-sm font-semibold">{{ run.title }}</h4>
+                <h4 class="text-sm font-semibold">
+                    <JaText :text="run.title" lang="vi" />
+                </h4>
                 <OutlineBlocks :blocks="run.blocks" />
             </section>
 
             <section v-else-if="run.kind === 'links'" class="pt-2">
-                <h4 class="mb-1 text-sm font-semibold">{{ run.title }}</h4>
+                <h4 class="mb-1 text-sm font-semibold">
+                    <JaText :text="run.title" lang="vi" />
+                </h4>
                 <ul class="space-y-1 text-sm">
                     <li
                         v-for="(link, i) in run.links"

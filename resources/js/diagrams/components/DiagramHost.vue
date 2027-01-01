@@ -74,7 +74,7 @@ const graphHeight = computed(() => {
     const ys = Object.values(graph.value?.placement ?? {}).map((p) => p.y);
     const span = ys.length > 0 ? Math.max(...ys) - Math.min(...ys) : 0;
 
-    return `${Math.min(Math.max(span + 200, 320), 520)}px`;
+    return `${Math.min(Math.max(span + 200, 260), 520)}px`;
 });
 
 const selectedNode = computed(
@@ -129,12 +129,12 @@ function reset(): void {
 
 <template>
     <figure
-        class="space-y-4 rounded-xl border bg-card p-4 sm:p-6"
+        class="space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
         :aria-labelledby="`${domId}-title`"
         :data-diagram-type="diagram.type"
     >
         <figcaption class="space-y-1">
-            <p class="text-xs font-medium tracking-wide text-primary uppercase">
+            <p class="text-sm font-semibold text-primary">
                 {{ diagram.type_label }}
             </p>
             <JaText
@@ -142,7 +142,7 @@ function reset(): void {
                 :text="diagram.title_vi"
                 as="h3"
                 lang="vi"
-                class="text-lg font-semibold"
+                class="text-xl font-bold"
             />
             <JaText
                 v-if="diagram.caption_vi"

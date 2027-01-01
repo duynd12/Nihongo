@@ -1,4 +1,3 @@
-import Ajv2020 from 'ajv/dist/2020';
 import type { ErrorObject, ValidateFunction } from 'ajv/dist/2020';
 import actionFlow from '../../diagram-schemas/action_flow.json';
 import common from '../../diagram-schemas/common.json';
@@ -9,6 +8,7 @@ import sentenceAnalysis from '../../diagram-schemas/sentence_analysis.json';
 import timeline from '../../diagram-schemas/timeline.json';
 export { common as commonDiagramSchema };
 import { furiganaPlainText, isValidFurigana } from '@/lib/furigana';
+import * as validators from './generated/validators';
 import type {
     ComparisonDefinition,
     ConjugationFlowDefinition,
@@ -51,20 +51,8 @@ export const diagramSchemas: Record<DiagramType, object> = {
 
 const IGNORED_IN_SENTENCE = /[\s\u3000。、？！?!.,「」]/gu;
 
-let compiled: Partial<Record<DiagramType, ValidateFunction>> | null = null;
-
-function schemaValidator(type: DiagramType): ValidateFunction {
-    if (compiled === null) {
-        const ajv = new Ajv2020({ allErrors: false, strict: true });
-        ajv.addSchema(common);
-        compiled = {};
-        for (const [name, schema] of Object.entries(diagramSchemas)) {
-            compiled[name as DiagramType] = ajv.compile(schema);
-        }
-    }
-
-    return compiled[type] as ValidateFunction;
-}
+// Compiled at build time: the Content-Security-Policy forbids compiling in the browser.
+const schemaValidators: Record<DiagramType, ValidateFunction> = validators;
 
 export function isDiagramType(value: unknown): value is DiagramType {
     return typeof value === 'string' && Object.hasOwn(diagramSchemas, value);
@@ -84,7 +72,7 @@ export function validateDiagram(
         ];
     }
 
-    const validate = schemaValidator(type);
+    const validate = schemaValidators[type];
     if (!validate(definition)) {
         return (validate.errors ?? []).map((error: ErrorObject) => ({
             path: error.instancePath,
