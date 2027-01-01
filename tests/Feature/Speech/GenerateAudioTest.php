@@ -104,3 +104,18 @@ it('keeps audio and accents that were set by hand', function () {
 
     expect($word->refresh()->pitch_accent)->toBe('1')->and($word->audio_asset_id)->not->toBeNull();
 });
+
+it('accepts numbers without furigana but still checks the words around them', function () {
+    $word = wordToSay('en', 'えん', 'えん');
+    $right = $word->examples()->create(['sentence_ja' => '80{円|えん}です。', 'translation_vi' => '80 yên.', 'sort_order' => 1]);
+    $wrong = $word->examples()->create(['sentence_ja' => '5{人|にん}です。', 'translation_vi' => '5 người.', 'sort_order' => 2]);
+    fakeEngine([
+        'えん' => ['エン', 1], 'えんが' => ['エンガ', 1], '80円です。' => ['ハチジュウエンデス', 1],
+        '5人です。' => ['ゴジンデス', 1], '5にんです。' => ['ゴジンデス', 1],
+    ]);
+
+    generateAudio();
+
+    expect($right->refresh()->audio_asset_id)->not->toBeNull()
+        ->and($wrong->refresh()->audio_asset_id)->toBeNull();
+});

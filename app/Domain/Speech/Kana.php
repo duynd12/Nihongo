@@ -37,7 +37,8 @@ final class Kana
             $vowel = self::vowel($char);
         }
 
-        return $sound;
+        // いう is said ゆう: どういう is "dō yū".
+        return str_replace('オイウ', 'オユウ', $sound);
     }
 
     /** Number of morae: small ゃゅょ and small vowels belong to the kana before them. */

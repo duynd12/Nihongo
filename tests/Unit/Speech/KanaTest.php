@@ -5,6 +5,7 @@ use App\Domain\Speech\Kana;
 it('treats spellings of the same sound as equal', function (string $a, string $b) {
     expect(Kana::sound($a))->toBe(Kana::sound($b));
 })->with([
+    'いう is said ゆう' => ['どういう', 'ドーユー'],
     'long e' => ['がくせい', 'ガクセエ'],
     'long o' => ['がっこう', 'ガッコオ'],
     'long mark' => ['コーヒー', 'コオヒイ'],

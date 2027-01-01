@@ -237,7 +237,7 @@ return [
         ['ofuro', 'お風呂', 'おふろ', 'o-furo', 'bồn tắm, việc tắm bồn', 'noun', null, null, []],
         ['uwagi', '上着', 'うわぎ', 'uwagi', 'áo khoác', 'noun', null, null, []],
         ['shitagi', '下着', 'したぎ', 'shitagi', 'quần áo lót', 'noun', null, null, []],
-        ['ni-san-nichi', '2、3日', 'に、さんにち', 'ni, san-nichi', 'hai, ba ngày', 'noun', null, '2, 3 + từ đếm: số lượng ước chừng.', [['2、3{日|にち} {会社|かいしゃ}を {休|やす}みます。', 'ni, san-nichi kaisha o yasumimasu.', 'Tôi nghỉ làm hai, ba ngày.']]],
+        ['ni-san-nichi', '2、3日', 'に、さんにち', 'ni, san-nichi', 'hai, ba ngày', 'noun', null, '2, 3 + từ đếm: số lượng ước chừng.', [['{2、3日|に、さんにち} {会社|かいしゃ}を {休|やす}みます。', 'ni, san-nichi kaisha o yasumimasu.', 'Tôi nghỉ làm hai, ba ngày.']]],
         ['made-ni', null, '～までに', '~made ni', 'trước …, chậm nhất là …', 'particle', null, null, []],
         ['desukara', null, 'ですから', 'desukara', 'vì vậy', 'conjunction', null, 'Đứng đầu câu.', []],
         ['dou-shimashita-ka', null, 'どうしましたか', 'dō shimashita ka', 'Có chuyện gì vậy? Anh/chị bị sao?', 'expression', null, 'Bác sĩ thường hỏi câu này.', []],

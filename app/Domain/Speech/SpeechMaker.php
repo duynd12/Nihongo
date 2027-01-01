@@ -119,7 +119,7 @@ final class SpeechMaker
         foreach (array_unique($spellings) as $spelling) {
             $used = $spelling;
             $query = $this->engine->query($spelling, $speaker);
-            if ($this->heard($query) === Kana::sound($reading)) {
+            if ($this->heard($query) === Kana::sound($reading) || $this->matchesAroundNumbers($this->heard($query), $reading)) {
                 return $query;
             }
         }
@@ -147,6 +147,9 @@ final class SpeechMaker
 
         $query = $this->engine->query($spell([]), $speaker);
         $distance = levenshtein($this->heard($query), $target);
+        if ($this->matchesAroundNumbers($this->heard($query), $this->furigana->reading($markup))) {
+            return $query;
+        }
 
         foreach ($segments as $i => $segment) {
             if ($distance === 0) {
@@ -156,6 +159,9 @@ final class SpeechMaker
                 continue;
             }
             $attempt = $this->engine->query($spell($inKana + [$i => true]), $speaker);
+            if ($this->matchesAroundNumbers($this->heard($attempt), $this->furigana->reading($markup))) {
+                return $attempt;
+            }
             $attemptDistance = levenshtein($this->heard($attempt), $target);
             if ($attemptDistance < $distance) {
                 $inKana[$i] = true;
@@ -164,6 +170,18 @@ final class SpeechMaker
         }
 
         return $distance === 0 ? $query : null;
+    }
+
+    /**
+     * Digits and initials ("80", "IMC") carry no reading of ours, so the engine may say
+     * anything there; everything around them must still match.
+     */
+    private function matchesAroundNumbers(string $heard, string $reading): bool
+    {
+        $known = preg_split('/[0-9０-９A-Z]+/u', $reading) ?: [];
+
+        return count($known) > 1
+            && preg_match('/^'.implode('.+', array_map(Kana::sound(...), $known)).'$/u', $heard) === 1;
     }
 
     /** @param  array<string, mixed>  $query */
