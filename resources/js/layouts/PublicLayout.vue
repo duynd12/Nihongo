@@ -20,6 +20,10 @@ const preview = computed(() => page.props.preview ?? null);
 const breadcrumbs = computed(() => page.props.seo?.breadcrumbs ?? []);
 const user = computed(() => page.props.auth.user);
 const currentPath = computed(() => page.url.split('?')[0]);
+// Card-grid pages use a wider container; reading pages stay narrow.
+const containerWidth = computed(() =>
+    page.component === 'public/Level' ? 'max-w-[90rem]' : 'max-w-5xl',
+);
 
 const { visible: furiganaVisible, toggle: toggleFurigana } = useFurigana();
 
@@ -72,7 +76,8 @@ const isActive = (href: string) => {
             class="sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70"
         >
             <div
-                class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6"
+                class="mx-auto flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6"
+                :class="containerWidth"
             >
                 <Link
                     :href="home()"
@@ -142,7 +147,8 @@ const isActive = (href: string) => {
         <nav
             v-if="breadcrumbs.length > 1"
             aria-label="Breadcrumb"
-            class="mx-auto w-full max-w-5xl px-4 pt-4 text-sm text-muted-foreground"
+            class="mx-auto w-full px-4 pt-4 text-sm text-muted-foreground"
+            :class="containerWidth"
         >
             <ol class="flex flex-wrap items-center gap-1.5">
                 <li
@@ -167,13 +173,18 @@ const isActive = (href: string) => {
             </ol>
         </nav>
 
-        <main id="main" class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+        <main
+            id="main"
+            class="mx-auto w-full flex-1 px-4 py-6"
+            :class="containerWidth"
+        >
             <slot />
         </main>
 
         <footer class="mt-12 border-t bg-muted/60">
             <div
-                class="mx-auto max-w-5xl space-y-1 px-4 py-6 text-xs text-muted-foreground"
+                class="mx-auto space-y-1 px-4 py-6 text-xs text-muted-foreground"
+                :class="containerWidth"
             >
                 <p class="font-semibold text-foreground">
                     <span class="text-primary">Nihongo Visual</span> · Hiểu ngữ
