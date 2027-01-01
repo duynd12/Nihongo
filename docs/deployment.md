@@ -30,6 +30,8 @@ MySQL, Redis và container sao lưu. Cấu hình nằm ở `docker-compose.prod.
     dc exec app php artisan db:seed --force --class=N5KanjiSeeder
     dc exec app php artisan db:seed --force --class=N4CurriculumSeeder
     dc exec app php artisan db:seed --force --class=N4KanjiSeeder
+    dc exec app php artisan db:seed --force --class=N5DiagramSeeder
+    dc exec app php artisan db:seed --force --class=N5ExerciseSeeder
     dc exec app php artisan db:seed --force --class=N4DiagramSeeder
     dc exec app php artisan db:seed --force --class=N4ExerciseSeeder
     ```

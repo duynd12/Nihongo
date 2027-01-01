@@ -35,6 +35,13 @@ const path = computed(() =>
 const animated = computed(
     () => props.data.kind === 'benefit' || props.data.kind === 'sequence',
 );
+
+/** Between two cards in one row the label wraps to fit the gap, or the cards would cover its ends. */
+const labelWidth = computed(() =>
+    props.sourcePosition === 'right' && props.targetX > props.sourceX
+        ? `${Math.max(props.targetX - props.sourceX - 24, 96)}px`
+        : undefined,
+);
 </script>
 
 <template>
@@ -51,10 +58,11 @@ const animated = computed(
     />
     <EdgeLabelRenderer v-if="data.label || data.ja">
         <div
-            class="nodrag nopan pointer-events-none absolute rounded-md border bg-background/95 px-2 py-0.5 text-center text-xs shadow-sm transition-opacity"
+            class="nodrag nopan pointer-events-none absolute w-max rounded-md border bg-background/95 px-2 py-0.5 text-center text-sm leading-snug shadow-sm transition-opacity"
             :class="{ 'opacity-40': data.state === 'dimmed' }"
             :style="{
                 transform: `translate(-50%, -50%) translate(${path[1]}px, ${path[2]}px)`,
+                maxWidth: labelWidth,
             }"
         >
             <JaText v-if="data.ja" :text="data.ja" class="block font-medium" />

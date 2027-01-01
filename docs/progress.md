@@ -211,6 +211,10 @@ Bạn chọn: **ngữ pháp viết đầy đủ** (7 mục bắt buộc, 3–5 v
   Trang `/kanji` (chia 10 chủ đề) và `/kanji/{slug}`: âm Hán Việt, âm on/kun, số nét, mẹo nhớ, từ ví dụ, từ vựng trong bài có chữ đó,
   chữ trước/sau. CMS: loại nội dung `kanji` dùng chung quy trình nháp → duyệt → xuất bản, có xem trước và lịch sử.
   Test: dữ liệu hợp lệ theo đúng luật của CMS, mọi trang mở được, ẩn bản nháp, quy trình CMS.
+- **Sơ đồ N5 (xong 2027-01-01):** 108 sơ đồ, **đủ cả 105 mẫu ngữ pháp**, trong `database/content/n5/diagrams.php`; 9 trang so sánh trong
+  `comparisons.php` (thêm 1 trang demo). Nạp bằng `N5DiagramSeeder`. Hàm viết tắt dùng chung cho N5 và N4: `database/content/diagram-helpers.php`.
+- **Bài tập N5:** 28 bộ, 201 câu, **đủ 25 bài**, mẫu ngữ pháp nào cũng có ít nhất một câu. Trong `exercises.php`, nạp bằng `N5ExerciseSeeder`.
+  `LevelPracticeTest` tự chấm từng câu và báo lỗi nếu một mẫu ngữ pháp không có sơ đồ.
 - **Lưu ý kanji:** JLPT không công bố danh sách chính thức; đây là các chữ thường gặp ở N5. Chưa có hình thứ tự nét (cần nguồn có
   giấy phép phù hợp) và chưa có ôn tập SRS cho kanji.
 - Như nội dung demo: **chưa được giáo viên duyệt**, chỉ dùng ở local. Câu ví dụ do mình tự viết, không chép giáo trình.
@@ -223,7 +227,7 @@ Bạn chọn: **ngữ pháp viết đầy đủ** (7 mục bắt buộc, 3–5 v
 - **Chuyển cấp độ:** trang ngữ pháp, từ vựng, kanji có nút N5/N4. N5 giữ URL cũ, N4 dùng `?level=n4`; cấp độ lạ trả 404.
   Bài 25 nối sang bài 26. Danh sách N4 có trong sitemap.
 - **Giao diện:** mỗi cấp độ một màu (N5 chàm, N4 mận), đặt bằng `data-level` trong `app.css`.
-- **Sơ đồ:** 40 sơ đồ, bài nào cũng có ít nhất một, trong `diagrams.php`; 6 trang so sánh các mẫu dễ nhầm trong `comparisons.php`.
+- **Sơ đồ:** 91 sơ đồ, **đủ cả 87 mẫu**, trong `diagrams.php`; 6 trang so sánh các mẫu dễ nhầm trong `comparisons.php`.
   Nạp bằng `N4DiagramSeeder`.
 - **Bài tập:** 25 bộ, 150 câu (mỗi bài 6 câu), trong `exercises.php`, nạp bằng `N4ExerciseSeeder`. Test tự chấm từng câu.
 - **Chưa có:** giáo viên duyệt.

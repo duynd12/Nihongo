@@ -41,10 +41,14 @@ export type RegistryEntry<T extends DiagramType> = {
 /** Grid used by the computed layouts (node cards are 208px wide). */
 const COLUMN = 280;
 const ROW = 190;
+/** Rows that only run sideways need no room for links between them. */
+const FORM_ROW = 150;
 /** One-row layouts use compact 176px cards; their links run underneath. */
 const ROW_COLUMN = 200;
 /** Wider gap where edges carry a label between two nodes on one row. */
 const LABELLED_COLUMN = 380;
+/** Three cards fit the article column at the smallest zoom only with a narrower gap. */
+const labelledColumn = (cards: number) => (cards > 2 ? 346 : LABELLED_COLUMN);
 
 function termNode(term: DiagramTerm, badge?: string): DiagramNode {
     return {
@@ -68,7 +72,6 @@ function formNode(form: ConjugationForm): DiagramNode {
         romaji: form.romaji,
         vi: form.label_vi,
         explanation: form.explanation_vi,
-        badge: form.label_vi,
     };
 }
 
@@ -285,7 +288,7 @@ const timeline: RegistryEntry<'timeline'> = {
             d.events.map((event, i): [string, NodePlacement] => [
                 event.id,
                 {
-                    x: i * LABELLED_COLUMN,
+                    x: i * labelledColumn(d.events.length),
                     y: 0,
                     source: 'right',
                     target: 'left',
@@ -332,13 +335,22 @@ const conjugationFlow: RegistryEntry<'conjugation_flow'> = {
         const edges: DiagramEdge[] = [];
         const placement: Record<string, NodePlacement> = {};
 
+        const columnWidth = labelledColumn(
+            1 + Math.max(...d.paths.map((path) => path.steps.length)),
+        );
+
         d.paths.forEach((path, row) => {
             const forms = [path.base, ...path.steps.map((step) => step.result)];
             forms.forEach((form, column) => {
-                nodes.push(formNode(form));
+                // The list view shows the group name as a heading; here it sits on the first card.
+                nodes.push(
+                    column === 0
+                        ? { ...formNode(form), badge: path.label_vi }
+                        : formNode(form),
+                );
                 placement[form.id] = {
-                    x: column * LABELLED_COLUMN,
-                    y: row * ROW,
+                    x: column * columnWidth,
+                    y: row * FORM_ROW,
                     source: 'right',
                     target: 'left',
                 };

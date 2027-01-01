@@ -74,7 +74,7 @@ const graphHeight = computed(() => {
     const ys = Object.values(graph.value?.placement ?? {}).map((p) => p.y);
     const span = ys.length > 0 ? Math.max(...ys) - Math.min(...ys) : 0;
 
-    return `${Math.min(Math.max(span + 200, 260), 520)}px`;
+    return `${Math.min(Math.max(span + 200, 260), 960)}px`;
 });
 
 const selectedNode = computed(

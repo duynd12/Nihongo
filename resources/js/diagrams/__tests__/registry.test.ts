@@ -119,3 +119,31 @@ describe('diagram registry', () => {
         ]);
     });
 });
+
+describe('conjugation flow', () => {
+    it('names each group on its first card only', () => {
+        const form = (id: string, label_vi: string) => ({
+            id,
+            ja: 'かきます',
+            romaji: 'kakimasu',
+            label_vi,
+        });
+        const graph = diagramRegistry.conjugation_flow.graph!({
+            paths: [
+                {
+                    id: 'g1',
+                    label_vi: 'Nhóm I',
+                    base: form('a', 'thể ます'),
+                    steps: [
+                        { rule_vi: 'đổi đuôi', result: form('b', 'thể て') },
+                    ],
+                },
+            ],
+        });
+
+        expect(graph.nodes.map((node) => node.badge)).toEqual([
+            'Nhóm I',
+            undefined,
+        ]);
+    });
+});

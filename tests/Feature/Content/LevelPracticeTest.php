@@ -7,23 +7,26 @@ use App\Domain\Exercise\Models\Exercise;
 use App\Domain\Exercise\Models\ExerciseQuestion;
 use App\Domain\Grammar\Models\GrammarComparison;
 use App\Domain\Grammar\Models\GrammarDiagram;
+use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Shared\Furigana\FuriganaParser;
 use Database\Seeders\DemoContentSeeder;
 use Database\Seeders\N4CurriculumSeeder;
 use Database\Seeders\N4DiagramSeeder;
 use Database\Seeders\N4ExerciseSeeder;
 use Database\Seeders\N5CurriculumSeeder;
+use Database\Seeders\N5DiagramSeeder;
+use Database\Seeders\N5ExerciseSeeder;
 
 beforeEach(fn () => $this->seed([DemoContentSeeder::class, N5CurriculumSeeder::class, N4CurriculumSeeder::class]));
 
-it('seeds one exercise per N4 lesson that grades its own answers as correct', function () {
-    $this->seed(N4ExerciseSeeder::class);
+it('seeds exercises for every lesson that grade their own answers as correct', function (string $seeder, array $lessons) {
+    $this->seed($seeder);
     $ids = ExerciseQuestion::query()->orderBy('id')->pluck('id')->all();
-    $this->seed(N4ExerciseSeeder::class);
+    $this->seed($seeder);
     expect(ExerciseQuestion::query()->orderBy('id')->pluck('id')->all())->toBe($ids, 'Reseeding must keep the question rows');
 
-    $exercises = Exercise::query()->where('slug', 'like', 'n4-%')->with('questions.options', 'lesson')->get();
-    expect($exercises->pluck('lesson.number')->sort()->values()->all())->toBe(range(26, 50));
+    $exercises = Exercise::query()->where('slug', 'like', $seeder::LEVEL.'-%')->with('questions.options', 'lesson')->get();
+    expect($exercises->pluck('lesson.number')->unique()->sort()->values()->all())->toBe($lessons);
 
     $furigana = app(FuriganaParser::class);
     foreach ($exercises as $exercise) {
@@ -53,24 +56,29 @@ it('seeds one exercise per N4 lesson that grades its own answers as correct', fu
         }
         $this->get(route('exercises.show', $exercise->slug))->assertOk();
     }
-});
+})->with([
+    'N5' => [N5ExerciseSeeder::class, range(1, 25)],
+    'N4' => [N4ExerciseSeeder::class, range(26, 50)],
+]);
 
-it('seeds valid N4 diagrams for every lesson, and comparison pages that open', function () {
-    $this->seed(N4DiagramSeeder::class);
+it('seeds valid diagrams for every grammar point, and comparison pages that open', function (string $seeder, array $lessons) {
+    $this->seed($seeder);
     $count = GrammarDiagram::query()->count();
-    $this->seed(N4DiagramSeeder::class);
+    $this->seed($seeder);
     expect(GrammarDiagram::query()->count())->toBe($count);
 
-    $diagrams = GrammarDiagram::query()->with('grammarPoint.lesson')->get()
-        ->filter(fn (GrammarDiagram $d) => $d->grammarPoint->lesson->number >= 26);
-    expect($diagrams->pluck('grammarPoint.lesson.number')->unique()->sort()->values()->all())->toBe(range(26, 50));
+    $points = GrammarPoint::query()->whereHas('lesson', fn ($lesson) => $lesson->whereIn('number', $lessons))->withCount('diagrams')->get();
+    expect($points->where('diagrams_count', 0)->pluck('slug')->all())->toBe([], 'Every grammar point has a diagram');
 
-    foreach ($diagrams->pluck('grammarPoint.slug')->unique() as $slug) {
-        $this->get(route('grammar.show', $slug))->assertOk();
+    foreach ($points as $point) {
+        $this->get(route('grammar.show', $point->slug))->assertOk();
     }
-    foreach (N4DiagramSeeder::comparisons() as $row) {
+    foreach ($seeder::comparisons() as $row) {
         expect($row['title_vi'].$row['summary_vi'])->not->toContain('{'); // also used in breadcrumbs and SEO tags
         expect(GrammarComparison::query()->where('slug', $row['slug'])->sole()->grammarPoints)->toHaveCount(count($row['items']));
         $this->get(route('comparisons.show', $row['slug']))->assertOk();
     }
-});
+})->with([
+    'N5' => [N5DiagramSeeder::class, range(1, 25)],
+    'N4' => [N4DiagramSeeder::class, range(26, 50)],
+]);
