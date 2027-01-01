@@ -34,5 +34,7 @@ class DatabaseSeeder extends Seeder
 
         // Unreviewed sample lessons so the public pages have something to show locally.
         $this->call(DemoContentSeeder::class);
+        // The rest of N5 (lessons 1–25) from database/content/n5, also unreviewed.
+        $this->call(N5CurriculumSeeder::class);
     }
 }

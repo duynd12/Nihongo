@@ -11,10 +11,10 @@ Cập nhật: 2026-12-31. Kế hoạch gốc: [architecture-proposal.md](archite
 | 3b. Media, so sánh, diff   | Xong, đã push                  |                    |
 | 4. Bài tập                 | Xong, đã push                  |                    |
 | 5. Từ vựng + SRS           | Xong, đã push                  |                    |
-| 6. Tiến độ học             | Chưa làm                       |                    |
+| 6. Tiến độ học             | Xong, chưa commit              |                    |
 | 7. Hoàn thiện + ra mắt     | Chưa làm                       |                    |
 
-Lần chạy kiểm tra gần nhất (Phase 5): **285 test Pest, 98 test Vitest**, PHPStan, Pint, `vp check`,
+Lần chạy kiểm tra gần nhất (Phase 6): **297 test Pest, 101 test Vitest**, PHPStan, Pint, `vp check`,
 vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng trình duyệt thật (Edge headless).
 
 ---
@@ -168,6 +168,47 @@ vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng
 - **Test mới:** 22 test thuật toán (khoảng cách, quên, giới hạn độ dễ, fuzz, ngày học theo múi giờ),
   21 test tích hợp (thêm từ, hàng đợi, giới hạn từ mới, chấm trùng, quyền riêng tư, luyện tập), 6 test frontend.
 
+### Phase 6: Tiến độ học
+
+- **Bảng mới:** `user_lesson_progress`, `user_grammar_progress`, `daily_activity` (mỗi người một dòng mỗi ngày học),
+  thêm cột `suspended_at` cho thẻ ôn tập.
+- **Ghi tự động** (chỉ học viên đã đăng nhập, khách không để lại gì): mở bài học, xem trang ngữ pháp, mỗi câu trả lời
+  bài tập (tính đúng/sai cho mẫu ngữ pháp của câu, nếu không có thì của bài tập), mỗi lần chấm thẻ ôn tập.
+  Mỗi lần ghi là **một câu upsert**, hai request cùng lúc không làm mất số đếm.
+- **Nút "Đánh dấu đã học xong"** cuối trang bài học (bấm lại để bỏ). Chỉ lần đầu mới cộng vào hoạt động trong ngày.
+- **Chuỗi ngày học:** ngày học tính theo giờ Việt Nam, **đổi ngày lúc 04:00** (giống SRS). Chưa học hôm nay thì chuỗi
+  vẫn còn đến hết ngày. Có kỷ lục chuỗi dài nhất. Mọi hoạt động đều tính: ôn thẻ, trả lời bài tập, xem ngữ pháp, học xong bài.
+- **Chủ đề yếu:** mẫu ngữ pháp có **từ 3 câu trả lời và đúng dưới 70%**, xếp yếu nhất lên đầu, kèm link ôn lại.
+  Mẫu bị gỡ xuất bản tự biến mất khỏi danh sách.
+- **Góc học tập (`/dashboard`):** chuỗi ngày + 7 ngày gần nhất, số thẻ cần ôn, số từ đã thuộc, **bài nên học tiếp**
+  (bài đang học dở gần nhất, nếu không thì bài đầu tiên chưa xong), chủ đề yếu, bài tập gần đây.
+- **Trang Tiến độ (`/tien-do`):** bản đồ hoạt động 12 tuần, từng bài học (trạng thái, số từ đang ôn/đã thuộc),
+  ngữ pháp kèm tỉ lệ đúng, lịch sử bài tập. Có link trong menu trên và sidebar.
+- **"Bỏ khỏi ôn tập"** ở trang từ và ngay trong phiên ôn. Thẻ được **tạm dừng chứ không xoá**: thêm lại thì giữ nguyên tiến độ cũ.
+  Thẻ đã bỏ không chấm được.
+- **Sửa:** "từ đã thuộc" trước đây đếm thẻ (một từ có 2 thẻ); giờ đếm theo từ.
+- **Test mới:** 6 test chuỗi ngày/ngày học (qua 04:00, cuối tháng, ngày tương lai), 6 test tích hợp (ghi tiến độ,
+  bài tiếp theo, chủ đề yếu, bỏ/thêm lại từ, quyền riêng tư), 3 test frontend.
+- **Tài khoản demo local:** `hocvien@example.test` / `password` (học viên).
+
+### Nội dung N5 đầy đủ (đang làm, tạm hoãn Phase 7)
+
+Bạn chọn: **ngữ pháp viết đầy đủ** (7 mục bắt buộc, 3–5 ví dụ, lỗi hay gặp), **từ vựng đủ theo bài**, **kanji N5 có cả CMS**.
+
+- **Cách làm:** mỗi bài một tệp `database/content/n5/bai-XX.php` (định dạng ghi ở đầu `bai-01.php`), nạp bằng
+  `N5CurriculumSeeder` (chạy sau `DemoContentSeeder`). Chạy lại nhiều lần không bị trùng.
+- **Test tự kiểm tra mọi tệp** (`tests/Feature/Content/N5CurriculumTest.php`): furigana hợp lệ, đủ mục bắt buộc,
+  từ 3 ví dụ và 1 lỗi sai trở lên, động từ có nhóm, slug không trùng, mọi trang bài và trang ngữ pháp mở được.
+- **Đã xong:** bài 1 (thêm ですか, も, の), bài 2 (これ/この, A hay B, の thay danh từ), bài 3 (ここ, vị trí, いくら),
+  bài 4 (giờ, thể ます 4 dạng, に thời điểm, から～まで, と "và"), bài 5 (へ, どこも, で phương tiện, と "cùng với",
+  いつ + ngày tháng), bài 6 (を, で nơi hành động, Vませんか, Vましょう), bài 7 (で công cụ, あげます, もらいます, もう Vました),
+  bài 8 (tính từ い/な, phủ định, とても/あまり, どう/どんな, が "nhưng"), bài 9 (が すき/わかります/あります, mức độ, から, どうして),
+  bài 10 (あります/います, vị trí, や～など), bài 11 (từ đếm, vị trí số lượng, khoảng thời gian, かかります/ぐらい, tần suất ～に～回,
+  だけ): **53 mẫu ngữ pháp, 532 từ**.
+- **Còn lại:** bài 12–25 (bài 16 và 24 đã có một phần từ bản demo), rồi kanji N5 (bảng dữ liệu, trang `/kanji`, CMS).
+  Mỗi phiên làm khoảng 3–4 bài.
+- Như nội dung demo: **chưa được giáo viên duyệt**, chỉ dùng ở local. Câu ví dụ do mình tự viết, không chép giáo trình.
+
 ---
 
 ## Chưa làm
@@ -189,9 +230,8 @@ vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng
 - [ ] Sửa mô tả/nguồn/giấy phép của media đã tải, và xoá media không còn dùng.
 - [ ] Chưa có tệp âm thanh hay ảnh thật nào: cần **tự thu âm hoặc dùng nguồn có giấy phép**.
 
-### Phase 6–7 (bước tiếp theo: Phase 6)
+### Phase 7 (bước tiếp theo)
 
-- [ ] **6. Tiến độ học:** bài đã học, ngữ pháp đã xem, từ đã thuộc, chuỗi ngày học, chủ đề yếu, dashboard.
 - [ ] **7. Hoàn thiện:**
     - Content-Security-Policy. Cần biên dịch trước bộ kiểm tra Ajv để không phải cho phép `unsafe-eval`.
     - Dockerfile production, hiệu năng, trang lỗi, giám sát, sao lưu.
@@ -201,13 +241,15 @@ vue-tsc, `build:ssr` và migration rollback đều đạt. Đã xem thử bằng
 
 - **Luyện từ vựng** chấm ngay trên trình duyệt (đáp án đi kèm câu hỏi), vì từ vựng vốn đã công khai và
   không lưu gì. Phần có lưu (ôn tập) chấm ở server.
-- **Chưa có nút "Bỏ khỏi ôn tập"** hay tạm ngưng một từ. Nên làm ở Phase 6 cùng trang tiến độ.
+- **Múi giờ** của ngày học và chuỗi ngày là chung cho mọi người (`config/srs.php`), chưa có cài đặt múi giờ riêng
+  cho từng người như kế hoạch. Đủ cho người học ở Việt Nam.
+- **Chủ đề yếu** tính trên toàn bộ lịch sử trả lời, nên một mẫu đã yếu cần trả lời đúng nhiều lần mới hết yếu.
 - **Trạng thái "đã thuộc"** không lưu riêng: là thẻ đang ôn có khoảng cách từ 21 ngày.
 - Chế độ điền câu chỉ khớp đúng cách viết trong từ điển (thể ます), nên câu dùng thể khác của từ sẽ không được chọn.
 
 - **API bài tập:** kế hoạch là `/api/v1` với Sanctum. Thực tế là route JSON dùng phiên đăng nhập + CSRF của web
   (`/bai-tap/{slug}/kiem-tra`, `/luot-lam/{id}/...`), an toàn như nhau cho web. Sanctum để khi có app mobile.
-- **Chủ đề yếu và tiến độ** từ kết quả bài tập: dữ liệu đã lưu (mỗi câu gắn ngữ pháp), phần thống kê làm ở Phase 6.
+- **Câu trả lời trước Phase 6** không được tính vào chủ đề yếu (chỉ tính từ khi có bảng tiến độ).
 - **Dịch sang tiếng Việt** chỉ chấm theo danh sách câu được chấp nhận, nên câu dịch đúng nhưng khác chữ có thể bị chấm sai.
   Nên ưu tiên dịch Việt → Nhật, hoặc liệt kê nhiều cách dịch.
 
