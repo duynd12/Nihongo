@@ -13,7 +13,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import PasskeyVerify from '@/components/PasskeyVerify.vue';
 
 defineOptions({
     layout: {
@@ -39,11 +38,10 @@ defineProps<{
         {{ status }}
     </div>
 
-    <div class="grid gap-3">
-        <GoogleButton v-if="canUseGoogle" label="Đăng nhập bằng Google" />
-        <PasskeyVerify hide-separator />
-    </div>
-    <AuthDivider class="my-6">hoặc dùng email</AuthDivider>
+    <template v-if="canUseGoogle">
+        <GoogleButton label="Đăng nhập bằng Google" />
+        <AuthDivider class="my-6">hoặc dùng email</AuthDivider>
+    </template>
 
     <Form
         v-bind="store.form()"
