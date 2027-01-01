@@ -28,6 +28,10 @@ MySQL, Redis và container sao lưu. Cấu hình nằm ở `docker-compose.prod.
     dc exec app php artisan db:seed --force --class=DemoContentSeeder
     dc exec app php artisan db:seed --force --class=N5CurriculumSeeder
     dc exec app php artisan db:seed --force --class=N5KanjiSeeder
+    dc exec app php artisan db:seed --force --class=N4CurriculumSeeder
+    dc exec app php artisan db:seed --force --class=N4KanjiSeeder
+    dc exec app php artisan db:seed --force --class=N4DiagramSeeder
+    dc exec app php artisan db:seed --force --class=N4ExerciseSeeder
     ```
 
     Không chạy `db:seed` không kèm `--class` với `APP_ENV=local`: nó tạo tài khoản mẫu có mật khẩu `password`.
@@ -36,6 +40,7 @@ MySQL, Redis và container sao lưu. Cấu hình nằm ở `docker-compose.prod.
     ```sh
     dc --profile audio up -d voicevox
     dc exec app php artisan audio:generate n5
+    dc exec app php artisan audio:generate n4
     dc --profile audio stop voicevox
     ```
     Lệnh chỉ bù phần còn thiếu nên chạy lại được. Giấy phép giọng đọc yêu cầu giữ dòng ghi nguồn ở chân trang.
