@@ -247,6 +247,15 @@ Bạn chọn: **ngữ pháp viết đầy đủ** (7 mục bắt buộc, 3–5 v
 - **Đã thử trên máy:** deploy, trang công khai và `/admin` không lỗi CSP trong Chrome, sao lưu rồi khôi phục,
   tắt Redis (`/up` trả 500), tắt SSR (trang vẫn chạy). **Chưa thử** trên VPS thật, với tên miền và email thật.
 
+### Âm thanh, luyện nghe và phát âm (N5, 2027-01-01)
+
+- **Giọng đọc:** `php artisan audio:generate n5` tạo MP3 cho từ và câu ví dụ bằng VOICEVOX (chạy trên máy, không gửi dữ liệu đi đâu).
+  Câu hỏi – đáp có hai giọng. Máy đọc khác furigana của mình thì **không lưu** và báo ra. Bắt buộc ghi nguồn giọng ở chân trang.
+- **Luyện nghe** (mỗi bài): nghe chọn từ, nghe chọn nghĩa, nghe câu, nghe và viết lại (kana hoặc romaji).
+- **Luyện phát âm:** nghe mẫu (thường, chậm), thu âm, nghe lại rồi tự so sánh. Bản thu chỉ nằm trên máy người học.
+- **Trọng âm** do máy ước lượng, **cần giáo viên duyệt**. Sửa trong CMS thì lệnh trên không ghi đè.
+- Chạy lại seeder nội dung sẽ tạo lại câu ví dụ và làm mất liên kết âm thanh: chạy lại lệnh trên để gắn lại (rất nhanh).
+
 ---
 
 ## Chưa làm

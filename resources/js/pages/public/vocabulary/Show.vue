@@ -3,6 +3,8 @@ import { Link } from '@inertiajs/vue3';
 import AudioButton from '@/components/japanese/AudioButton.vue';
 import ExampleSentence from '@/components/japanese/ExampleSentence.vue';
 import JaText from '@/components/japanese/JaText.vue';
+import PitchAccent from '@/components/japanese/PitchAccent.vue';
+import SpeakPractice from '@/components/practice/SpeakPractice.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import VocabularyList from '@/components/public/VocabularyList.vue';
 import AddToReview from '@/components/srs/AddToReview.vue';
@@ -50,6 +52,12 @@ defineProps<{ word: VocabularyDetail; review: DeckStatus | null; seo: Seo }>();
                             :src="word.audio.url"
                             label="Nghe cách đọc"
                         />
+                        <AudioButton
+                            v-if="word.audio"
+                            :src="word.audio.url"
+                            slow
+                            label="Nghe chậm"
+                        />
                     </p>
                 </div>
                 <img
@@ -96,6 +104,16 @@ defineProps<{ word: VocabularyDetail; review: DeckStatus | null; seo: Seo }>();
         >
             <b>Lưu ý:</b> <JaText :text="word.note_vi" lang="vi" />
         </p>
+
+        <section v-if="word.audio" class="mt-8">
+            <h2 class="text-xl font-bold">Luyện phát âm</h2>
+            <PitchAccent
+                :kana="word.hiragana ?? word.katakana ?? ''"
+                :accent="word.pitch_accent"
+                class="mt-3"
+            />
+            <SpeakPractice :sample-url="word.audio.url" class="mt-4" />
+        </section>
 
         <section v-if="word.examples.length > 0" class="mt-8">
             <h2 class="text-xl font-bold">Câu ví dụ</h2>

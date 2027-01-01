@@ -125,6 +125,20 @@ docker compose exec app php artisan user:role you@example.com admin
 - **Audit:** `AuditLogger` writes `audit_logs` for every workflow step and role change; the
   model refuses updates and deletes.
 
+## Audio
+
+Words and example sentences get speech from a local [VOICEVOX](https://voicevox.hiroshiba.jp/) engine:
+
+```bash
+docker compose --profile audio up -d voicevox
+docker compose exec app php artisan audio:generate n5
+```
+
+The command only fills gaps (never replaces audio or accents set in the CMS) and skips any text the
+engine reads differently from our furigana. Run it again after the content seeders. The dev image
+needs `lame` (rebuild it with `docker compose build app`). The voices must be credited: keep the
+line in the public footer.
+
 ## Roles
 
 Guest (not signed in) → **student** (default on registration) → **editor** → **admin**.

@@ -135,7 +135,7 @@ final class PublishedCurriculum
                 ->with([
                     'level',
                     'grammarPoints' => fn ($q) => $q->published(),
-                    'vocabulary' => fn ($q) => $q->published(),
+                    'vocabulary' => fn ($q) => $q->published()->with('audio'),
                 ])
                 ->first();
 

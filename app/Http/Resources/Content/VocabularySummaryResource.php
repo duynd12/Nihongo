@@ -23,6 +23,7 @@ class VocabularySummaryResource extends JsonResource
             'meaning_vi' => $this->meaning_vi,
             'word_type' => $this->word_type->value,
             'word_type_label' => $this->word_type->label(),
+            'audio' => $this->publicAudio(),
             'url' => route('vocabulary.show', $this->slug),
         ];
     }

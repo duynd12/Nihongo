@@ -115,3 +115,36 @@ it('is not found for hidden lessons or lessons without words', function () {
     $lesson->forceFill(['status' => ContentStatus::Draft])->save();
     $this->get(practiceUrl($lesson))->assertNotFound();
 });
+
+it('offers listening and speaking for recorded words and sentences', function () {
+    $lesson = practiceLesson();
+    $audio = MediaAsset::query()->forceCreate([
+        'kind' => 'audio', 'disk' => 'public', 'path' => 'media/a.mp3', 'mime_type' => 'audio/mpeg',
+        'size_bytes' => 10, 'checksum_sha256' => str_repeat('a', 64),
+    ]);
+    Vocabulary::query()->update(['audio_asset_id' => $audio->id]);
+    $word = Vocabulary::where('slug', 'taberu')->first();
+    $word->examples()->update(['audio_asset_id' => $audio->id]);
+    $word->examples()->create(['sentence_ja' => '{水|みず}を {飲|の}む。', 'translation_vi' => 'Uống nước.', 'audio_asset_id' => $audio->id, 'sort_order' => 2]);
+    $word->examples()->create(['sentence_ja' => 'まだです。', 'translation_vi' => 'Chưa.', 'sort_order' => 3]);
+
+    $this->get(practiceUrl($lesson, 'nghe-nghia'))->assertInertia(fn (Assert $page) => $page
+        ->where('groups', fn ($groups) => collect($groups)->pluck('value')->all() === ['tu-vung', 'nghe', 'phat-am'])
+        ->where('items.0.prompt.kind', 'audio')
+        ->has('items.0.options.0.meaning_vi'));
+
+    // Sentences without a recording are left out.
+    $this->get(practiceUrl($lesson, 'nghe-cau'))->assertInertia(function (Assert $page) {
+        $items = $page->toArray()['props']['items'];
+        expect($items)->toHaveCount(2);
+        foreach ($items as $item) {
+            expect($item['word'])->toBeNull()
+                ->and($item['options'][$item['answer']]['meaning_vi'])->toBe($item['sentence']['translation_vi']);
+        }
+    });
+
+    foreach (['nghe-viet' => 'dictation', 'phat-am' => 'speak', 'phat-am-cau' => 'speak'] as $mode => $kind) {
+        $this->get(practiceUrl($lesson, $mode))->assertInertia(fn (Assert $page) => $page
+            ->where('mode', $mode)->where('items.0.prompt.kind', $kind)->where('items.0.options', []));
+    }
+});

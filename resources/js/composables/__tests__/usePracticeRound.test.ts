@@ -14,9 +14,11 @@ function item(key: string, answer: number | null): PracticeItem {
             meaning_vi: key,
             word_type: 'noun',
             word_type_label: 'Danh từ',
+            pitch_accent: null,
             url: `/tu-vung/${key}`,
             audio: null,
         },
+        sentence: null,
         prompt: { kind: 'word', kanji: null, kana: 'ことば' },
         options:
             answer === null ? [] : [{ meaning_vi: 'a' }, { meaning_vi: 'b' }],
@@ -56,5 +58,23 @@ describe('usePracticeRound', () => {
         expect(round.finished.value).toBe(true);
         expect(round.remembered.value).toBe(1);
         expect(round.toRetry.value.map((i) => i.key)).toEqual(['b']);
+    });
+});
+
+describe('typed answers', () => {
+    it('counts the first judgement and resets for the next item', () => {
+        const round = usePracticeRound([item('a', null), item('b', null)]);
+
+        round.answerTyped(false);
+        round.answerTyped(true); // ignored: already answered
+        expect(round.answered.value).toBe(true);
+        expect(round.isCorrect.value).toBe(false);
+
+        round.next();
+        expect(round.answered.value).toBe(false);
+        round.answerTyped(true);
+        expect(round.isCorrect.value).toBe(true);
+        expect(round.correct.value).toBe(1);
+        expect(round.toRetry.value.map((i) => i.key)).toEqual(['a']);
     });
 });

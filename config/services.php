@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    // Local speech engine for `php artisan audio:generate` (Compose profile "audio").
+    'voicevox' => [
+        'url' => env('VOICEVOX_URL', 'http://voicevox:50021'),
+    ],
+
     // Google Cloud Console → Credentials → OAuth client (Web application).
     // Authorized redirect URI: {APP_URL}/auth/google/callback
     'google' => [

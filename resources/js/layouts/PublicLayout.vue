@@ -227,6 +227,8 @@ const isActive = (href: string) => {
                     Nihongo Visual tự biên soạn; đây không phải sản phẩm chính
                     thức của nhà xuất bản.
                 </p>
+                <!-- Required by the licence of the voices (App\Domain\Speech\Voicevox). -->
+                <p>Giọng đọc: VOICEVOX:四国めたん, VOICEVOX:九州そら.</p>
             </div>
         </footer>
     </div>

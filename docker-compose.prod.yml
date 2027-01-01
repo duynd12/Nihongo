@@ -84,6 +84,12 @@ services:
         restart: unless-stopped
         logging: *logging
 
+    # Japanese speech for `php artisan audio:generate`. Starts only when asked for:
+    # dc --profile audio up -d voicevox
+    voicevox:
+        image: voicevox/voicevox_engine:cpu-latest
+        profiles: [audio]
+
     mysql:
         image: mysql:8.4
         environment:

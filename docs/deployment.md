@@ -32,6 +32,14 @@ MySQL, Redis và container sao lưu. Cấu hình nằm ở `docker-compose.prod.
 
     Không chạy `db:seed` không kèm `--class` với `APP_ENV=local`: nó tạo tài khoản mẫu có mật khẩu `password`.
 
+7. Tạo âm thanh (sau khi nạp nội dung, mỗi cấp độ khoảng 1 giờ trên CPU). Engine cần khoảng 2 GB RAM, chạy xong thì tắt:
+    ```sh
+    dc --profile audio up -d voicevox
+    dc exec app php artisan audio:generate n5
+    dc --profile audio stop voicevox
+    ```
+    Lệnh chỉ bù phần còn thiếu nên chạy lại được. Giấy phép giọng đọc yêu cầu giữ dòng ghi nguồn ở chân trang.
+
 ## Cập nhật phiên bản
 
 ```sh

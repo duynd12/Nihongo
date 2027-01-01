@@ -157,6 +157,8 @@ export type VocabularySummary = {
     meaning_vi: string;
     word_type: string;
     word_type_label: string;
+    /** Null when there is no recording; absent where the page does not load audio. */
+    audio?: MediaRef | null;
     url: string;
 };
 

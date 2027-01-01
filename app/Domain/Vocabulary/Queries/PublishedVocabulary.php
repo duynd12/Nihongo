@@ -32,6 +32,7 @@ final class PublishedVocabulary
                 ->orderBy('vocabulary.sort_order')
                 ->orderBy('vocabulary.id')
                 ->select('vocabulary.*')
+                ->with('audio')
                 ->paginate(self::PER_PAGE, page: $page);
 
             return [
@@ -55,7 +56,7 @@ final class PublishedVocabulary
                 ->where('slug', $slug)
                 ->with([
                     'level', 'lesson', 'examples.audio', 'audio', 'image',
-                    'relatedWords' => fn ($q) => $q->tap(fn (Builder $b) => PublicVisibility::vocabulary($b)),
+                    'relatedWords' => fn ($q) => $q->with('audio')->tap(fn (Builder $b) => PublicVisibility::vocabulary($b)),
                 ])
                 ->first();
 

@@ -63,6 +63,7 @@ final class PublishedKanji
             $vocabulary = Vocabulary::query()
                 ->tap(fn (Builder $q) => PublicVisibility::vocabulary($q))
                 ->where('kanji', 'like', "%{$kanji->character}%")
+                ->with('audio')
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->limit(self::VOCABULARY_LIMIT)

@@ -5,6 +5,8 @@ import {
     ChevronLeft,
     ChevronRight,
     Dumbbell,
+    Headphones,
+    Mic,
     PencilLine,
     Shapes,
 } from '@lucide/vue';
@@ -97,6 +99,37 @@ defineProps<{
                 >
                     <Dumbbell class="size-4" aria-hidden="true" />
                     Luyện từ vựng bài này
+                </Link>
+            </div>
+            <div
+                v-if="practice_url && vocabulary.some((word) => word.audio)"
+                class="mt-3 grid gap-3 sm:grid-cols-2"
+            >
+                <Link
+                    :href="`${practice_url}?che-do=nghe`"
+                    class="flex items-center gap-4 rounded-2xl bg-hero p-5 text-hero-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                    <Headphones class="size-8 shrink-0" aria-hidden="true" />
+                    <span>
+                        <span class="block text-lg font-bold">Luyện nghe</span>
+                        <span class="text-hero-foreground/80"
+                            >Nghe từ, nghe câu và chép lại</span
+                        >
+                    </span>
+                </Link>
+                <Link
+                    :href="`${practice_url}?che-do=phat-am`"
+                    class="flex items-center gap-4 rounded-2xl bg-hero p-5 text-hero-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                    <Mic class="size-8 shrink-0" aria-hidden="true" />
+                    <span>
+                        <span class="block text-lg font-bold"
+                            >Luyện phát âm</span
+                        >
+                        <span class="text-hero-foreground/80"
+                            >Thu âm giọng mình, so với giọng mẫu</span
+                        >
+                    </span>
                 </Link>
             </div>
             <VocabularyList :words="vocabulary" class="mt-5" />

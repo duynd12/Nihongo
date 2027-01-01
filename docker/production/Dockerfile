@@ -6,7 +6,8 @@
 
 FROM php:8.4-fpm-bookworm AS base
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions pdo_mysql redis intl gd zip bcmath pcntl opcache exif
+RUN install-php-extensions pdo_mysql redis intl gd zip bcmath pcntl opcache exif \
+    && apt-get update && apt-get install -y --no-install-recommends lame && rm -rf /var/lib/apt/lists/*
 WORKDIR /var/www/html
 
 # PHP and Node together: the Vite build calls `php artisan` (Wayfinder).

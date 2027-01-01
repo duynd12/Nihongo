@@ -8,6 +8,8 @@ import type { PracticeItem } from '@/types/srs';
 export function usePracticeRound(items: PracticeItem[]) {
     const index = ref(0);
     const chosen = ref<number | null>(null);
+    // Typed answers (dictation) are judged by the page, not by an option number.
+    const typedResult = ref<boolean | null>(null);
     const correct = ref(0);
     // Flashcards: the learner says whether they remembered.
     const flipped = ref(false);
@@ -16,9 +18,13 @@ export function usePracticeRound(items: PracticeItem[]) {
 
     const current = computed(() => items[index.value] ?? null);
     const finished = computed(() => index.value >= items.length);
-    const answered = computed(() => chosen.value !== null);
+    const answered = computed(
+        () => chosen.value !== null || typedResult.value !== null,
+    );
     const isCorrect = computed(
-        () => answered.value && chosen.value === current.value?.answer,
+        () =>
+            typedResult.value ??
+            (answered.value && chosen.value === current.value?.answer),
     );
 
     function choose(option: number) {
@@ -28,6 +34,19 @@ export function usePracticeRound(items: PracticeItem[]) {
 
         chosen.value = option;
         if (option === current.value.answer) {
+            correct.value++;
+        } else {
+            toRetry.value.push(current.value);
+        }
+    }
+
+    function answerTyped(right: boolean) {
+        if (answered.value || !current.value) {
+            return;
+        }
+
+        typedResult.value = right;
+        if (right) {
             correct.value++;
         } else {
             toRetry.value.push(current.value);
@@ -54,6 +73,7 @@ export function usePracticeRound(items: PracticeItem[]) {
     function next() {
         index.value++;
         chosen.value = null;
+        typedResult.value = null;
         flipped.value = false;
     }
 
@@ -70,6 +90,7 @@ export function usePracticeRound(items: PracticeItem[]) {
         finished,
         total: items.length,
         choose,
+        answerTyped,
         flip,
         selfGrade,
         next,

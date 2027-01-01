@@ -96,6 +96,12 @@ services:
             retries: 20
         restart: unless-stopped
 
+    # Japanese speech for `php artisan audio:generate`. Starts only when asked for:
+    # docker compose --profile audio up -d voicevox
+    voicevox:
+        image: voicevox/voicevox_engine:cpu-latest
+        profiles: [audio]
+
     mailpit:
         image: axllent/mailpit:latest
         ports:

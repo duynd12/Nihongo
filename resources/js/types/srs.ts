@@ -1,4 +1,4 @@
-import type { MediaRef, VocabularySummary } from '@/types/content';
+import type { Example, MediaRef, VocabularySummary } from '@/types/content';
 
 export type RatingValue = 'again' | 'hard' | 'good' | 'easy';
 
@@ -50,12 +50,14 @@ export type PracticeModeOption = {
     label: string;
     description: string;
     count: number;
+    /** Value of the practice tab it belongs to. */
+    group: string;
 };
 
 export type PracticePrompt =
     | { kind: 'word'; kanji: string | null; kana: string }
     | { kind: 'meaning'; meaning_vi: string }
-    | { kind: 'audio'; audio_url: string | null }
+    | { kind: 'audio' | 'dictation' | 'speak'; audio_url: string }
     | { kind: 'image'; image: MediaRef }
     | {
           kind: 'sentence';
@@ -70,7 +72,9 @@ export type PracticeOption =
 
 export type PracticeItem = {
     key: string;
-    word: VocabularySummary & { audio: MediaRef | null };
+    /** Exactly one of word and sentence is set. */
+    word: (VocabularySummary & { pitch_accent: string | null }) | null;
+    sentence: Example | null;
     prompt: PracticePrompt;
     options: PracticeOption[];
     answer: number | null;

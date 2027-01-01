@@ -24,7 +24,7 @@ final class SecurityHeaders
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('X-Frame-Options', 'SAMEORIGIN');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+        $headers->set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=()');
 
         // Laravel's debug error page (never shown in production) relies on its own inline scripts.
         if (! (config('app.debug') && $response->isServerError())) {
@@ -50,7 +50,7 @@ final class SecurityHeaders
             trim("style-src 'self' 'unsafe-inline' {$dev}"),
             trim("img-src 'self' data: blob: {$dev}"),
             trim("font-src 'self' data: {$dev}"),
-            "media-src 'self'",
+            "media-src 'self' blob:",
             trim("connect-src 'self' {$dev} ".str_replace('http', 'ws', $dev)),
             "object-src 'none'",
             "base-uri 'self'",

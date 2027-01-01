@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Vocabulary\Practice;
 
 use App\Domain\Curriculum\Models\Lesson;
+use App\Domain\Grammar\Models\GrammarExample;
+use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Shared\Furigana\FuriganaParser;
 use App\Domain\Shared\Queries\PublicVisibility;
 use App\Domain\Vocabulary\Models\Vocabulary;
@@ -22,7 +24,8 @@ use Random\Randomizer;
  *
  * Wrong options come from the same level, preferring the same word type, and never
  * repeat the correct meaning or spelling. A mode is offered only when enough words have
- * what it needs (audio, an image, an example sentence containing the word).
+ * what it needs (audio, an image, an example sentence containing the word). Sentence modes
+ * use the recorded example sentences of the lesson's words and grammar.
  */
 final readonly class PracticeRound
 {
@@ -38,25 +41,53 @@ final readonly class PracticeRound
         return Vocabulary::query()
             ->tap(fn (Builder $q) => PublicVisibility::vocabulary($q))
             ->where('lesson_id', $lesson->id)
-            ->with(['audio', 'image', 'examples'])
+            ->with(['audio', 'image', 'examples.audio'])
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
     }
 
     /**
+     * Recorded example sentences of the lesson, each once.
+     *
      * @param  Collection<int, Vocabulary>  $words
-     * @return list<array{value: string, label: string, description: string, count: int}>
+     * @return list<VocabularyExample|GrammarExample>
      */
-    public function availableModes(Collection $words, int $poolSize): array
+    public function sentences(Lesson $lesson, Collection $words): array
+    {
+        $grammar = GrammarPoint::query()
+            ->tap(fn (Builder $q) => PublicVisibility::grammar($q))
+            ->where('lesson_id', $lesson->id)
+            ->with('examples.audio')
+            ->orderBy('sort_order')
+            ->get();
+
+        $recorded = [];
+        foreach ([...$grammar, ...$words] as $owner) {
+            foreach ($owner->examples as $example) {
+                if ($example->audio !== null) {
+                    $recorded[$example->sentence_ja] ??= $example;
+                }
+            }
+        }
+
+        return array_values($recorded);
+    }
+
+    /**
+     * @param  Collection<int, Vocabulary>  $words
+     * @param  list<VocabularyExample|GrammarExample>  $sentences
+     * @return list<array{value: string, label: string, description: string, count: int, group: string}>
+     */
+    public function availableModes(Collection $words, int $poolSize, array $sentences = []): array
     {
         $modes = [];
         foreach (PracticeMode::cases() as $mode) {
-            $count = $this->eligible($mode, $words)->count();
-            $needsOptions = $mode !== PracticeMode::Flashcard;
+            $count = $mode->usesSentences() ? count($sentences) : $this->eligible($mode, $words)->count();
+            $choices = $mode->usesSentences() ? count($sentences) : $poolSize;
 
-            if ($count > 0 && (! $needsOptions || $poolSize >= 2)) {
-                $modes[] = ['value' => $mode->value, 'label' => $mode->label(), 'description' => $mode->description(), 'count' => $count];
+            if ($count > 0 && (! $mode->needsOptions() || $choices >= 2)) {
+                $modes[] = ['value' => $mode->value, 'label' => $mode->label(), 'description' => $mode->description(), 'count' => $count, 'group' => $mode->group()->value];
             }
         }
 
@@ -75,11 +106,19 @@ final readonly class PracticeRound
     /**
      * @param  Collection<int, Vocabulary>  $words
      * @param  Collection<int, Vocabulary>  $pool
+     * @param  list<VocabularyExample|GrammarExample>  $sentences
      * @return list<array<string, mixed>>
      */
-    public function build(PracticeMode $mode, Collection $words, Collection $pool, int $seed): array
+    public function build(PracticeMode $mode, Collection $words, Collection $pool, int $seed, array $sentences = []): array
     {
         $random = new Randomizer(new Mt19937($seed));
+        if ($mode->usesSentences()) {
+            return array_map(
+                fn (VocabularyExample|GrammarExample $sentence) => $this->sentenceItem($mode, $sentence, $sentences, $random),
+                array_slice($random->shuffleArray($sentences), 0, self::MAX_ITEMS),
+            );
+        }
+
         $chosen = $this->eligible($mode, $words)->values()->all();
         $chosen = array_slice($random->shuffleArray($chosen), 0, self::MAX_ITEMS);
 
@@ -93,7 +132,7 @@ final readonly class PracticeRound
     private function eligible(PracticeMode $mode, Collection $words): Collection
     {
         return $words->filter(fn (Vocabulary $word) => match ($mode) {
-            PracticeMode::Audio => $word->audio !== null,
+            PracticeMode::Audio, PracticeMode::AudioMeaning, PracticeMode::Dictation, PracticeMode::SpeakWord => $word->audio !== null,
             PracticeMode::Image => $word->image !== null,
             PracticeMode::Sentence => $this->sentenceFor($word) !== null,
             default => true,
@@ -110,16 +149,17 @@ final readonly class PracticeRound
             'key' => $word->slug,
             'word' => [
                 ...VocabularySummaryResource::make($word)->resolve(),
-                'audio' => $word->publicAudio(),
+                'pitch_accent' => $word->pitch_accent,
             ],
+            'sentence' => null,
             'prompt' => $this->prompt($mode, $word),
         ];
 
-        if ($mode === PracticeMode::Flashcard) {
+        if (! $mode->needsOptions()) {
             return [...$item, 'options' => [], 'answer' => null];
         }
 
-        $byMeaning = $mode === PracticeMode::JapaneseToVietnamese;
+        $byMeaning = in_array($mode, [PracticeMode::JapaneseToVietnamese, PracticeMode::AudioMeaning], true);
         $distractors = $this->distractors($word, $pool, $byMeaning, $random);
         $options = $random->shuffleArray([$word, ...$distractors]);
 
@@ -132,6 +172,41 @@ final readonly class PracticeRound
         ];
     }
 
+    /**
+     * @param  list<VocabularyExample|GrammarExample>  $all
+     * @return array<string, mixed>
+     */
+    private function sentenceItem(PracticeMode $mode, VocabularyExample|GrammarExample $sentence, array $all, Randomizer $random): array
+    {
+        $item = [
+            'key' => $sentence->getTable().'-'.$sentence->id,
+            'word' => null,
+            'sentence' => [
+                'sentence_ja' => $sentence->sentence_ja,
+                'romaji' => $sentence->romaji,
+                'translation_vi' => $sentence->translation_vi,
+                'audio' => $sentence->publicAudio(),
+            ],
+            'prompt' => ['kind' => $mode === PracticeMode::SpeakSentence ? 'speak' : 'audio', 'audio_url' => $sentence->audio?->url()],
+        ];
+
+        if (! $mode->needsOptions()) {
+            return [...$item, 'options' => [], 'answer' => null];
+        }
+
+        $others = array_values(array_unique(array_filter(
+            array_map(fn (VocabularyExample|GrammarExample $other) => $other->translation_vi, $all),
+            fn (string $translation) => $translation !== $sentence->translation_vi,
+        )));
+        $options = $random->shuffleArray([$sentence->translation_vi, ...array_slice($random->shuffleArray($others), 0, self::OPTIONS - 1)]);
+
+        return [
+            ...$item,
+            'options' => array_map(fn (string $translation) => ['meaning_vi' => $translation], $options),
+            'answer' => array_search($sentence->translation_vi, $options, true),
+        ];
+    }
+
     /** @return array<string, mixed> */
     private function prompt(PracticeMode $mode, Vocabulary $word): array
     {
@@ -140,7 +215,9 @@ final readonly class PracticeRound
                 'kind' => 'word', 'kanji' => $word->kanji, 'kana' => $word->kana(),
             ],
             PracticeMode::VietnameseToJapanese => ['kind' => 'meaning', 'meaning_vi' => $word->meaning_vi],
-            PracticeMode::Audio => ['kind' => 'audio', 'audio_url' => $word->audio?->url()],
+            PracticeMode::Audio, PracticeMode::AudioMeaning, PracticeMode::AudioSentence => ['kind' => 'audio', 'audio_url' => $word->audio?->url()],
+            PracticeMode::Dictation => ['kind' => 'dictation', 'audio_url' => $word->audio?->url()],
+            PracticeMode::SpeakWord, PracticeMode::SpeakSentence => ['kind' => 'speak', 'audio_url' => $word->audio?->url()],
             // The image description would give the answer away, so the image gets a neutral label.
             PracticeMode::Image => ['kind' => 'image', 'image' => [...(array) $word->image?->toPublicArray(), 'alt_vi' => 'Hình minh hoạ cho từ cần chọn']],
             PracticeMode::Sentence => ['kind' => 'sentence', ...(array) $this->sentenceFor($word)],
