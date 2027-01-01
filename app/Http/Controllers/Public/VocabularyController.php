@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Curriculum\Queries\PublishedCurriculum;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Shared\Seo\SeoData;
 use App\Domain\Srs\Queries\ReviewDeck;
@@ -15,24 +16,23 @@ use Inertia\Response;
 
 final class VocabularyController extends Controller
 {
-    public function index(Request $request, PublishedVocabulary $vocabulary): Response
+    public function index(Request $request, PublishedVocabulary $vocabulary, PublishedCurriculum $curriculum): Response
     {
+        $list = LevelList::fromRequest($request, $curriculum, 'vocabulary.index', 'vocabulary_count');
         $page = max(1, (int) $request->integer('page', 1));
-        $result = $vocabulary->index($page);
+        $result = $vocabulary->index($list->level['slug'] ?? '', $page);
 
         if ($page > 1 && $page > $result['meta']['last_page']) {
             abort(404);
         }
 
-        $canonical = $page === 1 ? route('vocabulary.index') : route('vocabulary.index', ['page' => $page]);
-
         $seo = SeoData::make(
-            title: 'Từ vựng tiếng Nhật N5'.($page > 1 ? " – trang {$page}" : ''),
-            description: 'Từ vựng tiếng Nhật theo từng bài với hiragana, romaji, nghĩa tiếng Việt và câu ví dụ.',
-            canonical: $canonical,
+            title: trim("Từ vựng tiếng Nhật {$list->code()}").($page > 1 ? " – trang {$page}" : ''),
+            description: trim("Từ vựng tiếng Nhật {$list->code()}").' theo từng bài với hiragana, romaji, nghĩa tiếng Việt và câu ví dụ.',
+            canonical: $list->url($page === 1 ? [] : ['page' => $page]),
         )->breadcrumb('Từ vựng', route('vocabulary.index'));
 
-        return Inertia::render('public/vocabulary/Index', [...$result, 'seo' => $seo->toArray()]);
+        return Inertia::render('public/vocabulary/Index', [...$result, ...$list->props(), 'seo' => $seo->toArray()]);
     }
 
     public function show(Request $request, string $slug, PublishedVocabulary $vocabulary, ReviewDeck $deck): Response

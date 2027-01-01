@@ -1,25 +1,38 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import KanjiReadingsGuide from '@/components/public/KanjiReadingsGuide.vue';
+import LevelSwitcher from '@/components/public/LevelSwitcher.vue';
 import PageHeader from '@/components/public/PageHeader.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
-import type { KanjiGroup, Seo } from '@/types/content';
+import type { KanjiGroup, LevelLink, LevelSummary, Seo } from '@/types/content';
 
-defineProps<{ groups: KanjiGroup[]; total: number; seo: Seo }>();
+defineProps<{
+    groups: KanjiGroup[];
+    total: number;
+    level: LevelSummary | null;
+    levels: LevelLink[];
+    seo: Seo;
+}>();
 </script>
 
 <template>
     <SeoHead :seo="seo" />
 
     <PageHeader
-        eyebrow="Kanji theo chủ đề"
-        title="Kanji N5"
+        :title="level ? `Kanji ${level.code}` : 'Kanji'"
         description="Chọn một chữ để xem âm Hán Việt, cách đọc, mẹo nhớ và từ ví dụ."
     >
         <p v-if="total > 0" class="mt-3 text-sm">
             <b class="text-primary">{{ total }}</b> chữ. JLPT không công bố danh
-            sách chính thức, đây là các chữ thường gặp ở trình độ N5.
+            sách chính thức, đây là các chữ thường gặp ở trình độ
+            {{ level?.code }}.
         </p>
+        <LevelSwitcher
+            :levels="levels"
+            :current="level?.slug ?? null"
+            unit="chữ"
+            class="mt-5"
+        />
     </PageHeader>
 
     <p v-if="total === 0" class="mt-6 text-sm text-muted-foreground">
@@ -27,14 +40,17 @@ defineProps<{ groups: KanjiGroup[]; total: number; seo: Seo }>();
     </p>
 
     <template v-else>
-        <KanjiReadingsGuide open class="mt-6" />
+        <KanjiReadingsGuide
+            :open="level?.slug === levels[0]?.slug"
+            class="mt-6"
+        />
 
         <nav aria-label="Chủ đề" class="mt-6 flex flex-wrap gap-2">
             <a
                 v-for="group in groups"
                 :key="group.topic"
                 :href="`#${group.topic}`"
-                class="rounded-full border bg-card px-3 py-1.5 text-sm font-semibold text-primary hover:border-primary"
+                class="press inline-flex min-h-11 items-center rounded-full border bg-card px-4 text-sm font-semibold text-primary hover:border-primary"
                 >{{ group.label }}</a
             >
         </nav>

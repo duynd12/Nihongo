@@ -4,23 +4,31 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Curriculum\Queries\PublishedCurriculum;
 use App\Domain\Kanji\Queries\PublishedKanji;
 use App\Domain\Shared\Seo\SeoData;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final class KanjiController extends Controller
 {
-    public function index(PublishedKanji $kanji): Response
+    public function index(Request $request, PublishedKanji $kanji, PublishedCurriculum $curriculum): Response
     {
+        $list = LevelList::fromRequest($request, $curriculum, 'kanji.index', 'kanji_count');
+
         $seo = SeoData::make(
-            title: 'Kanji N5 theo chủ đề',
-            description: 'Kanji N5 chia theo chủ đề, có âm Hán Việt, âm on, âm kun, số nét, mẹo nhớ và từ ví dụ.',
-            canonical: route('kanji.index'),
+            title: trim("Kanji {$list->code()}").' theo chủ đề',
+            description: trim("Kanji {$list->code()}").' chia theo chủ đề, có âm Hán Việt, âm on, âm kun, số nét, mẹo nhớ và từ ví dụ.',
+            canonical: $list->url(),
         )->breadcrumb('Kanji', route('kanji.index'));
 
-        return Inertia::render('public/kanji/Index', [...$kanji->index(), 'seo' => $seo->toArray()]);
+        return Inertia::render('public/kanji/Index', [
+            ...($list->level === null ? ['groups' => [], 'total' => 0] : $kanji->index($list->level['slug'])),
+            ...$list->props(),
+            'seo' => $seo->toArray(),
+        ]);
     }
 
     public function show(string $slug, PublishedKanji $kanji): Response

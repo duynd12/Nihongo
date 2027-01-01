@@ -87,7 +87,10 @@ function state(uid: string): 'correct' | 'wrong' | 'chosen' | 'idle' {
                         class="mt-1 block text-sm"
                     >
                         <b class="text-destructive">Vì sao sai:</b>
-                        {{ why(option.uid)?.why_vi }}
+                        <JaText
+                            :text="why(option.uid)?.why_vi ?? ''"
+                            lang="vi"
+                        />
                     </span>
                 </span>
                 <span v-if="state(option.uid) === 'correct'" class="sr-only"

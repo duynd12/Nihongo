@@ -20,11 +20,12 @@ final class PublishedKanji
     private const int VOCABULARY_LIMIT = 12;
 
     /** @return array{groups: list<array{topic: string, label: string, kanji: array<int, mixed>}>, total: int} */
-    public function index(): array
+    public function index(string $level): array
     {
-        return ContentCache::remember('kanji:index', function () {
+        return ContentCache::remember("kanji:index:{$level}", function () use ($level) {
             $all = Kanji::query()
                 ->tap(fn (Builder $q) => PublicVisibility::kanji($q))
+                ->whereRelation('level', 'slug', $level)
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->get();
@@ -68,7 +69,7 @@ final class PublishedKanji
                 ->get();
 
             // Same order as the list page, so "next" walks through it from top to bottom.
-            $order = array_merge(...array_column($this->index()['groups'], 'kanji'));
+            $order = array_merge(...array_column($this->index($kanji->level->slug)['groups'], 'kanji'));
             $position = (int) array_search($slug, array_column($order, 'slug'), true);
 
             return [

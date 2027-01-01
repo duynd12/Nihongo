@@ -157,6 +157,74 @@
     --sidebar-ring: oklch(0.6 0.12 268);
 }
 
+/*
+ * Each level is dyed its own traditional colour: N5 keeps the brand indigo (藍),
+ * N4 is plum (梅紫). Only the brand tokens change, so every component follows; the
+ * vermilion accent, success and diagram colours keep their meaning on all levels.
+ */
+[data-level='n4'] {
+    --primary: oklch(0.46 0.15 335);
+    --primary-foreground: oklch(0.985 0.005 335);
+    --secondary: oklch(0.955 0.022 335);
+    --secondary-foreground: oklch(0.34 0.11 335);
+    --accent: oklch(0.95 0.028 335);
+    --accent-foreground: oklch(0.34 0.11 335);
+    --ring: oklch(0.6 0.14 335);
+    --hero: oklch(0.36 0.125 335);
+    --hero-foreground: oklch(0.985 0.005 335);
+}
+
+[data-level='n5'] {
+    --primary: oklch(0.47 0.17 268);
+    --primary-foreground: oklch(0.985 0.005 268);
+    --secondary: oklch(0.955 0.025 268);
+    --secondary-foreground: oklch(0.32 0.12 268);
+    --accent: oklch(0.95 0.03 268);
+    --accent-foreground: oklch(0.32 0.12 268);
+    --ring: oklch(0.6 0.15 268);
+}
+
+.dark [data-level='n4'] {
+    --primary: oklch(0.76 0.12 335);
+    --primary-foreground: oklch(0.18 0.03 335);
+    --secondary: oklch(0.29 0.05 335);
+    --secondary-foreground: oklch(0.93 0.03 335);
+    --accent: oklch(0.3 0.05 335);
+    --accent-foreground: oklch(0.94 0.02 335);
+    --ring: oklch(0.62 0.11 335);
+    --hero: oklch(0.3 0.09 335);
+    --hero-foreground: oklch(0.97 0.01 335);
+}
+
+.dark [data-level='n5'] {
+    --primary: oklch(0.72 0.13 268);
+    --primary-foreground: oklch(0.17 0.03 268);
+    --secondary: oklch(0.28 0.05 268);
+    --secondary-foreground: oklch(0.92 0.03 268);
+    --accent: oklch(0.29 0.05 268);
+    --accent-foreground: oklch(0.94 0.02 268);
+    --ring: oklch(0.6 0.12 268);
+}
+
+@layer components {
+    /* Press feedback: quick and small, and only the named properties move. */
+    .press {
+        transition:
+            transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+            background-color 140ms ease,
+            border-color 140ms ease,
+            color 140ms ease;
+    }
+    .press:active {
+        transform: scale(0.97);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .press:active {
+            transform: none;
+        }
+    }
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

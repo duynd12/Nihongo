@@ -25,18 +25,19 @@ final class PublishedGrammar
     ) {}
 
     /**
-     * All public grammar points in curriculum order. A level holds roughly 100–150 points,
+     * The public grammar points of one level in curriculum order. A level holds roughly 100–150 points,
      * so the list is grouped by lesson on one page rather than paginated.
      *
      * @return array<int, array<string, mixed>>
      */
-    public function index(): array
+    public function index(string $level): array
     {
-        return ContentCache::remember('grammar:index', fn () => GrammarPoint::query()
+        return ContentCache::remember("grammar:index:{$level}", fn () => GrammarPoint::query()
             ->tap(fn (Builder $q) => PublicVisibility::grammar($q))
+            ->whereRelation('level', 'slug', $level)
             ->with(['level:id,code,sort_order', 'lesson:id,number,status,published_at'])
             ->get()
-            ->sortBy(fn (GrammarPoint $g) => [$g->level->sort_order, $g->lesson->number ?? PHP_INT_MAX, $g->sort_order, $g->id])
+            ->sortBy(fn (GrammarPoint $g) => [$g->lesson->number ?? PHP_INT_MAX, $g->sort_order, $g->id])
             ->map(fn (GrammarPoint $g) => GrammarSummaryResource::make($g)->resolve())
             ->values()
             ->all());

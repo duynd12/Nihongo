@@ -19,13 +19,14 @@ final class PublishedVocabulary
     /**
      * @return array{data: array<int, mixed>, meta: array{current_page: int, last_page: int, total: int, per_page: int}}
      */
-    public function index(int $page): array
+    public function index(string $level, int $page): array
     {
         $page = max(1, $page);
 
-        return ContentCache::remember("vocabulary:index:{$page}", function () use ($page) {
+        return ContentCache::remember("vocabulary:index:{$level}:{$page}", function () use ($level, $page) {
             $paginator = Vocabulary::query()
                 ->tap(fn (Builder $q) => PublicVisibility::vocabulary($q))
+                ->whereRelation('level', 'slug', $level)
                 ->leftJoin('lessons', 'lessons.id', '=', 'vocabulary.lesson_id')
                 ->orderByRaw('lessons.number IS NULL, lessons.number')
                 ->orderBy('vocabulary.sort_order')

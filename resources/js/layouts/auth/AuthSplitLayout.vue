@@ -71,7 +71,7 @@ const benefits = [
             </div>
 
             <p class="relative text-sm opacity-80">
-                Ngữ pháp, từ vựng và kanji N5
+                Ngữ pháp, từ vựng và kanji N5, N4
             </p>
         </aside>
 

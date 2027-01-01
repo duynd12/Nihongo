@@ -86,7 +86,8 @@ docker compose exec app php artisan user:role you@example.com admin
 - **Caching:** public data is cached in Redis and flushed whenever any content row changes.
   Only plain arrays are cached (`ContentCache::toPlainData`): the cache refuses to unserialize
   objects, so a cached Collection would come back broken.
-- **Demo content:** `php artisan db:seed` in the `local` environment adds sample N5 lessons 1 and 24.
+- **Demo content:** `php artisan db:seed` in the `local` environment adds N5 (lessons 1–25) and N4
+  (lessons 26–50) with their kanji, from `database/content/`.
   The text is original, but it has **not been reviewed** by a Japanese teacher
   (`editorial_reviewed_at` is empty). Never seed it in production.
 

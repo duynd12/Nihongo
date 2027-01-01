@@ -60,7 +60,7 @@ const urlFor = (slug?: string) =>
                             scope="row"
                             class="border-b p-2 text-left align-top font-medium"
                         >
-                            {{ dimension.label_vi }}
+                            <JaText :text="dimension.label_vi" lang="vi" />
                         </th>
                         <td
                             v-for="item in definition.items"
@@ -102,7 +102,7 @@ const urlFor = (slug?: string) =>
                         :key="dimension.id"
                     >
                         <dt class="font-medium text-muted-foreground">
-                            {{ dimension.label_vi }}
+                            <JaText :text="dimension.label_vi" lang="vi" />
                         </dt>
                         <JaText
                             :text="dimension.values[item.id] ?? ''"

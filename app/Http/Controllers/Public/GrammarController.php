@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Curriculum\Queries\PublishedCurriculum;
 use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Grammar\Queries\PublishedGrammar;
 use App\Domain\Identity\Enums\Permission;
@@ -18,16 +19,19 @@ use Inertia\Response;
 
 final class GrammarController extends Controller
 {
-    public function index(PublishedGrammar $grammar): Response
+    public function index(Request $request, PublishedGrammar $grammar, PublishedCurriculum $curriculum): Response
     {
+        $list = LevelList::fromRequest($request, $curriculum, 'grammar.index', 'grammar_points_count');
+
         $seo = SeoData::make(
-            title: 'Ngữ pháp tiếng Nhật N5 – giải thích dễ hiểu cho người Việt',
-            description: 'Danh sách mẫu ngữ pháp tiếng Nhật theo từng bài, giải thích bằng tiếng Việt với ví dụ có furigana.',
-            canonical: route('grammar.index'),
+            title: trim("Ngữ pháp tiếng Nhật {$list->code()}").' – giải thích dễ hiểu cho người Việt',
+            description: trim("Danh sách mẫu ngữ pháp tiếng Nhật {$list->code()}").' theo từng bài, giải thích bằng tiếng Việt với ví dụ có furigana.',
+            canonical: $list->url(),
         )->breadcrumb('Ngữ pháp', route('grammar.index'));
 
         return Inertia::render('public/grammar/Index', [
-            'grammar' => $grammar->index(),
+            'grammar' => $list->level === null ? [] : $grammar->index($list->level['slug']),
+            ...$list->props(),
             'seo' => $seo->toArray(),
         ]);
     }

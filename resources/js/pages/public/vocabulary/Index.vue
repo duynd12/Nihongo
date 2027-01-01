@@ -1,25 +1,53 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import LevelSwitcher from '@/components/public/LevelSwitcher.vue';
 import PageHeader from '@/components/public/PageHeader.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import VocabularyList from '@/components/public/VocabularyList.vue';
 import { index as vocabularyIndex } from '@/routes/vocabulary';
-import type { PageMeta, Seo, VocabularySummary } from '@/types/content';
+import type {
+    LevelLink,
+    LevelSummary,
+    PageMeta,
+    Seo,
+    VocabularySummary,
+} from '@/types/content';
 
-defineProps<{ data: VocabularySummary[]; meta: PageMeta; seo: Seo }>();
+const props = defineProps<{
+    data: VocabularySummary[];
+    meta: PageMeta;
+    level: LevelSummary | null;
+    levels: LevelLink[];
+    seo: Seo;
+}>();
 
+/** The first level is the default list, so its URLs carry no level. */
 const pageUrl = (page: number) =>
-    page === 1 ? vocabularyIndex() : vocabularyIndex({ query: { page } });
+    vocabularyIndex({
+        query: {
+            level:
+                props.level?.slug === props.levels[0]?.slug
+                    ? undefined
+                    : props.level?.slug,
+            page: page === 1 ? undefined : page,
+        },
+    });
 </script>
 
 <template>
     <SeoHead :seo="seo" />
 
     <PageHeader
-        eyebrow="Từ vựng theo bài học"
-        title="Từ vựng"
-        description="Chọn một từ để xem cách đọc, loại từ và câu ví dụ."
-    />
+        :title="level ? `Từ vựng ${level.code}` : 'Từ vựng'"
+        description="Xếp theo thứ tự bài học. Chọn một từ để xem cách đọc, loại từ và câu ví dụ."
+    >
+        <LevelSwitcher
+            :levels="levels"
+            :current="level?.slug ?? null"
+            unit="từ"
+            class="mt-5"
+        />
+    </PageHeader>
 
     <p v-if="data.length === 0" class="mt-6 text-sm text-muted-foreground">
         Nội dung đang được biên soạn.

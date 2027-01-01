@@ -6,6 +6,7 @@ namespace App\Domain\Curriculum\Models;
 
 use App\Domain\Cms\Concerns\HasPublicationStatus;
 use App\Domain\Grammar\Models\GrammarPoint;
+use App\Domain\Kanji\Models\Kanji;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use Database\Factories\LevelFactory;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
@@ -59,5 +60,11 @@ class Level extends Model
     public function vocabulary(): HasMany
     {
         return $this->hasMany(Vocabulary::class);
+    }
+
+    /** @return HasMany<Kanji, $this> */
+    public function kanji(): HasMany
+    {
+        return $this->hasMany(Kanji::class);
     }
 }

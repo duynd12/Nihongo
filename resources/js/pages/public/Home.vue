@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import {
     ArrowDown,
     ArrowRight,
+    ChevronRight,
     Network,
     PencilLine,
     Repeat,
@@ -10,9 +11,34 @@ import {
 import JaText from '@/components/japanese/JaText.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import { index as grammarIndex } from '@/routes/grammar';
+import { index as kanjiIndex } from '@/routes/kanji';
+import { index as vocabularyIndex } from '@/routes/vocabulary';
 import type { LevelSummary, Seo } from '@/types/content';
 
 defineProps<{ levels: LevelSummary[]; seo: Seo }>();
+
+/** The first level is the default list, so its links carry no level. */
+const listsOf = (level: LevelSummary, index: number) => {
+    const options = index === 0 ? undefined : { query: { level: level.slug } };
+
+    return [
+        {
+            label: 'Mẫu ngữ pháp',
+            count: level.grammar_points_count ?? 0,
+            href: grammarIndex(options),
+        },
+        {
+            label: 'Từ vựng',
+            count: level.vocabulary_count ?? 0,
+            href: vocabularyIndex(options),
+        },
+        {
+            label: 'Kanji',
+            count: level.kanji_count ?? 0,
+            href: kanjiIndex(options),
+        },
+    ].filter((list) => list.count > 0);
+};
 
 const features = [
     {
@@ -160,43 +186,54 @@ const features = [
         <p v-if="levels.length === 0" class="mt-3 text-muted-foreground">
             Nội dung đang được biên soạn và sẽ sớm ra mắt.
         </p>
-        <ul v-else class="mt-5 grid gap-5 sm:grid-cols-2">
-            <li v-for="level in levels" :key="level.slug">
-                <Link
-                    :href="level.url"
-                    class="group flex h-full gap-5 rounded-2xl border bg-card p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
-                >
+        <ul v-else class="mt-5 grid gap-5 md:grid-cols-2">
+            <li
+                v-for="(level, index) in levels"
+                :key="level.slug"
+                :data-level="level.slug"
+                class="flex flex-col rounded-3xl border bg-card p-6 shadow-sm"
+            >
+                <div class="flex items-start gap-5">
                     <span
                         class="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary text-2xl font-extrabold text-primary-foreground"
+                        aria-hidden="true"
                         >{{ level.code }}</span
                     >
-                    <span class="min-w-0">
-                        <span
-                            class="block text-lg font-bold group-hover:text-primary"
-                            >{{ level.title_vi }}</span
-                        >
-                        <span
+                    <div class="min-w-0">
+                        <h3 class="text-xl font-bold">{{ level.title_vi }}</h3>
+                        <p
                             v-if="level.description_vi"
-                            class="mt-1 block text-sm text-muted-foreground"
-                            >{{ level.description_vi }}</span
+                            class="mt-1 text-muted-foreground"
                         >
-                        <span class="mt-3 flex flex-wrap gap-2 text-sm">
-                            <span
-                                class="rounded-full bg-secondary px-2.5 py-1 font-semibold text-secondary-foreground"
-                                ><b>{{ level.lessons_count ?? 0 }}</b> bài</span
-                            >
-                            <span
-                                class="rounded-full bg-secondary px-2.5 py-1 font-semibold text-secondary-foreground"
-                                ><b>{{ level.grammar_points_count ?? 0 }}</b>
-                                mẫu ngữ pháp</span
-                            >
-                            <span
-                                class="rounded-full bg-secondary px-2.5 py-1 font-semibold text-secondary-foreground"
-                                ><b>{{ level.vocabulary_count ?? 0 }}</b> từ
-                                vựng</span
-                            >
-                        </span>
-                    </span>
+                            {{ level.description_vi }}
+                        </p>
+                    </div>
+                </div>
+                <ul class="mt-5 mb-6 divide-y border-y">
+                    <li v-for="list in listsOf(level, index)" :key="list.label">
+                        <Link
+                            :href="list.href"
+                            class="press flex min-h-12 items-center justify-between gap-3 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                            <span class="font-semibold">{{ list.label }}</span>
+                            <span class="flex items-center gap-1">
+                                <b class="text-lg text-primary">{{
+                                    list.count.toLocaleString('vi-VN')
+                                }}</b>
+                                <ChevronRight
+                                    class="size-5 text-primary"
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        </Link>
+                    </li>
+                </ul>
+                <Link
+                    :href="level.url"
+                    class="press mt-auto inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                >
+                    Vào {{ level.lessons_count ?? 0 }} bài học
+                    {{ level.code }}
                 </Link>
             </li>
         </ul>

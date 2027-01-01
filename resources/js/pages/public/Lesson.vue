@@ -151,7 +151,11 @@ defineProps<{
             class="flex items-center justify-end gap-3 rounded-2xl border bg-card p-4 text-right hover:border-primary"
         >
             <span>
-                <span class="block text-sm text-muted-foreground">Bài sau</span>
+                <span class="block text-sm text-muted-foreground">{{
+                    next.level_code && next.level_code !== level.code
+                        ? `Hoàn thành ${level.code}, học tiếp ${next.level_code}`
+                        : 'Bài sau'
+                }}</span>
                 <span class="font-bold"
                     >Bài {{ next.number }}: {{ next.title_vi }}</span
                 >

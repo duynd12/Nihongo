@@ -23,6 +23,13 @@ final class LevelController extends Controller
             canonical: $info['url'],
         )->breadcrumb($info['code'], $info['url']);
 
-        return Inertia::render('public/Level', [...$data, 'seo' => $seo->toArray()]);
+        $levels = array_map(fn (array $item) => [
+            'code' => $item['code'],
+            'slug' => $item['slug'],
+            'count' => $item['lessons_count'] ?? 0,
+            'url' => $item['url'],
+        ], $curriculum->levels());
+
+        return Inertia::render('public/Level', [...$data, 'levels' => $levels, 'seo' => $seo->toArray()]);
     }
 }

@@ -20,6 +20,15 @@ export type LevelSummary = {
     lessons_count?: number;
     grammar_points_count?: number;
     vocabulary_count?: number;
+    kanji_count?: number;
+};
+
+/** One entry of the N5 / N4 switcher; count is what the current page lists. */
+export type LevelLink = {
+    code: string;
+    slug: string;
+    count: number;
+    url: string;
 };
 
 export type LessonSummary = {
@@ -33,7 +42,13 @@ export type LessonSummary = {
     vocabulary_count?: number;
 };
 
-export type LessonLink = { number: number; title_vi: string; url: string };
+export type LessonLink = {
+    number: number;
+    title_vi: string;
+    url: string;
+    /** Set on previous/next links, which can cross into another level. */
+    level_code?: string;
+};
 
 export type GrammarSummary = {
     slug: string;

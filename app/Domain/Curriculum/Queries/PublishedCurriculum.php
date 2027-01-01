@@ -31,11 +31,28 @@ final class PublishedCurriculum
                 'lessons' => fn (Builder $q) => PublishedConstraint::apply($q),
                 'grammarPoints' => fn (Builder $q) => PublishedConstraint::apply($q),
                 'vocabulary' => fn (Builder $q) => PublishedConstraint::apply($q),
+                'kanji' => fn (Builder $q) => PublishedConstraint::apply($q),
             ])
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->get()
             ->map(fn (Level $level) => LevelSummaryResource::make($level)->resolve())
             ->all());
+    }
+
+    /**
+     * The level a list page (grammar, vocabulary, kanji) shows: the requested one, or the
+     * first level when none is requested. Null when it is not public or nothing is.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function listLevel(?string $slug): ?array
+    {
+        $levels = $this->levels();
+
+        return $slug === null
+            ? ($levels[0] ?? null)
+            : collect($levels)->firstWhere('slug', $slug);
     }
 
     /** @return array<string, mixed>|null */
@@ -74,6 +91,11 @@ final class PublishedCurriculum
             $level = Level::query()
                 ->tap(fn (Builder $q) => PublicVisibility::levels($q))
                 ->with('course')
+                ->withCount([
+                    'grammarPoints' => fn (Builder $q) => PublishedConstraint::apply($q),
+                    'vocabulary' => fn (Builder $q) => PublishedConstraint::apply($q),
+                    'kanji' => fn (Builder $q) => PublishedConstraint::apply($q),
+                ])
                 ->where('slug', $slug)
                 ->first();
 
@@ -121,17 +143,23 @@ final class PublishedCurriculum
                 return null;
             }
 
+            // Lesson numbers run through the whole course (N5 1–25, N4 26–50), so the last
+            // lesson of a level leads straight into the next level.
             $siblings = Lesson::query()
-                ->published()
-                ->where('level_id', $lesson->level_id)
+                ->tap(fn (Builder $q) => PublicVisibility::lessons($q))
+                ->whereHas('level', fn (Builder $q) => $q->where('course_id', $lesson->level->course_id))
                 ->whereIn('number', [$number - 1, $number + 1])
+                ->with('level:id,code,slug')
                 ->get(['id', 'level_id', 'number', 'title_vi'])
+                // Same-level lessons win if another level reuses the number.
+                ->sortBy(fn (Lesson $l) => $l->level_id === $lesson->level_id ? 1 : 0)
                 ->keyBy('number');
 
             $link = fn (?Lesson $sibling) => $sibling === null ? null : [
                 'number' => $sibling->number,
                 'title_vi' => $sibling->title_vi,
-                'url' => route('lessons.show', [$levelSlug, $sibling->number]),
+                'url' => route('lessons.show', [$sibling->level->slug, $sibling->number]),
+                'level_code' => $sibling->level->code,
             ];
 
             return [

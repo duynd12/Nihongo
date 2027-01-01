@@ -16,7 +16,7 @@ final class HomeController extends Controller
     {
         $seo = SeoData::make(
             title: 'Nihongo Visual – Học tiếng Nhật bằng sơ đồ trực quan',
-            description: 'Học ngữ pháp và từ vựng tiếng Nhật N5 cho người Việt mới bắt đầu, với giải thích dễ hiểu, sơ đồ trực quan và ví dụ có furigana.',
+            description: 'Học ngữ pháp và từ vựng tiếng Nhật N5, N4 cho người Việt, với giải thích dễ hiểu, sơ đồ trực quan và ví dụ có furigana.',
             canonical: route('home'),
         )->withJsonLd([
             '@type' => 'WebSite',

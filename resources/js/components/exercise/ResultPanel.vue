@@ -65,7 +65,8 @@ defineProps<{ result: GradeResult; japanese: boolean }>();
         </p>
 
         <p class="mt-2 whitespace-pre-line">
-            <b>Giải thích:</b> {{ result.explanation_vi }}
+            <b>Giải thích:</b>{{ ' '
+            }}<JaText :text="result.explanation_vi" lang="vi" />
         </p>
     </div>
 </template>

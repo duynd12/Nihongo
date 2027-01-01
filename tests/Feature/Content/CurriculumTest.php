@@ -9,13 +9,18 @@ use App\Domain\Vocabulary\Enums\VerbGroup;
 use App\Domain\Vocabulary\Enums\WordType;
 use App\Domain\Vocabulary\Models\Vocabulary;
 use Database\Seeders\DemoContentSeeder;
+use Database\Seeders\LevelCurriculumSeeder;
+use Database\Seeders\N4CurriculumSeeder;
 use Database\Seeders\N5CurriculumSeeder;
 
-/** @return array<string, array<string, mixed>> lesson data keyed by file name */
-function n5Files(): array
+/**
+ * @param  class-string<LevelCurriculumSeeder>  $seeder
+ * @return array<string, array<string, mixed>> lesson data keyed by file name
+ */
+function lessonFiles(string $seeder): array
 {
     $data = [];
-    foreach (N5CurriculumSeeder::files() as $file) {
+    foreach ($seeder::files() as $file) {
         $data[basename($file)] = require $file;
     }
 
@@ -26,18 +31,22 @@ it('has well-formed lesson files', function () {
     $furigana = app(FuriganaParser::class);
     $grammarSlugs = ['n1-wa-n2-desu', 'n1-wa-n2-ja-arimasen', 'vte-agemasu', 'vte-kuremasu', 'vte-moraimasu', 'v1te-kara-v2'];
     $wordSlugs = [];
+    $related = [];
     $ja = function (?string $text, string $where) use ($furigana) {
         if ($text !== null) {
             expect($furigana->isValid($text))->toBeTrue("Bad furigana in {$where}: {$text}");
         }
     };
 
-    foreach (n5Files() as $name => $lesson) {
+    foreach ([...lessonFiles(N5CurriculumSeeder::class), ...lessonFiles(N4CurriculumSeeder::class)] as $name => $lesson) {
         expect($name)->toBe(sprintf('bai-%02d.php', $lesson['number']));
 
         foreach ($lesson['grammar'] ?? [] as $g) {
             $where = "{$name} {$g['slug']}";
             $grammarSlugs[] = $g['slug'];
+            foreach ($g['related'] ?? [] as [$slug]) {
+                $related[$slug] = $where;
+            }
             $ja($g['structure_ja'], $where);
 
             foreach ($g['sections'] as $key => $body) {
@@ -88,30 +97,34 @@ it('has well-formed lesson files', function () {
         }
     }
 
+    expect(array_diff_key($related, array_flip($grammarSlugs)))->toBe([], 'Unknown related grammar');
     expect(array_diff_assoc($grammarSlugs, array_unique($grammarSlugs)))->toBe([], 'Duplicate grammar slugs');
     expect(array_diff_assoc($wordSlugs, array_unique($wordSlugs)))->toBe([], 'Duplicate word slugs');
 });
 
-it('seeds every lesson file completely and idempotently', function () {
-    $this->seed(DemoContentSeeder::class);
+it('seeds every lesson file completely and idempotently', function (string $seeder, array $before) {
+    $this->seed([DemoContentSeeder::class, ...$before]);
     $demoWords = Vocabulary::count();
-    $this->seed(N5CurriculumSeeder::class);
+    $this->seed($seeder);
 
-    $files = n5Files();
+    $files = lessonFiles($seeder);
     $fileWords = array_sum(array_map(fn ($l) => count($l['vocabulary'] ?? []), $files));
     expect(Vocabulary::count())->toBe($demoWords + $fileWords, 'A file word reuses a demo slug');
 
     $counts = [GrammarPoint::count(), Vocabulary::count()];
-    $this->seed(N5CurriculumSeeder::class);
+    $this->seed($seeder);
     expect([GrammarPoint::count(), Vocabulary::count()])->toBe($counts);
 
     GrammarPoint::query()->with(['sections', 'formationRules', 'components', 'mistakes'])->get()
         ->each(fn (GrammarPoint $g) => expect($g->missingRequiredSections())->toBe([], $g->slug));
 
     foreach ($files as $lesson) {
-        $this->get(route('lessons.show', ['n5', $lesson['number']]))->assertOk();
+        $this->get(route('lessons.show', [$seeder::LEVEL, $lesson['number']]))->assertOk();
         foreach ($lesson['grammar'] ?? [] as $g) {
             $this->get(route('grammar.show', $g['slug']))->assertOk();
         }
     }
-});
+})->with([
+    'N5' => [N5CurriculumSeeder::class, []],
+    'N4' => [N4CurriculumSeeder::class, [N5CurriculumSeeder::class]],
+]);

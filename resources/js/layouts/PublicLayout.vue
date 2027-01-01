@@ -19,6 +19,28 @@ const page = usePage<{
 const preview = computed(() => page.props.preview ?? null);
 const breadcrumbs = computed(() => page.props.seo?.breadcrumbs ?? []);
 const user = computed(() => page.props.auth.user);
+/** Level of the current page (level, lesson, grammar, word, kanji…), which colours the page. */
+const levelSlug = computed(() => {
+    const props = page.props as Record<string, unknown>;
+    const owners = [
+        props,
+        props.grammar,
+        props.word,
+        props.kanji,
+        props.comparison,
+        props.exercise,
+        props.lesson,
+    ] as ({ level?: { code?: string } | null; level_code?: string } | null)[];
+    const owner = owners.find((o) => o?.level?.code ?? o?.level_code);
+
+    return (owner?.level?.code ?? owner?.level_code)?.toLowerCase();
+});
+/** List links stay in the level being studied; N5 is the default list and needs no query. */
+const listOptions = computed(() =>
+    levelSlug.value && levelSlug.value !== 'n5'
+        ? { query: { level: levelSlug.value } }
+        : undefined,
+);
 const currentPath = computed(() => page.url.split('?')[0]);
 // Card-grid pages use a wider container; reading pages stay narrow.
 const containerWidth = computed(() =>
@@ -31,9 +53,9 @@ const canReview = computed(() =>
     (page.props.auth.permissions ?? []).includes('progress.track'),
 );
 const nav = computed(() => [
-    { label: 'Ngữ pháp', href: grammarIndex().url },
-    { label: 'Từ vựng', href: vocabularyIndex().url },
-    { label: 'Kanji', href: kanjiIndex().url },
+    { label: 'Ngữ pháp', href: grammarIndex(listOptions.value).url },
+    { label: 'Từ vựng', href: vocabularyIndex(listOptions.value).url },
+    { label: 'Kanji', href: kanjiIndex(listOptions.value).url },
     ...(canReview.value
         ? [
               { label: 'Ôn tập', href: reviewIndex().url },
@@ -52,7 +74,10 @@ const isActive = (href: string) => {
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col bg-background text-foreground">
+    <div
+        :data-level="levelSlug"
+        class="flex min-h-screen flex-col bg-background text-foreground"
+    >
         <a
             href="#main"
             class="sr-only rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"

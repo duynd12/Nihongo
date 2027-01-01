@@ -37,5 +37,10 @@ class DatabaseSeeder extends Seeder
         // The rest of N5 (lessons 1–25) from database/content/n5, also unreviewed.
         $this->call(N5CurriculumSeeder::class);
         $this->call(N5KanjiSeeder::class);
+        // N4 (lessons 26–50 and kanji), same rules.
+        $this->call(N4CurriculumSeeder::class);
+        $this->call(N4KanjiSeeder::class);
+        $this->call(N4DiagramSeeder::class);
+        $this->call(N4ExerciseSeeder::class);
     }
 }

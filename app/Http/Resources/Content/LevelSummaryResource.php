@@ -23,6 +23,7 @@ class LevelSummaryResource extends JsonResource
             'lessons_count' => $this->whenCounted('lessons'),
             'grammar_points_count' => $this->whenCounted('grammarPoints'),
             'vocabulary_count' => $this->whenCounted('vocabulary'),
+            'kanji_count' => $this->whenCounted('kanji'),
         ];
     }
 }

@@ -58,9 +58,13 @@ final class SitemapBuilder
             yield [route('courses.show', $course->slug), $course->updated_at];
         }
 
-        $levels = Level::query()->tap(fn (Builder $q) => PublicVisibility::levels($q))->get(['id', 'slug', 'updated_at']);
-        foreach ($levels as $level) {
+        $levels = Level::query()->tap(fn (Builder $q) => PublicVisibility::levels($q))->orderBy('sort_order')->orderBy('id')->get(['id', 'slug', 'updated_at']);
+        foreach ($levels as $i => $level) {
             yield [route('levels.show', $level->slug), $level->updated_at];
+            // The first level's lists are the plain URLs above (see LevelList).
+            foreach ($i === 0 ? [] : ['grammar.index', 'vocabulary.index', 'kanji.index'] as $list) {
+                yield [route($list, ['level' => $level->slug]), null];
+            }
         }
 
         $lessons = Lesson::query()

@@ -73,7 +73,9 @@ const ordered = computed(() =>
             </span>
         </header>
 
-        <h2 class="mt-3 text-lg font-bold">{{ question.prompt_vi }}</h2>
+        <h2 class="mt-3 text-lg font-bold">
+            <JaText :text="question.prompt_vi" lang="vi" />
+        </h2>
         <JaText
             v-if="question.content_ja"
             :text="question.content_ja"
