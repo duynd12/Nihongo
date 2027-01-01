@@ -56,6 +56,7 @@ final class VocabularyController extends Controller
             $review = [
                 'in_deck' => $id !== null && $deck->countInDeck((int) $user->getAuthIdentifier(), [$id]) > 0,
                 'add_url' => route('review.add-word', $slug),
+                'remove_url' => route('review.remove-word', $slug),
                 'review_url' => route('review.index'),
             ];
         }

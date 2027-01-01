@@ -12,6 +12,7 @@ use App\Domain\Exercise\Models\Exercise;
 use App\Domain\Exercise\Models\ExerciseQuestion;
 use App\Domain\Exercise\Models\QuizAnswer;
 use App\Domain\Exercise\Models\QuizAttempt;
+use App\Domain\Progress\ProgressRecorder;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +23,10 @@ use Illuminate\Validation\ValidationException;
  */
 final class RecordAttempt
 {
-    public function __construct(private readonly GraderRegistry $graders) {}
+    public function __construct(
+        private readonly GraderRegistry $graders,
+        private readonly ProgressRecorder $progress,
+    ) {}
 
     public function start(Exercise $exercise, User $user): QuizAttempt
     {
@@ -65,6 +69,7 @@ final class RecordAttempt
         if (! $answer->wasRecentlyCreated) {
             throw ValidationException::withMessages(['question_id' => 'Câu này đã được trả lời trong lượt làm này.']);
         }
+        $this->progress->answered($attempt->user_id, $question->grammar_point_id ?? $attempt->exercise->grammar_point_id, $result->correct, now());
 
         return $attempt->exercise->kind === ExerciseKind::Quiz
             ? ['saved' => true]

@@ -81,6 +81,10 @@ final readonly class ReviewQueue
     /** True when the card is one the learner may grade now (not a review card graded early). */
     public function isGradable(VocabularyCard $card, CarbonImmutable $now): bool
     {
+        if ($card->suspended_at !== null) {
+            return false;
+        }
+
         return match ($card->state) {
             CardState::New => true,
             CardState::Learning, CardState::Relearning => $card->due_at->lessThanOrEqualTo(
@@ -95,6 +99,7 @@ final readonly class ReviewQueue
     {
         return VocabularyCard::query()
             ->where('user_vocabulary_progress.user_id', $userId)
+            ->whereNull('user_vocabulary_progress.suspended_at')
             ->whereIn('user_vocabulary_progress.vocabulary_id', Vocabulary::query()
                 ->tap(fn (Builder $q) => PublicVisibility::vocabulary($q))
                 ->select('vocabulary.id'));

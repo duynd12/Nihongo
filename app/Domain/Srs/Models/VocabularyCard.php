@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $fail_count
  * @property int $lapses
  * @property int $review_count
+ * @property CarbonImmutable|null $suspended_at
  * @property-read Vocabulary $vocabulary
  * @property-read User $user
  */
@@ -47,6 +48,7 @@ class VocabularyCard extends Model
             'state' => CardState::class,
             'due_at' => 'immutable_datetime',
             'last_reviewed_at' => 'immutable_datetime',
+            'suspended_at' => 'immutable_datetime',
         ];
     }
 

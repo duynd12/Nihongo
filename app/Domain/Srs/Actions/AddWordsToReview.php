@@ -28,6 +28,7 @@ final class AddWordsToReview
         $already = VocabularyCard::query()
             ->where('user_id', $userId)
             ->whereIn('vocabulary_id', $vocabularyIds)
+            ->whereNull('suspended_at')
             ->distinct()
             ->pluck('vocabulary_id')
             ->all();
@@ -53,6 +54,23 @@ final class AddWordsToReview
         // The unique (user, word, direction) index makes this safe under concurrent requests.
         VocabularyCard::query()->insertOrIgnore($rows);
 
+        // Words removed from review earlier come back with their progress intact.
+        VocabularyCard::query()
+            ->where('user_id', $userId)
+            ->whereIn('vocabulary_id', $vocabularyIds)
+            ->whereNotNull('suspended_at')
+            ->update(['suspended_at' => null, 'updated_at' => $now]);
+
         return count(array_diff(array_unique($vocabularyIds), $already));
+    }
+
+    /** Takes a word out of the review queue (both directions). Its cards and history are kept. */
+    public function remove(int $userId, int $vocabularyId, CarbonImmutable $now): void
+    {
+        VocabularyCard::query()
+            ->where('user_id', $userId)
+            ->where('vocabulary_id', $vocabularyId)
+            ->whereNull('suspended_at')
+            ->update(['suspended_at' => $now, 'updated_at' => $now]);
     }
 }

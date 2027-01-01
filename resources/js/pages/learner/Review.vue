@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { CalendarCheck, Eye, PartyPopper } from '@lucide/vue';
+import { BookmarkMinus, CalendarCheck, Eye, PartyPopper } from '@lucide/vue';
 import { onBeforeUnmount, onMounted } from 'vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import RatingBar from '@/components/srs/RatingBar.vue';
 import ReviewCardView from '@/components/srs/ReviewCardView.vue';
 import { useReviewSession } from '@/composables/useReviewSession';
 import { index as vocabularyIndex } from '@/routes/vocabulary';
-import { grade } from '@/routes/review';
+import { postJson } from '@/lib/http';
+import { grade, removeWord } from '@/routes/review';
 import type { Seo } from '@/types/content';
 import type { RatingValue, ReviewSession } from '@/types/srs';
 
@@ -29,10 +30,35 @@ const {
     done,
     reveal,
     rate,
+    show,
 } = useReviewSession(
     { card: props.card, counts: props.counts },
     (id) => grade(id).url,
 );
+
+// Takes the current word (both directions) out of review; its history is kept.
+async function removeCurrent() {
+    if (!card.value || busy.value) {
+        return;
+    }
+
+    busy.value = true;
+    error.value = null;
+    try {
+        show(
+            await postJson<ReviewSession>(
+                removeWord(card.value.word.slug).url,
+                {},
+                'DELETE',
+            ),
+        );
+        notice.value = 'Đã bỏ từ này khỏi ôn tập.';
+    } catch (e) {
+        error.value = (e as Error).message;
+    } finally {
+        busy.value = false;
+    }
+}
 
 const keys: Record<string, RatingValue> = {
     '1': 'again',
@@ -143,6 +169,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
                     >
                     để chọn.
                 </p>
+                <button
+                    type="button"
+                    :disabled="busy"
+                    class="mx-auto mt-3 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive disabled:opacity-60"
+                    @click="removeCurrent"
+                >
+                    <BookmarkMinus class="size-3.5" aria-hidden="true" />
+                    Bỏ từ này khỏi ôn tập
+                </button>
             </div>
         </template>
 

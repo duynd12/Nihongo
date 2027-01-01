@@ -77,6 +77,15 @@ final class ReviewController extends Controller
         return $this->added($request, [$id], $add);
     }
 
+    public function removeWord(Request $request, string $slug, AddWordsToReview $add): JsonResponse
+    {
+        $id = $this->deck->wordId($slug) ?? abort(404);
+        $userId = (int) $request->user()?->getAuthIdentifier();
+        $add->remove($userId, $id, CarbonImmutable::now());
+
+        return response()->json(['in_deck' => $this->deck->countInDeck($userId, [$id]), 'total' => 1, ...$this->session($userId)]);
+    }
+
     /** @param  array<int, int>  $ids */
     private function added(Request $request, array $ids, AddWordsToReview $add): JsonResponse
     {

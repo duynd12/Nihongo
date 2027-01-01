@@ -13,6 +13,7 @@ import GrammarList from '@/components/public/GrammarList.vue';
 import PageHeader from '@/components/public/PageHeader.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import VocabularyList from '@/components/public/VocabularyList.vue';
+import LessonComplete from '@/components/progress/LessonComplete.vue';
 import AddToReview from '@/components/srs/AddToReview.vue';
 import type {
     ExerciseLink,
@@ -34,6 +35,7 @@ defineProps<{
     exercises: ExerciseLink[];
     practice_url: string | null;
     review: DeckStatus | null;
+    progress: { completed: boolean; complete_url: string } | null;
     seo: Seo;
 }>();
 </script>
@@ -115,6 +117,13 @@ defineProps<{
         </h2>
         <ExerciseLinks :items="exercises" class="mt-5" />
     </section>
+
+    <LessonComplete
+        v-if="progress"
+        :progress="progress"
+        :lesson-number="lesson.number"
+        class="mt-12"
+    />
 
     <nav
         aria-label="Bài trước và bài sau"

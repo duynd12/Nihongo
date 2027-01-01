@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Srs\Actions;
 
+use App\Domain\Progress\ProgressRecorder;
 use App\Domain\Srs\Contracts\Scheduler;
 use App\Domain\Srs\Enums\CardState;
 use App\Domain\Srs\Enums\Rating;
@@ -26,6 +27,7 @@ final readonly class GradeCard
         private Scheduler $scheduler,
         private ReviewQueue $queue,
         private StudyDay $day,
+        private ProgressRecorder $progress,
     ) {}
 
     /** @throws CardConflict|CardNotDue */
@@ -68,6 +70,7 @@ final readonly class GradeCard
                 'new_ease_permille' => $after->easePermille,
                 'duration_ms' => $durationMs,
             ]);
+            $this->progress->reviewed($card->user_id, $now);
 
             return $card;
         });

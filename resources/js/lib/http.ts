@@ -20,9 +20,13 @@ export class HttpError extends Error {
  * POST JSON to a same-origin route with the session cookie and CSRF token.
  * Throws an HttpError carrying the first Vietnamese validation message.
  */
-export async function postJson<T>(url: string, body: unknown = {}): Promise<T> {
+export async function postJson<T>(
+    url: string,
+    body: unknown = {},
+    method: 'POST' | 'DELETE' = 'POST',
+): Promise<T> {
     const response = await fetch(url, {
-        method: 'POST',
+        method,
         credentials: 'same-origin',
         headers: {
             Accept: 'application/json',

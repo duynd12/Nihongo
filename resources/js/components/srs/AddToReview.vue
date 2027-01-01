@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookmarkCheck, BookmarkPlus } from '@lucide/vue';
+import { BookmarkCheck, BookmarkMinus, BookmarkPlus } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { postJson } from '@/lib/http';
 import { login } from '@/routes';
@@ -22,16 +22,23 @@ const error = ref<string | null>(null);
 const complete = computed(() => inDeck.value >= props.total);
 
 async function add() {
-    if (!props.review || busy.value) {
+    await send(props.review?.add_url, 'POST');
+}
+
+// Removing keeps the word's history: adding it again resumes where it was.
+async function remove() {
+    await send(props.review?.remove_url, 'DELETE');
+}
+
+async function send(url: string | undefined, method: 'POST' | 'DELETE') {
+    if (!url || busy.value) {
         return;
     }
 
     busy.value = true;
     error.value = null;
     try {
-        const result = await postJson<{ in_deck: number }>(
-            props.review.add_url,
-        );
+        const result = await postJson<{ in_deck: number }>(url, {}, method);
         inDeck.value = result.in_deck;
     } catch (e) {
         error.value = (e as Error).message;
@@ -72,6 +79,16 @@ async function add() {
                         : 'Cả bài đã có trong ôn tập'
                 }}
             </span>
+            <button
+                v-if="complete && review.remove_url"
+                type="button"
+                :disabled="busy"
+                class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive disabled:opacity-60"
+                @click="remove"
+            >
+                <BookmarkMinus class="size-4" aria-hidden="true" />
+                Bỏ khỏi ôn tập
+            </button>
             <Link
                 :href="review.review_url"
                 class="text-sm font-semibold text-primary underline-offset-4 hover:underline"

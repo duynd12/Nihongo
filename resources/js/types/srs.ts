@@ -40,6 +40,8 @@ export type DeckStatus = {
     in_deck: number | boolean;
     total?: number;
     add_url: string;
+    /** Word pages only: takes the word out of review again. */
+    remove_url?: string;
     review_url: string;
 };
 

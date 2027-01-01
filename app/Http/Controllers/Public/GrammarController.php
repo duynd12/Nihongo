@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Grammar\Models\GrammarPoint;
 use App\Domain\Grammar\Queries\PublishedGrammar;
+use App\Domain\Identity\Enums\Permission;
+use App\Domain\Progress\ProgressRecorder;
 use App\Domain\Shared\Furigana\FuriganaParser;
 use App\Domain\Shared\Seo\SeoData;
 use App\Http\Controllers\Controller;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,9 +32,18 @@ final class GrammarController extends Controller
         ]);
     }
 
-    public function show(string $slug, PublishedGrammar $grammar, FuriganaParser $furigana): Response
+    public function show(Request $request, string $slug, PublishedGrammar $grammar, FuriganaParser $furigana, ProgressRecorder $progress): Response
     {
         $data = $grammar->show($slug) ?? abort(404);
+
+        $user = $request->user();
+        if ($user !== null && $user->can(Permission::TrackProgress->value)) {
+            $id = GrammarPoint::query()->where('slug', $slug)->value('id');
+            if ($id !== null) {
+                $progress->viewedGrammar((int) $user->getAuthIdentifier(), (int) $id, CarbonImmutable::now());
+            }
+        }
+
         $point = $data['grammar'];
         $structure = $furigana->plainText($point['structure_ja']);
 

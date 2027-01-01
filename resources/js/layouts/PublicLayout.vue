@@ -5,6 +5,7 @@ import { computed } from 'vue';
 import { useFurigana } from '@/composables/useFurigana';
 import { dashboard, home, login, register } from '@/routes';
 import { index as grammarIndex } from '@/routes/grammar';
+import { index as progressIndex } from '@/routes/progress';
 import { index as reviewIndex } from '@/routes/review';
 import { index as vocabularyIndex } from '@/routes/vocabulary';
 import type { Seo } from '@/types/content';
@@ -27,7 +28,12 @@ const canReview = computed(() =>
 const nav = computed(() => [
     { label: 'Ngữ pháp', href: grammarIndex().url },
     { label: 'Từ vựng', href: vocabularyIndex().url },
-    ...(canReview.value ? [{ label: 'Ôn tập', href: reviewIndex().url }] : []),
+    ...(canReview.value
+        ? [
+              { label: 'Ôn tập', href: reviewIndex().url },
+              { label: 'Tiến độ', href: progressIndex().url },
+          ]
+        : []),
 ]);
 
 const isActive = (href: string) => {

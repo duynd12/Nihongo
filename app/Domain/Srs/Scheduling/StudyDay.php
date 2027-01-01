@@ -37,6 +37,12 @@ final readonly class StudyDay
         return $start->utc();
     }
 
+    /** The local calendar date naming the study day containing $moment (Y-m-d): 02:00 on the 5th is the 4th. */
+    public function date(CarbonInterface $moment): string
+    {
+        return $this->start($moment)->setTimezone($this->timezone)->toDateString();
+    }
+
     /** The start of the study day $days after the one containing $moment, in UTC. */
     public function startAfter(CarbonInterface $moment, int $days): CarbonImmutable
     {

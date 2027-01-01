@@ -7,6 +7,8 @@ import {
     Home,
     LayoutDashboard,
     LayoutGrid,
+    Repeat,
+    TrendingUp,
     Shapes,
     Users,
     Columns2,
@@ -29,6 +31,8 @@ import {
 import { usePermissions } from '@/composables/usePermissions';
 import { dashboard, home } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as progressIndex } from '@/routes/progress';
+import { index as reviewIndex } from '@/routes/review';
 import { index as auditLogs } from '@/routes/admin/audit-logs';
 import { index as contentIndex } from '@/routes/admin/content';
 import { index as mediaIndex } from '@/routes/admin/media';
@@ -41,6 +45,17 @@ const learnerItems: NavItem[] = [
     { title: 'Góc học tập', href: dashboard(), icon: LayoutGrid },
     { title: 'Trang học', href: home(), icon: Home },
 ];
+
+// Review and progress are personal learner pages (students only).
+const studyItems = computed<NavItem[]>(() => [
+    ...learnerItems,
+    ...(can('progress.track')
+        ? [
+              { title: 'Ôn tập', href: reviewIndex(), icon: Repeat },
+              { title: 'Tiến độ học', href: progressIndex(), icon: TrendingUp },
+          ]
+        : []),
+]);
 
 // Menus are hidden by permission for convenience; the server still checks every request.
 const contentItems = computed<NavItem[]>(() =>
@@ -120,7 +135,7 @@ const adminItems = computed<NavItem[]>(() => [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="learnerItems" label="Học tập" />
+            <NavMain :items="studyItems" label="Học tập" />
             <NavMain
                 v-if="contentItems.length > 0"
                 :items="contentItems"

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Learner\ProgressController;
 use App\Http\Controllers\Learner\ReviewController;
 use App\Http\Controllers\Public\ComparisonController;
 use App\Http\Controllers\Public\CourseController;
@@ -58,13 +59,19 @@ Route::middleware(['auth', 'can:progress.track', 'throttle:180,1'])->group(funct
         ->where(['level' => $slug, 'number' => '[1-9][0-9]{0,3}'])
         ->name('review.add-lesson');
     Route::post('tu-vung/{slug}/on-tap', [ReviewController::class, 'addWord'])->where('slug', $slug)->name('review.add-word');
+    Route::delete('tu-vung/{slug}/on-tap', [ReviewController::class, 'removeWord'])->where('slug', $slug)->name('review.remove-word');
+
+    Route::get('tien-do', [ProgressController::class, 'index'])->name('progress.index');
+    Route::post('jlpt/{level}/bai-{number}/hoan-thanh', [ProgressController::class, 'completeLesson'])
+        ->where(['level' => $slug, 'number' => '[1-9][0-9]{0,3}'])
+        ->name('lessons.complete');
 });
 
 Route::get('sitemap.xml', [SeoFilesController::class, 'sitemap'])->name('sitemap');
 Route::get('robots.txt', [SeoFilesController::class, 'robots'])->name('robots');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    Route::get('dashboard', [ProgressController::class, 'dashboard'])->name('dashboard');
 });
 
 require __DIR__.'/settings.php';
