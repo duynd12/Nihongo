@@ -1,0 +1,118 @@
+<?php
+
+// Bài 24. Format: see bai-01.php. Lesson 24 also has demo grammar (vte-agemasu, vte-kuremasu,
+// vte-moraimasu) and words (kuremasu, okurimasu, shoukai-shimasu, annai-shimasu) from DemoContentSeeder.
+
+return [
+    'number' => 24,
+    'title_vi' => 'Cho tôi, làm giúp tôi: くれます và cho – nhận hành động',
+    'title_ja' => 'くれます・～て くれます',
+    'summary_vi' => 'Nói người khác cho mình cái gì với くれます; nói việc làm giúp nhau với ～てあげます, ～てくれます, ～てもらいます; hỏi và trả lời ai đã làm giúp.',
+
+    'grammar' => [
+        [
+            'slug' => 'n-ni-kuremasu',
+            'title_vi' => 'Ai đó cho tôi: N1 は わたしに N2 を くれます',
+            'structure_ja' => 'N1 は （わたしに） N2 を くれます',
+            'romaji' => 'N1 wa (watashi ni) N2 o kuremasu',
+            'meaning_vi' => 'N1 cho tôi N2',
+            'literal_meaning_vi' => null,
+            'function_vi' => 'くれます nghĩa là "cho", chỉ dùng khi người nhận là tôi hoặc người phía tôi (gia đình tôi).',
+            'speaker_perspective_vi' => 'Người nói đứng ở phía người nhận: món quà đi từ người khác về phía mình, kèm ý biết ơn.',
+            'sections' => [
+                'meaning' => 'ミンさんは わたし**に** お{菓子|かし}**を** **くれました**。 = Minh đã **cho tôi** bánh kẹo.',
+                'purpose' => 'Nói **người khác cho mình**, hoặc cho người trong gia đình mình, một vật gì đó.',
+                'formation' => "**Người cho は + わたしに + vật を + くれます**.\n\n- **わたしに** thường được **bỏ**, vì くれます đã cho biết người nhận là tôi.\n- Người nhận là gia đình tôi thì nói rõ: ミンさんは **{弟|おとうと}に** {本|ほん}を くれました。",
+                'components' => 'Câu gồm:',
+                'particles' => "- **は** hoặc **が**: người cho. Trả lời câu hỏi \"ai\" thì dùng **が**.\n- **に**: người nhận.\n- **を**: vật được cho.",
+                'usage' => "- Khoe quà: この {時計|とけい}は {父|ちち}が くれました。\n- Hỏi bạn: {誕生日|たんじょうび}に ご{主人|しゅじん}は {何|なに}を くれましたか。\n- Kể về người nhà: {先生|せんせい}は {娘|むすめ}に {絵本|えほん}を くれました。",
+                'comparison' => "Tiếng Việt chỉ có một từ \"cho\", tiếng Nhật chia theo hướng:\n\n- **あげます**: tôi → người khác, hoặc người khác → người khác.\n- **くれます**: người khác → **tôi**.\n- **もらいます**: **tôi nhận** từ người khác (chủ ngữ là người nhận).\n\nCùng một việc: ミンさんは わたしに {花|はな}を **くれました**。 = わたしは ミンさんに {花|はな}を **もらいました**。",
+                'mistakes' => '',
+            ],
+            'rules' => [
+                ['noun', 'N(người) は わたしに N(vật) を くれます', '{友|とも}だちは わたしに {切手|きって}を くれました', null],
+                ['noun', 'N(người) は N(người nhà tôi) に N(vật) を くれます', 'ミンさんは {妹|いもうと}に {帽子|ぼうし}を くれました', 'Người nhận là gia đình tôi'],
+                ['noun', 'N(người) が くれました', '{母|はは}が くれました', 'Trả lời ai cho'],
+            ],
+            'components' => [
+                ['N1', null, 'actor', 'Người cho', 'Không phải "tôi".'],
+                ['は', 'wa', 'particle', 'Trợ từ chủ đề', null],
+                ['わたしに', 'watashi ni', 'receiver', 'cho tôi', 'Thường được bỏ.'],
+                ['N2', null, 'object', 'Vật được cho', null],
+                ['を', 'o', 'particle', 'Trợ từ tân ngữ', null],
+                ['くれます', 'kuremasu', 'action', 'cho (tôi)', null],
+            ],
+            'examples' => [
+                ['{友|とも}だちは わたしに {旅行|りょこう}の お{土産|みやげ}を くれました。', 'tomodachi wa watashi ni ryokō no o-miyage o kuremashita.', 'Bạn tôi cho tôi quà du lịch.', null],
+                ['すてきな ネクタイですね。…ありがとう ございます。{妻|つま}が くれました。', 'suteki na nekutai desu ne. … arigatō gozaimasu. tsuma ga kuremashita.', 'Cà vạt đẹp quá nhỉ. … Cảm ơn anh. Vợ tôi tặng đấy.', null],
+                ['{隣|となり}の {人|ひと}は {子|こ}どもに お{菓子|かし}を くれました。', 'tonari no hito wa kodomo ni o-kashi o kuremashita.', 'Người hàng xóm đã cho con tôi bánh kẹo.', '"子ども" ở đây là con của người nói.'],
+                ['{祖母|そぼ}は {毎年|まいとし} {誕生日|たんじょうび}に {本|ほん}を くれます。', 'sobo wa maitoshi tanjōbi ni hon o kuremasu.', 'Năm nào bà cũng tặng tôi sách vào ngày sinh nhật.', null],
+            ],
+            'mistakes' => [
+                ['ミンさんは わたしに {本|ほん}を あげました。', 'ミンさんは わたしに {本|ほん}を くれました。', 'Người nhận là tôi thì dùng くれます, không dùng あげます.'],
+                ['わたしは ミンさんに {本|ほん}を くれました。', 'わたしは ミンさんに {本|ほん}を あげました。', 'Tôi cho người khác thì dùng あげます.'],
+            ],
+            'related' => [['n-ni-agemasu', 'contrast'], ['n-ni-moraimasu', 'contrast'], ['vte-kuremasu', 'related']],
+        ],
+        [
+            'slug' => 'dare-ga-vte-kuremashita',
+            'title_vi' => 'Ai đã làm giúp?: だれが V て くれましたか',
+            'structure_ja' => 'だれが V て くれましたか。…N が V て くれました。',
+            'romaji' => 'dare ga V-te kuremashita ka. … N ga V-te kuremashita.',
+            'meaning_vi' => 'Ai đã V giúp (bạn)? … N đã V giúp (tôi).',
+            'literal_meaning_vi' => null,
+            'function_vi' => 'Hỏi và trả lời người nào đã làm giúp mình. Người làm là thông tin mới nên dùng が.',
+            'speaker_perspective_vi' => 'Người trả lời nhấn vào người đã giúp mình và tỏ ý biết ơn.',
+            'sections' => [
+                'meaning' => "**だれが** {手伝|てつだ}って **くれましたか**。…ミンさん**が** {手伝|てつだ}って **くれました**。\n\n= **Ai đã** giúp bạn? … **Minh đã** giúp tôi.",
+                'purpose' => 'Hỏi **ai** đã làm một việc tốt cho người nghe, và trả lời bằng tên người đó.',
+                'formation' => "**Hỏi**: だれが + V て + くれましたか。\n\n**Trả lời**: **người làm が** + V て + くれました。\n\nKhông cần nhắc lại phần đã rõ: ミンさんが {教|おし}えて くれました。",
+                'components' => 'Câu gồm:',
+                'particles' => "- Từ hỏi だれ **luôn đi với が**, không đi với は. Câu trả lời cũng dùng **が**.\n- Thông tin đã biết thì làm chủ đề với **は**: この {写真|しゃしん}**は** だれ**が** {撮|と}って くれましたか。",
+                'usage' => "- Hỏi về đồ vật: この ケーキは だれが {作|つく}って くれましたか。…{姉|あね}が {作|つく}って くれました。\n- Hỏi về chuyến đi: だれが {町|まち}を {案内|あんない}して くれましたか。\n- Tự mình làm thì nói: {自分|じぶん}で {作|つく}りました。",
+                'comparison' => "- **ミンさんは** {手伝|てつだ}って くれました。 = Nói về Minh: Minh đã giúp tôi.\n- **ミンさんが** {手伝|てつだ}って くれました。 = Người giúp tôi **là Minh** (chứ không phải ai khác).\n\nNếu lấy mình làm chủ ngữ: わたしは ミンさん**に** {手伝|てつだ}って **もらいました**。",
+                'mistakes' => '',
+            ],
+            'rules' => [
+                ['verb_te', 'だれが V て くれましたか', 'だれが {迎|むか}えに {来|き}て くれましたか', 'Hỏi'],
+                ['verb_te', 'N が V て くれました', '{友|とも}だちが {来|き}て くれました', 'Trả lời'],
+                ['verb_te', 'N1 は N2 が V て くれました', 'この {料理|りょうり}は {母|はは}が {作|つく}って くれました', 'N1 là thứ đã biết'],
+            ],
+            'components' => [
+                ['だれ／N', 'dare / N', 'actor', 'Người làm giúp', null],
+                ['が', 'ga', 'particle', 'Trợ từ chủ ngữ', 'Bắt buộc với だれ.'],
+                ['V て', 'V-te', 'action', 'Việc được làm giúp', null],
+                ['くれました', 'kuremashita', 'auxiliary', 'đã … cho tôi', null],
+            ],
+            'examples' => [
+                ['だれが {引|ひ}っ{越|こ}しを {手伝|てつだ}って くれましたか。…{会社|かいしゃ}の {人|ひと}が {手伝|てつだ}って くれました。', 'dare ga hikkoshi o tetsudatte kuremashita ka. … kaisha no hito ga tetsudatte kuremashita.', 'Ai đã giúp bạn chuyển nhà? … Người ở công ty đã giúp tôi.', null],
+                ['この {自転車|じてんしゃ}は だれが {直|なお}して くれましたか。…おじいさんが {直|なお}して くれました。', 'kono jitensha wa dare ga naoshite kuremashita ka. … ojīsan ga naoshite kuremashita.', 'Ai đã sửa chiếc xe đạp này cho bạn? … Ông đã sửa cho tôi.', null],
+                ['{駅|えき}まで だれが {送|おく}って くれましたか。…{兄|あに}が {車|くるま}で {送|おく}って くれました。', 'eki made dare ga okutte kuremashita ka. … ani ga kuruma de okutte kuremashita.', 'Ai đưa bạn ra ga? … Anh tôi chở tôi bằng ô tô.', null],
+            ],
+            'mistakes' => [
+                ['だれは {教|おし}えて くれましたか。', 'だれが {教|おし}えて くれましたか。', 'Từ hỏi だれ đi với が.'],
+                ['だれが {教|おし}えて くれましたか。…ミンさんは {教|おし}えて くれました。', 'だれが {教|おし}えて くれましたか。…ミンさんが {教|おし}えて くれました。', 'Trả lời câu hỏi "ai" cũng dùng が.'],
+            ],
+            'related' => [['vte-kuremasu', 'prerequisite'], ['n-ni-kuremasu', 'related'], ['vte-moraimasu', 'contrast'], ['vte-agemasu', 'contrast']],
+        ],
+    ],
+
+    'vocabulary' => [
+        ['naoshimasu', '直します', 'なおします', 'naoshimasu', 'sửa, chữa', 'verb', '1', null, [['{父|ちち}が {自転車|じてんしゃ}を {直|なお}して くれました。', 'chichi ga jitensha o naoshite kuremashita.', 'Bố đã sửa xe đạp cho tôi.']]],
+        ['tsurete-ikimasu', '連れて行きます', 'つれていきます', 'tsurete ikimasu', 'dẫn (ai đó) đi', 'verb', '1', 'Dùng cho người, động vật. Đồ vật: {持|も}って {行|い}きます.', [['{子|こ}どもを {公園|こうえん}へ {連|つ}れて {行|い}きます。', 'kodomo o kōen e tsurete ikimasu.', 'Tôi dẫn con ra công viên.']]],
+        ['tsurete-kimasu', '連れて来ます', 'つれてきます', 'tsurete kimasu', 'dẫn (ai đó) đến', 'verb', '3', null, [['{友|とも}だちを うちへ {連|つ}れて {来|き}ました。', 'tomodachi o uchi e tsurete kimashita.', 'Tôi đã dẫn bạn về nhà.']]],
+        ['setsumei-shimasu', '説明します', 'せつめいします', 'setsumei shimasu', 'giải thích', 'verb', '3', null, [['{使|つか}い{方|かた}を {説明|せつめい}して くれました。', 'tsukaikata o setsumei-shite kuremashita.', 'Người ấy đã giải thích cách dùng cho tôi.']]],
+        ['junbi-shimasu', '準備します', 'じゅんびします', 'junbi shimasu', 'chuẩn bị', 'verb', '3', 'Danh từ: {準備|じゅんび}.', []],
+        ['ojiisan', null, 'おじいさん', 'ojīsan', 'ông; cụ ông', 'noun', null, null, []],
+        ['ojiichan', null, 'おじいちゃん', 'ojīchan', 'ông (thân mật)', 'noun', null, null, []],
+        ['obaasan', null, 'おばあさん', 'obāsan', 'bà; cụ bà', 'noun', null, null, []],
+        ['obaachan', null, 'おばあちゃん', 'obāchan', 'bà (thân mật)', 'noun', null, null, []],
+        ['hikkoshi', '引っ越し', 'ひっこし', 'hikkoshi', 'việc chuyển nhà', 'noun', null, '{引|ひ}っ{越|こ}しします: chuyển nhà.', [['{来週|らいしゅう} {引|ひ}っ{越|こ}しします。', 'raishū hikkoshi-shimasu.', 'Tuần sau tôi chuyển nhà.']]],
+        ['okashi-sweets', 'お菓子', 'おかし', 'o-kashi', 'bánh kẹo', 'noun', null, null, []],
+        ['zenbu-all', '全部', 'ぜんぶ', 'zenbu', 'tất cả, toàn bộ', 'adverb', null, 'Nói về đồ vật. Nói về người: みんな.', [['お{菓子|かし}を {全部|ぜんぶ} {食|た}べました。', 'o-kashi o zenbu tabemashita.', 'Tôi đã ăn hết bánh kẹo.']]],
+        ['jibun-de', '自分で', 'じぶんで', 'jibun de', 'tự mình', 'adverb', null, null, [['{自分|じぶん}で {料理|りょうり}を {作|つく}ります。', 'jibun de ryōri o tsukurimasu.', 'Tôi tự nấu ăn.']]],
+        ['hoka-ni', null, 'ほかに', 'hoka ni', 'ngoài ra', 'adverb', null, null, [['ほかに {質問|しつもん}が ありますか。', 'hoka ni shitsumon ga arimasu ka.', 'Ngoài ra còn câu hỏi nào không?']]],
+        ['haha-no-hi', '母の日', 'ははのひ', 'haha no hi', 'Ngày của Mẹ', 'noun', null, 'Chủ nhật thứ hai của tháng 5.', []],
+        ['wagonsha', 'ワゴン車', 'ワゴンしゃ', 'wagonsha', 'xe gia đình 7 chỗ', 'noun', null, null, []],
+    ],
+];

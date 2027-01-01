@@ -204,9 +204,10 @@ Bạn chọn: **ngữ pháp viết đầy đủ** (7 mục bắt buộc, 3–5 v
   いつ + ngày tháng), bài 6 (を, で nơi hành động, Vませんか, Vましょう), bài 7 (で công cụ, あげます, もらいます, もう Vました),
   bài 8 (tính từ い/な, phủ định, とても/あまり, どう/どんな, が "nhưng"), bài 9 (が すき/わかります/あります, mức độ, から, どうして),
   bài 10 (あります/います, vị trí, や～など), bài 11 (từ đếm, vị trí số lượng, khoảng thời gian, かかります/ぐらい, tần suất ～に～回,
-  だけ): **53 mẫu ngữ pháp, 532 từ**.
-- **Còn lại:** bài 12–25 (bài 16 và 24 đã có một phần từ bản demo), rồi kanji N5 (bảng dữ liệu, trang `/kanji`, CMS).
-  Mỗi phiên làm khoảng 3–4 bài.
+  だけ), bài 12–15 (quá khứ của tính từ, so sánh, ほしい/たい, thể て và các mẫu ～て), bài 16–18 (nối câu, thể ない, thể từ điển),
+  bài 19–21 (thể た, thể thông thường, と思います/と言います, でしょう), bài 22–25 (mệnh đề định ngữ, とき/と, くれます, たら/ても).
+  **Đủ 25 bài: 99 mẫu ngữ pháp, 980 từ** (chưa tính bản demo).
+- **Còn lại:** kanji N5 (bảng dữ liệu, trang `/kanji`, CMS).
 - Như nội dung demo: **chưa được giáo viên duyệt**, chỉ dùng ở local. Câu ví dụ do mình tự viết, không chép giáo trình.
 
 ---
