@@ -34,7 +34,7 @@ defineProps<{
             >
                 <span class="text-2xl font-semibold">{{ level.code }}</span>
                 <span class="mt-1 block font-medium">{{ level.title_vi }}</span>
-                <span class="mt-3 block text-xs text-muted-foreground"
+                <span class="mt-3 block text-sm text-muted-foreground"
                     >{{ level.lessons_count ?? 0 }} bài</span
                 >
             </Link>

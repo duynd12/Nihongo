@@ -15,9 +15,6 @@ export default defineConfig({
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
-                bunny('Noto Sans JP', {
-                    weights: [400, 500, 700],
-                }),
             ],
         }),
         inertia(),

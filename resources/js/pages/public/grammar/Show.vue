@@ -116,7 +116,7 @@ const relationLabels: Record<string, string> = {
                         :href="`#${section.key}`"
                         class="flex items-center gap-2 text-muted-foreground hover:text-primary"
                         ><span
-                            class="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground"
+                            class="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-sm font-bold text-secondary-foreground"
                             >{{ section.position }}</span
                         >{{ section.heading }}</a
                     >
@@ -167,7 +167,7 @@ const relationLabels: Record<string, string> = {
                 class="mt-4 overflow-x-auto"
             >
                 <table
-                    class="w-full border-collapse overflow-hidden rounded-xl text-sm"
+                    class="w-full border-collapse overflow-hidden rounded-xl text-base"
                 >
                     <thead>
                         <tr class="text-left">
@@ -197,7 +197,7 @@ const relationLabels: Record<string, string> = {
                                 />
                                 <p
                                     v-if="rule.note_vi"
-                                    class="mt-1 text-xs text-muted-foreground"
+                                    class="mt-1 text-sm text-muted-foreground"
                                 >
                                     {{ rule.note_vi }}
                                 </p>
@@ -206,6 +206,7 @@ const relationLabels: Record<string, string> = {
                                 <JaText
                                     v-if="rule.example_ja"
                                     :text="rule.example_ja"
+                                    class="text-lg leading-loose"
                                 />
                             </td>
                         </tr>
@@ -233,7 +234,7 @@ const relationLabels: Record<string, string> = {
                             :text="component.text_ja"
                             class="text-lg font-bold"
                         />
-                        <span class="text-xs font-semibold">{{
+                        <span class="text-sm font-semibold">{{
                             component.role_label
                         }}</span>
                     </p>
@@ -363,7 +364,7 @@ const relationLabels: Record<string, string> = {
                         }}</span>
                         <span
                             v-if="item.relation"
-                            class="ml-auto rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
+                            class="ml-auto rounded-full bg-secondary px-2 py-0.5 text-sm text-secondary-foreground"
                             >{{
                                 relationLabels[item.relation] ?? item.relation
                             }}</span
@@ -375,7 +376,7 @@ const relationLabels: Record<string, string> = {
 
         <footer
             v-if="grammar.references.length > 0"
-            class="mt-10 border-t pt-4 text-xs text-muted-foreground"
+            class="mt-10 border-t pt-4 text-sm text-muted-foreground"
         >
             <p class="font-medium">Tham khảo</p>
             <ul class="mt-1 space-y-0.5">

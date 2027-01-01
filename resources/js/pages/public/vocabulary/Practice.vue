@@ -129,7 +129,7 @@ function optionClass(i: number) {
             class="mt-4 rounded-3xl border-2 border-primary/15 bg-card p-6 shadow-sm"
             aria-live="polite"
         >
-            <p class="text-xs font-bold text-muted-foreground">
+            <p class="text-sm font-bold text-muted-foreground">
                 Câu {{ index + 1 }} / {{ total }}
             </p>
 
@@ -235,7 +235,7 @@ function optionClass(i: number) {
                             @click="choose(i)"
                         >
                             <span
-                                class="grid size-7 shrink-0 place-items-center rounded-lg bg-secondary text-xs font-bold text-secondary-foreground"
+                                class="grid size-7 shrink-0 place-items-center rounded-lg bg-secondary text-sm font-bold text-secondary-foreground"
                                 >{{ 'ABCD'[i] }}</span
                             >
                             <span v-if="'meaning_vi' in option">{{

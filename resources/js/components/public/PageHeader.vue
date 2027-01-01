@@ -28,7 +28,7 @@ defineProps<{
             v-if="subtitleJa"
             :text="subtitleJa"
             as="p"
-            class="mt-2 text-xl font-medium text-secondary-foreground"
+            class="mt-2 text-2xl font-semibold text-secondary-foreground"
         />
         <p
             v-if="description"

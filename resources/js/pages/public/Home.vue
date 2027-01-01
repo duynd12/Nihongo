@@ -86,7 +86,7 @@ const features = [
             class="rounded-2xl border bg-card p-5 shadow-lg shadow-primary/5"
             aria-hidden="true"
         >
-            <p class="text-xs font-bold tracking-wider text-primary uppercase">
+            <p class="text-sm font-bold tracking-wider text-primary uppercase">
                 Hướng của hành động
             </p>
             <JaText
@@ -98,7 +98,7 @@ const features = [
                 <div
                     class="rounded-xl border-2 border-sky-300 bg-sky-50 px-4 py-2.5 text-sky-900 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-100"
                 >
-                    <span class="text-xs font-semibold">Người làm · は</span>
+                    <span class="text-sm font-semibold">Người làm · は</span>
                     <JaText
                         text="{私|わたし}"
                         as="p"
@@ -114,7 +114,7 @@ const features = [
                 <div
                     class="rounded-xl border-2 border-amber-300 bg-amber-50 px-4 py-2.5 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
                 >
-                    <span class="text-xs font-semibold">Người nhận · に</span>
+                    <span class="text-sm font-semibold">Người nhận · に</span>
                     <JaText
                         text="{友達|ともだち}"
                         as="p"
@@ -180,7 +180,7 @@ const features = [
                             class="mt-1 block text-sm text-muted-foreground"
                             >{{ level.description_vi }}</span
                         >
-                        <span class="mt-3 flex flex-wrap gap-2 text-xs">
+                        <span class="mt-3 flex flex-wrap gap-2 text-sm">
                             <span
                                 class="rounded-full bg-secondary px-2.5 py-1 font-semibold text-secondary-foreground"
                                 ><b>{{ level.lessons_count ?? 0 }}</b> bài</span

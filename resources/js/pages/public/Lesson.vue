@@ -136,7 +136,7 @@ defineProps<{
         >
             <ChevronLeft class="size-5 text-primary" aria-hidden="true" />
             <span>
-                <span class="block text-xs text-muted-foreground"
+                <span class="block text-sm text-muted-foreground"
                     >Bài trước</span
                 >
                 <span class="font-bold"
@@ -151,7 +151,7 @@ defineProps<{
             class="flex items-center justify-end gap-3 rounded-2xl border bg-card p-4 text-right hover:border-primary"
         >
             <span>
-                <span class="block text-xs text-muted-foreground">Bài sau</span>
+                <span class="block text-sm text-muted-foreground">Bài sau</span>
                 <span class="font-bold"
                     >Bài {{ next.number }}: {{ next.title_vi }}</span
                 >

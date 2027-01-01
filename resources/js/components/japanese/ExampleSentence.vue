@@ -12,7 +12,7 @@ defineProps<{ example: Example }>();
             <JaText
                 :text="example.sentence_ja"
                 as="p"
-                class="min-w-0 flex-1 text-lg leading-loose"
+                class="min-w-0 flex-1 text-xl leading-loose"
             />
             <AudioButton
                 v-if="example.audio"

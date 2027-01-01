@@ -27,7 +27,7 @@ defineProps<{ words: VocabularySummary[] }>();
                     <span class="block font-bold group-hover:text-primary">{{
                         word.meaning_vi
                     }}</span>
-                    <span class="block text-xs text-muted-foreground"
+                    <span class="block text-sm text-muted-foreground"
                         >{{ word.romaji }} ·
                         <span class="font-semibold">{{
                             word.word_type_label
